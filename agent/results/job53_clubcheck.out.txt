@@ -1,0 +1,23 @@
+### job=job53_clubcheck rc=0 elapsed=17.3s finished=2026-09-09 18:56:07
+players: 124069
+distinct clubs seen: 6540
+   <Player Alex Mills (RAN) uid=2002131583 CA=158 PA=180 DC/MC>
+   <Player Erling Haaland (MCI) uid=29179241 CA=194 PA=195 ST>
+   <Player Bukayo Saka (ARS) uid=28122642 CA=196 PA=199 AMR>
+   <Player Jude Bellingham (LIV) uid=29232937 CA=189 PA=189 MC>
+
+Manchester United squad: 72 players
+   CA 164 PA 173 Matthijs de Ligt           DC         wage 248890   2033-06-30
+   CA 163 PA 164 Sławomir Abramowicz        GK         wage 81363    2035-06-30
+   CA 162 PA 162 Yaser Asprilla             AMC        wage 126395   2035-06-30
+   CA 161 PA 169 Stefan Bajčetić            DM         wage 153975   2035-06-30
+   CA 159 PA 161 Christantus Uche           AMC        wage 116138   2034-06-30
+   CA 159 PA 164 Kobbie Mainoo              MC         wage 133215   2036-06-30
+   CA 158 PA 158 Zeno Debast                DC         wage 188108   2036-06-30
+   CA 157 PA 158 Elliot Anderson            DM/MC      wage 165324   2035-06-30
+   CA 156 PA 165 Destiny Udogie             DL/WBL     wage 87686    2034-06-30
+   CA 155 PA 160 Bryan Mbeumo               AMR        wage 104534   2033-06-30
+   CA 155 PA 164 Tino Livramento            DR         wage 131699   2035-06-30
+   CA 154 PA 158 Manuel Ugarte              DM         wage 156113   2034-06-30
+   CA 153 PA 173 Mikey Moore                AML/AMC    wage 85574    2036-06-30
+   CA 152 PA 152 Hákon Rafn Valdimarsson    GK         wage 81365    2034-06-30

@@ -1,0 +1,15 @@
+### job=job57_dateoff rc=0 elapsed=12.6s finished=2026-09-09 19:03:28
+records scanned: 124069
+
+offsets holding 2032-05-19:
+   +932  in      3/124069 records (0.0%)
+   +936  in      3/124069 records (0.0%)
+   +516  in      2/124069 records (0.0%)
+   +482  in      1/124069 records (0.0%)
+
+=== verifying ages against 19 May 2032 ===
+   Alex Mills         born 2010-12-12 -> age 21  (FM shows 21)  MATCH
+   Wouter Smit        born 2010-10-21 -> age 21  (FM shows 21)  MATCH
+   Txomin Martinez    born 2012-04-09 -> age 20  (FM shows 20)  MATCH
+   Flavio Ferreira    born 2012-04-16 -> age 20  (FM shows 20)  MATCH
+   Gary Robinson      born 2011-04-09 -> age 21  (FM shows 21)  MATCH

@@ -1,0 +1,31 @@
+### job=job52_league rc=0 elapsed=12.8s finished=2026-09-09 18:55:03
+players 124069, teams referenced 12272
+
+db::TEAM vtable 0x7ffeb6a713a8  (RVA 0x44c13a8)
+
+Saka      team 0x2b7cc74b438  club 'ARS'  comp 0x2b5b6655950
+Haaland   team 0x2b7cc747d98  club 'MCI'  comp 0x2b5b6655950
+Mills     team 0x2b7cc72a4a8  club 'RAN'  comp 0x2b5b6655950
+
+=== every team in Arsenal's competition (0x2b5b6655950) ===
+club      squad    top11CA          team addr
+  'MCI'      squad  25   top-11 avg CA 176.0   team 0x2b7cc747d98
+  'RAN'      squad  86   top-11 avg CA 175.7   team 0x2b7cc72a4a8
+  'LIV'      squad  26   top-11 avg CA 172.2   team 0x2b7cc747fc0
+  'Celtic'   squad  55   top-11 avg CA 172.0   team 0x2b7cc72a560
+  'ARS'      squad  23   top-11 avg CA 171.7   team 0x2b7cc74b438
+  'CHE'      squad  31   top-11 avg CA 165.9   team 0x2b7cc74a018
+  'Spurs'    squad  33   top-11 avg CA 161.5   team 0x2b7cc745a60
+  'MUN'      squad  42   top-11 avg CA 159.0   team 0x2b7cc747ce0
+  'NEW'      squad  34   top-11 avg CA 156.5   team 0x2b7cc747720
+  'WHU'      squad  27   top-11 avg CA 156.0   team 0x2b7cc745610
+  'Leeds'    squad  31   top-11 avg CA 150.8   team 0x2b7cc748358
+  'SUN'      squad  36   top-11 avg CA 149.5   team 0x2b7cc745eb0
+  'EVE'      squad  39   top-11 avg CA 148.7   team 0x2b7cc749270
+  'CRY'      squad  29   top-11 avg CA 147.4   team 0x2b7cc749778
+  'Fulham'   squad  32   top-11 avg CA 146.2   team 0x2b7cc748f90
+  'COV'      squad  35   top-11 avg CA 145.9   team 0x2b7cc7499a0
+  'BHA'      squad  26   top-11 avg CA 145.6   team 0x2b7cc74a8b8
+  'BRE'      squad  18   top-11 avg CA 141.1   team 0x2b7cc74a970
+  'NFO'      squad  34   top-11 avg CA 137.0   team 0x2b7cc747440
+  'SOU'      squad  36   top-11 avg CA 136.6   team 0x2b7cc746528

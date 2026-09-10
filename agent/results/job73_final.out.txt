@@ -1,0 +1,24 @@
+### job=job73_final rc=0 elapsed=28.6s finished=2026-09-09 19:24:01
+game date derived: 2032-05-19 (expected 2032-05-19)
+   Alex Mills           age 21 (FM 21) OK
+   Wouter Smit          age 21 (FM 21) OK
+   Txomin Martínez      age 20 (FM 20) OK
+   Flávio Ferreira      age 20 (FM 20) OK
+   Gary Robinson        age 21 (FM 21) OK
+
+MUN XI avg 156.4, position 8 of 20
+
+[BRIEFING] Rose Bot has taken over MUN.
+   Squad of 42, best XI averaging 156.4 current ability, wage bill 2,633,794 a week. That puts you 8th of 20 on XI quality in this division. Below is what I would do about it.
+
+[BUY] Bid for Pablo Barrios (AMD) — to fix DMR
+   Your DMR there is Fer López at 149 ability, against a divisional median of 155 — you are 6 short, and it is your weakest position. Pablo Barrios is 28, 180 ability, a Deep playmaker at 15.4/20, on 148,715 a week at AMD, contract up 2036-06-30. That is +31 on what you have now, and his wage fits what you already pay. Valued at £76.5M. Clubs rarely sell at valuation, so open around £137.7M and expect to settle near £158.4M.
+
+[BUY] Bid for Aminou Koudjoou (RAN) — to fix ST
+   Your ST there is Endrick at 151 ability, against a divisional median of 157 — you are 6 short, and it is your weakest position. Aminou Koudjoou is 23, 161 ability, a Advanced forward at 15.4/20, on 62,000 a week at RAN, contract up 2033-06-30. That is +10 on what you have now, and his wage fits what you already pay. Valued at £30.2M. Clubs rarely sell at valuation, so open around £33.2M and expect to settle near £38.2M.
+
+[SELL] Move Jayden Ngwashi on
+   141 ability at 23, which is 15 below your XI average, and he is costing 49,281 a week for it. FM values him at £12.5M. Contract runs to 2034-06-30. Selling him funds the signings above and clears a squad place.
+
+[SELL] Move Elyh Harrison on
+   121 ability at 26, which is 35 below your XI average, and he is costing 31,786 a week for it. FM values him at £878K. Contract runs to 2035-06-30. Selling him funds the signings above and clears a squad place.

@@ -1,0 +1,59 @@
+### job=job18_diag rc=0 elapsed=14.3s finished=2026-09-09 04:48:36
+players scored: 124062
+
+CA >= 100  (n=19866)  residual = expected_rep - actual_rep
+   p10    -555  p25    -291  median       0  p75     192  p90     328  max    2466
+   stdev     350   players >1sd below market: 1665   >2sd: 40
+
+CA >= 130  (n=2513)  residual = expected_rep - actual_rep
+   p10    -513  p25    -254  median      -1  p75     239  p90     427  max    1626
+   stdev     364   players >1sd below market: 352   >2sd: 13
+
+CA >= 150  (n=532)  residual = expected_rep - actual_rep
+   p10    -521  p25    -297  median      -4  p75     262  p90     500  max    1029
+   stdev     385   players >1sd below market: 77   >2sd: 5
+
+CA >= 165  (n=133)  residual = expected_rep - actual_rep
+   p10    -548  p25    -306  median     -25  p75     316  p90     575  max    1029
+   stdev     415   players >1sd below market: 18   >2sd: 3
+
+=== biggest residuals at CA>=150 (genuinely unknown good players) ===
+  uid 2000445711   CA 170 PA 170 age 24 GK      rep   7571 exp   8600  gap   1029  Shot-stopper GK 15.4
+  uid 2000464152   CA 166 PA 167 age 24 GK      rep   7424 exp   8286  gap    862  Shot-stopper GK 14.6
+  uid 2002131325   CA 165 PA 177 age 22 DM/MC   rep   7449 exp   8286  gap    837  Deep playmaker 15.7
+  uid 2000396173   CA 170 PA 170 age 24 AMR/ST  rep   7812 exp   8600  gap    788  Winger 15.8
+  uid 18105815     CA 150 PA 155 age 32 DC      rep   6642 exp   7425  gap    783  No-nonsense CB 14.8
+  uid 12094952     CA 171 PA 173 age 24 DC      rep   7830 exp   8600  gap    770  No-nonsense CB 15.5
+  uid 49038271     CA 151 PA 156 age 32 DC      rep   6655 exp   7425  gap    770  No-nonsense CB 15.2
+  uid 2000330201   CA 167 PA 172 age 23 DM      rep   7519 exp   8286  gap    767  Deep playmaker 15.4
+  uid 2000391579   CA 152 PA 179 age 22 MC/AML  rep   6708 exp   7425  gap    717  Winger 16.0
+  uid 2002195410   CA 153 PA 180 age 19 DM      rep   6713 exp   7425  gap    712  Deep playmaker 15.2
+  uid 43295814     CA 168 PA 175 age 32 AMC/AMR rep   7576 exp   8286  gap    710  Winger 14.8
+  uid 2000505968   CA 165 PA 172 age 21 DM      rep   7581 exp   8286  gap    705  Deep playmaker 14.9
+
+=== age profile of CA>=150 ===
+   age 19 :     1
+   age 20 :     4
+   age 21 :     8
+   age 22 :    32
+   age 23 :    21
+   age 24 :    44
+   age 25 :    28
+   age 26 :    33
+   age 27 :    35
+   age 28 :    56
+   age 29 :    77
+   age 30 :    69
+   age 31 :    52
+   age 32 :    28
+   age 33 :    25
+   age 34 :    12
+   age 35 :     5
+   age 36 :     1
+   age 37 :     1
+
+=== how many strong young players with real headroom? ===
+   CA>=120, headroom>=20, age<=21 : 198 players
+   CA>=130, headroom>=15, age<=23 : 195 players
+   CA>=140, headroom>=10, age<=24 : 116 players
+   CA>=150, headroom>=5, age<=26 : 78 players

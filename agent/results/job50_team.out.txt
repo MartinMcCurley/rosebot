@@ -1,0 +1,33 @@
+### job=job50_team rc=0 elapsed=21.2s finished=2026-09-09 18:52:25
+clubs 46413, probe records 5
+
+Alex Mills (Rangers)     +304 -> 0x2b7cc72a4a8   class = db::TEAM
+      +48   -> db::CLUB 0x2b5bb840cd0 +0   name='RAN'
+      +232  -> db::CLUB 0x2b5bb840e40 +0   name='Celtic'
+      +416  -> db::CLUB 0x2b5bb840fb0 +0   name='Broch'
+      +600  -> db::CLUB 0x2b5bb841120 +0   name='Fort W'
+
+Haaland                  +304 -> 0x2b7cc747d98   class = db::TEAM
+      +48   -> db::CLUB 0x2b5bb87bbd0 +0   name='MCI'
+      +232  -> db::CLUB 0x2b5bb87bd40 +0   name='MAC'
+      +416  -> db::CLUB 0x2b5bb87beb0 +0   name='Luton'
+      +600  -> db::CLUB 0x2b5bb87c020 +0   name='LIV'
+
+Bellingham               +304 -> 0x2b7cc747fc0   class = db::TEAM
+      +48   -> db::CLUB 0x2b5bb87c020 +0   name='LIV'
+      +232  -> db::CLUB 0x2b5bb87c190 +0   name='LIN'
+      +416  -> db::CLUB 0x2b5bb87c300 +0   name='LEY'
+      +600  -> db::CLUB 0x2b5bb87c470 +0   name='LEI'
+
+Saka                     +304 -> 0x2b7cc74b438   class = db::TEAM
+      +48   -> db::CLUB 0x2b5bb882910 +0   name='ARS'
+      +232  -> db::CLUB 0x2b5bb882a80 +0   name='ALT'
+      +416  -> db::CLUB 0x2b5bb882bf0 +0   name='BOU'
+      +600  -> db::CLUB 0x2b5bb882d60 +0   name='Pats'
+
+Robinson (Rangers)       +304 -> 0x2b7cc72a4a8   class = db::TEAM
+      +48   -> db::CLUB 0x2b5bb840cd0 +0   name='RAN'
+      +232  -> db::CLUB 0x2b5bb840e40 +0   name='Celtic'
+      +416  -> db::CLUB 0x2b5bb840fb0 +0   name='Broch'
+      +600  -> db::CLUB 0x2b5bb841120 +0   name='Fort W'
+

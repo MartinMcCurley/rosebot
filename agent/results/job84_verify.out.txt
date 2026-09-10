@@ -1,0 +1,52 @@
+### job=job84_verify rc=0 elapsed=74.4s finished=2026-09-09 20:32:12
+attach: {'ok': True, 'players': 31332, 'pid': 13324, 'exe': 'fm.exe', 'module_base': '0x7ffeb25b0000'}
+rose: {'addr': '0x2b7e4e4c720', 'name': 'Rose Bot', 'team': '0x2b7cb438e70', 'club': 'Celtic'}
+
+FORMATION FROM MEMORY: read=True shape=3-4-3 config=3-2-2-3 match=False saved=8
+  the game says 3-4-3, Rose Bot is set up for 3-2-2-3
+
+Celtic  squad 36  XI avg 125.6  1/12 in the division
+depth: 11/11 filled, 11 covered, uncovered=[]
+
+DEPTH CHART
+  GK   BGK /SK   1. Kasper Schmeichel        119   2. Viljami Sinisalo         114 
+  DCL  OCB /CB   1. Cameron Carter-Vickers   136   2. Hayato Inamura           118 
+  DCC  BCB /CB   1. Liam Scales              122   2. Dane Murray              110 
+  DCR  OCB /CB   1. Auston Trusty            122   2. Kieran Tierney           135 
+  WBL  AWB /FB   1. Marcelo Saracchi         125   2. Michel-Ange Balikwisha   125 
+  WBR  AWB /FB   1. Joel Mvuka               118   2. James Forrest            124 
+  CML  CHM /DM   1. Callum McGregor          131   2. Reo Hatate               125 
+  CMR  CHM /DM   1. Arne Engels              126   2. Paulo Bernardo           126 
+  AML  IF  /W    1. Jota                     135   2. Luke McCowan             118 
+  AMR  IF  /W    1. Sebastian Tounekti       124   2. Yang Hyunjun             119 
+  AMC  SS  /AM   1. Kelechi Iheanacho        124   2. Benjamin Nygren          125 
+
+SELL (5)
+  Alex Oxlade-Chamberlain  CA120 PA158 age 31 proj 120.0  behind Reo Hatate           (125)  wage 40000
+  Tomáš Čvančara           CA115 PA138 age 24 proj 120.5  behind Yang Hyunjun         (119)  wage 33147
+  Anthony Ralston          CA112 PA118 age 26 proj 112.6  behind James Forrest        (124)  wage 12000
+  Odin Holm                CA114 PA130 age 22 proj 121.1  behind Benjamin Nygren      (125)  wage 5000
+  Adam Montgomery          CA 98 PA123 age 22 proj 107.7  behind Michel-Ange Balikwis (125)  wage 4500
+
+LOAN (4)
+  Glenn Armstrong          CA 43 PA 73 age 18 proj  62.5  behind Benjamin Nygren      (125)
+  A-Jai Naismith           CA 43 PA 69 age 20 proj  56.9  behind Kieran Tierney       (135)
+  Regan Frize              CA 30 PA 65 age 20 proj  46.5  behind Ross Doohan          (100)
+  Alois Michal             CA 22 PA 56 age 18 proj  42.9  behind Kieran Tierney       (135)
+
+KEEP AS COVER (4): Daizen Maeda, Alistair Johnston, Julián Araujo, Junior Adamu
+
+INSTRUCTIONS
+  [briefing] Rose Bot has taken over Celtic.
+  [loan    ] Loan Glenn Armstrong out
+  [loan    ] Loan A-Jai Naismith out
+  [loan    ] Loan Regan Frize out
+  [loan    ] Loan Alois Michal out
+  [sell    ] Sell Alex Oxlade-Chamberlain
+  [sell    ] Sell Tomáš Čvančara
+  [sell    ] Sell Anthony Ralston
+  [sell    ] Sell Odin Holm
+  [sell    ] Sell Adam Montgomery
+  [summary ] What the clear-out is worth
+
+page 36234 bytes  pitch=True prov=True clearout=True

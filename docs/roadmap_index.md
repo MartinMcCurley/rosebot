@@ -1,3 +1,11 @@
+> **Status note (September 2026).** These roadmap files predate the memory
+> breakthrough and describe a plan that has been overtaken. Tasks 1-3 (process
+> hooking, memory discovery, data extraction) are DONE, by a different and much
+> better route than the one planned here - see `memory_mapping_player_attributes.md`
+> and the repository `CLAUDE.md`. The C#/gRPC architecture below was never built
+> and is not needed; Rose-bot runs as a stdlib Python server with a browser UI.
+> Treat these files as a record of intent, not as instructions.
+
 # Project Rose: Complete Development Roadmap Index
 
 ## 📁 Roadmap Navigation
@@ -35,11 +43,11 @@ This comprehensive roadmap has been split into manageable files (each under 200 
 
 ## 🎯 Quick Project Overview
 
-**Goal**: Develop Rose, an AI-controlled manager for Football Manager 2024 that can autonomously take over team management duties and compete against human players.
+**Goal**: Develop Rose, an AI-controlled manager for Football Manager 2026 that can autonomously take over team management duties and compete against human players.
 
 ### **Current Status**
-- ✅ **Completed**: Development environment, project structure, memory scanner foundation
-- 🔄 **In Progress**: Turn detection, memory discovery system  
+- ✅ **Completed**: Development environment, project structure, Memory Scanner MVP (Task 2.1)
+- 🔄 **In Progress**: Turn detection (Task 1), memory discovery subtasks 2.2-2.5 (Task 2)
 - 📅 **Next**: Data extraction layer, decision engine, LLM integration
 
 ### **Key Features**
@@ -51,7 +59,7 @@ This comprehensive roadmap has been split into manageable files (each under 200 
 
 ### **Technical Stack**
 - **C# (.NET 8.0)**: Memory reading, UI automation (Rose.Core)
-- **Python 3.11+**: AI logic, decision engine, orchestration (rose_ai)
+- **Python 3.10+**: AI logic, decision engine, orchestration (rose_ai)
 - **gRPC**: Inter-process communication
 - **Custom Algorithms**: Memory discovery, pattern recognition, ML classification
 
@@ -87,7 +95,7 @@ Set up development environment, implement turn detection, and create custom memo
 Build data extraction layer, implement decision engine, and integrate LLM capabilities.
 
 ### **Phase 3: Action Execution** (Task 6)
-Create UI automation system for executing Rose's decisions in FM24.
+Create UI automation system for executing Rose's decisions in FM26.
 
 ### **Phase 4: Orchestration** (Tasks 7-9)
 Implement state machine, robustness systems, and performance optimization.

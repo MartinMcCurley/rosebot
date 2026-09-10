@@ -1,0 +1,13 @@
+### job=job90_final rc=0 elapsed=74.8s finished=2026-09-09 20:48:45
+attach: True 31332 players
+auto-detected: Rose Bot -> Celtic
+formation: read=True memory=3-4-3 config=3-4-3 match=True (8 tactics saved)
+depth: 10/11 covered, uncovered=['DCR']
+moves: 3 buy/depth, 4 loan, 4 sell, 5 kept as cover
+targets unique: True ['Jhon Lucumí', 'Nikita Haikin', 'Mika Mármol']
+  /api/status                  ok
+  /api/advice                  ok
+  /api/density                 ok
+  /api/players?maxage=99       ok
+  /api/clubs                   ok
+page 36331 bytes

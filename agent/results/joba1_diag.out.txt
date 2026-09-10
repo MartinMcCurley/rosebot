@@ -1,0 +1,16 @@
+### job=joba1_diag rc=0 elapsed=20.0s finished=2026-09-09 21:30:08
+port 8765: listening
+
+GET /  0.0s  37843 bytes
+  page is the NEW one: True
+  page has progress attach: True
+
+GET /api/status  0.0s
+  server code is NEW: True
+  attached=False players=0 pid=None error=None
+  phase='' pct=0 busy=False
+
+POST /api/attach ...
+  19.9s  {"ok": true, "error": null, "players": 31332, "pid": 13324, "exe": "fm.exe", "module_base": "0x7ffeb25b0000"}
+
+FM running: True 13324 fm.exe

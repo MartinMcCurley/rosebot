@@ -2,11 +2,11 @@
 
 ## 🎯 Project Overview & Objectives
 
-**Goal**: Develop an AI-controlled manager for Football Manager 2024 that can autonomously take over team management duties and compete against human players.
+**Goal**: Develop an AI-controlled manager for Football Manager 2026 that can autonomously take over team management duties and compete against human players.
 
 **Core Requirements:**
 - [x] Windows 10/11 x64 environment with admin privileges
-- [x] FM24 installed and accessible
+- [x] FM26 installed and accessible
 - [x] Real-time game state reading via memory access
 - [ ] Rule-based decision engine with optional LLM augmentation
 - [ ] Automated UI interaction for executing decisions
@@ -34,11 +34,11 @@
   - [ ] Implement global hotkey listener using `keyboard` library
   - [ ] Configure Ctrl+Space as default trigger combination
   - [ ] Add hotkey configuration to `config/default.json`
-  - [ ] Test hotkey detection with FM24 running
-  - [ ] **Acceptance Criteria**: Reliably detect hotkey presses while FM24 is active
+  - [ ] Test hotkey detection with FM26 running
+  - [ ] **Acceptance Criteria**: Reliably detect hotkey presses while FM26 is active
 
 - [ ] **1.2 UI Automation Detection (Secondary Method)**
-  - [ ] Use `FlaUI` to identify FM24 "Continue" button properties programmatically
+  - [ ] Use `FlaUI` to identify FM26 "Continue" button properties programmatically
   - [ ] Implement C# service using FlaUI to monitor button state
   - [ ] Create polling mechanism (100-250ms intervals)
   - [ ] **Acceptance Criteria**: Detect when "Continue" button becomes enabled
@@ -58,15 +58,19 @@
 
 ### 🔍 Task 2: Automated Memory Discovery System
 
-**Priority**: Critical | **Status**: Not Started | **Estimated Time**: 3-4 weeks
+**Priority**: Critical | **Status**: In Progress | **Estimated Time**: 3-4 weeks
 
 #### Subtasks:
-- [ ] **2.1 Enhanced Memory Scanner Development**
-  - [ ] Extend existing `memory_scanner.py` with advanced algorithms
-  - [ ] Implement multi-threaded scanning for performance
-  - [ ] Add statistical analysis for pattern identification
-  - [ ] Create memory region classification system
-  - [ ] **Files**: `scripts/advanced_memory_scanner.py`, `src/rose_ai/memory/`
+- [x] **2.1 Memory Scanner MVP** -- COMPLETE
+  - [x] Built `rose_scanner` package with clean modular architecture
+  - [x] WinAPI bindings for process/memory access (`winapi.py`, `types.py`)
+  - [x] Process attachment and enumeration (`process.py`)
+  - [x] Memory region discovery and filtering (`regions.py`)
+  - [x] Value scanning with multiple data types (`scanner.py`)
+  - [x] FM26 offset definitions and known-address reads (`offsets.py`)
+  - [x] Genie Scout HTML export parser for validation (`html_parser.py`)
+  - [x] CLI interface for interactive use (`cli.py`, `__main__.py`)
+  - **Files**: `RoseAI/src/rose_scanner/` package
 
 - [ ] **2.2 Pattern Recognition & Heuristics**
   - [ ] Detect integer ranges typical for game stats (0-200 for CA/PA)
@@ -111,12 +115,12 @@
 
 ### Completed ✅
 - [x] Development environment setup (Task 0)
-- [x] Basic memory scanner foundation
+- [x] Memory Scanner MVP (Task 2.1) -- full `rose_scanner` package
 - [x] Project structure and configuration
 
 ### In Progress 🔄
 - [ ] Turn detection implementation (Task 1)
-- [ ] Custom memory discovery system (Task 2)
+- [ ] Memory discovery system -- remaining subtasks 2.2-2.5 (Task 2)
 
 ### Success Criteria
 - [ ] Rose can reliably detect when it's her turn to act

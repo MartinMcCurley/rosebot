@@ -1,0 +1,125 @@
+### job=jobb3_famous rc=0 elapsed=11.8s finished=2026-09-10 02:04:31
+31332 players with attributes, 11.6s
+
+=== the 45 highest-CA players in the save ===
+name                         CA   PA | c0  c1  c2  c3  c4  c5  c6  c7
+Kylian Mbappé               195  197 | 15  20  14  16  16  12  13   8
+Harry Kane                  188  190 | 10  18  18  18  20   8  14   8
+Ousmane Dembélé             186  188 | 13  14  12  13  14  15  13  13
+Erling Haaland              184  195 | 16  20  15  18  17  10  12  11
+Declan Rice                 182  184 | 12  16  15  16  18  16  14   3
+Mohamed Salah               181  187 | 18  18  16  16  19  15  15   8
+Thibaut Courtois            181  181 | 14  14  15  17  18  14  12   8
+Bukayo Saka                 181  188 | 11  16  18  18  17  15  16   5
+Rodri                       180  180 | 15  16  13  15  18  13  16   4
+Virgil van Dijk             179  185 | 18  18  17  17  17  12  18   9
+Joshua Kimmich              178  183 | 12  20  18  16  20   8   8   8
+Vitinha                     177  180 | 15  14  16  16  16  15  14   5
+Pedri                       177  185 | 13  14  15  14  15  16  17   5
+Alisson                     177  182 | 18  17  17  18  18  13  18   3
+Achraf Hakimi               176  179 | 15  16  14  14  15  13  13  10
+Jude Bellingham             176  188 | 16  20  16  18  10   9   7  14
+William Saliba              176  184 | 16  15  17  18  18  15  16   6
+Martin Ødegaard             176  180 | 16  16  15  15  20  16  18   4
+Raphinha                    176  177 | 16  18  15  15  16  12   7   9
+Michael Olise               175  185 | 16  18   8  18  12  11  16   5
+Bruno Fernandes             175  176 | 18  15  13  14  18   5   7   4
+Lamine Yamal                175  194 | 12  16  15  16  14  13  14  12
+Vinícius Júnior             175  190 | 15  19   8   9   8   6   3  20
+Federico Valverde           175  176 | 12  14  12  12  12  11   6  14
+Cole Palmer                 173  173 |  7  11  10   9  12  13   9   8
+Reece James                 173  173 | 14  17  10  16  19  15  12   4
+Lionel Messi                172  200 | 17  18  17  19  17  11  12   5
+Kevin De Bruyne             171  190 | 13  17  14  11  18  16  13  13
+Florian Wirtz               170  188 | 14  18  16  18  16  10  12   4
+Gianluigi Donnarumma        170  170 | 11  16  13  15  14  15   7   5
+Julián Álvarez              170  180 | 14  15  12  14  14  17   8   5
+Lautaro Martínez            170  175 | 16  18  18  15  19  12  12   4
+Gabriel                     170  174 | 15  15  17  15  15   8   8   8
+Phil Foden                  169  180 | 12  15  13  12  14  14  16  12
+Alexander Isak              169  180 | 13  15   8  12  13  14  13  13
+Nuno Mendes                 168  180 | 16  15  15  17  14  14  15   6
+Rúben Dias                  168  177 | 18  18  16  16  18  14  16   8
+Enzo Fernández              168  174 | 18  18   2  17   5  13  12  15
+Bruno Guimarães             168  170 | 15  13  15  14  14   9  11   6
+Luis Díaz                   168  170 | 17  16  12  15  14  11  15   7
+Moisés Caicedo              168  185 | 14  14  11  10  14  11  11   8
+Marcus Thuram               167  170 | 17  16  11  14  15  12  13  10
+Sandro Tonali               167  171 | 14  16  14  14  14  15  17   9
+Jérémy Doku                 166  175 | 12  15  12  13  11  13  10  12
+Luka Modrić                 166  180 | 10  15  17  17  20  19  17   5
+
+=== Celtic ===
+name                         CA  Det  Dir  Agg | c0  c1  c2  c3  c4  c5  c6  c7
+Daizen Maeda                137   16    4   15 | 15  17  13  14  18  17  17   1
+Cameron Carter-Vickers      136   16    7   14 |  7  14  12   9  14  14  13   4
+Jota                        135   11    7   10 | 13  16  10  14  12  10  14   3
+Kieran Tierney              135   16   11   15 | 12  15  18  15  17  13  13   7
+Alistair Johnston           133   17   11   16 | 15  12  12  11  13  10  10   6
+Callum McGregor             131   16    8   13 | 14  13  20  13  18  16  15   4
+Julián Araujo               128   14   11   15 | 14  16   8  12  14  10  11   6
+Arne Engels                 126   16   10   14 | 17  16  10  13  16  12  12   5
+Paulo Bernardo              126   14    8   12 | 12  14  13  15  14  14  12   5
+Michel-Ange Balikwisha      125   12   14   13 | 20  14   9  11  14  10  11   4
+Reo Hatate                  125   16   10   14 | 14  13   9  11   8  15  16   5
+Benjamin Nygren             125   15   10    9 | 12  14  15  12  14  12  12   7
+Marcelo Saracchi            125   17   13   13 | 12  15   8  14  12   8   9  10
+Kelechi Iheanacho           124   12   10   11 | 13  12  14  14  13   8  11   5
+Sebastian Tounekti          124   12    4    9 | 14  13   9  10  10  12  12   8
+James Forrest               124   14    5   13 | 12  14  20  14  16  15  15   2
+Junior Adamu                123   13   14   15 |  7  12  12   8   8   7   8  13
+Auston Trusty               122   10    5   10 |  9  14  11  10  10  10  14   6
+Liam Scales                 122   15   11   14 | 16  14   9  14  15  13  13   6
+Alex Oxlade-Chamberlain     120   14    6   10 | 16  14  14  12  16  14  14   9
+Yang Hyunjun                119   16    7    8 | 10  11  10  12  10   8  13   5
+Kasper Schmeichel           119   16    9   14 | 14  15  10  15  17  13  13   9
+Hayato Inamura              118   14    6   13 | 17  12   8   9  13  12  13   1
+Joel Mvuka                  118   13    4   10 |  7  13  12  10  12  11  13   6
+Luke McCowan                118   14    5    9 | 10   8  15  13   7  12  14  10
+Tomáš Čvančara              115   15   15   16 |  7  12   6   7   7   6   5  15
+Viljami Sinisalo            114   12   11    9 | 13  14  12  10  15  14  11   3
+Odin Holm                   114    4    5    9 |  8   7  10   9   6   8  11  11
+Anthony Ralston             112   18    8   18 | 10  11  13  12  13  13  13   8
+Dane Murray                 110   14    4   12 | 14   9  15  13  12  11  17   5
+Benjamin Arthur             109   14    9   13 | 13  13   8  13  12  12  13   5
+Ross Doohan                 100   16    7    8 | 18  11   8  11   9  13  16   8
+Adam Montgomery              98   15   10   11 |  7  14  13  12   9  12  18   6
+Colby Donovan                94   15   11    9 | 12  12  10  12  11   9  18   7
+Callum Osmand                90   11   10    8 | 13  12   8  11   9  12  10  10
+Sean McArdle                 75    5    7    8 |  9  11  10  13  12  11  11   1
+Finlay Hale                  73   16    8    8 |  7  13  11  10  12  13  11   5
+Ronan Ferns                  68    8    5   15 | 15  13   9   9  14  11  11   4
+Filip Skorb                  67    2    5   13 | 12  14  10  11  10  13  20   6
+Rhys Dargie                  67   17    7    6 | 16  11   8  13  11  12  18   8
+Conor Daly                   65   10   12   15 | 11  12  10  11  12  10  10   4
+Emmanuel Obidiwe             65    8    7   15 | 17  11  10  11  10  12  11   4
+Hayden Borland               65   15   13   12 |  9  11  12  12  11  12  11   2
+Samuel Isiguzo               60   12   11   12 |  9  14  14  11  12   9  16   6
+Hassan Dembélé               60   10    8   14 | 20  10  10  10  12  10  13   5
+Isaac English                60   13   11    5 |  7  12  13  11  10  12  18   8
+Jacob Donnelly               60   14    7   14 | 16   9  13  12   9  11  11   1
+Thomas Hatton                60   15   15    9 | 11  11  11  12   8   9  16   4
+Cameron Patterson            59   15   12   10 | 20  11  10  12  13  14  17   5
+Marcus Gill                  57    9   12    8 | 19   8  11   9   7  14  19   7
+Tom Pickford                 57   11   10   10 |  9  12  10  10  11   9  13   3
+Cole Crawford                57    7   14    5 | 17  13   8   8  11  11  14   3
+Joseph Haney                 55    5   11    6 | 17  11  11   8  10  12  11   1
+Kayden Daly                  55   15    5   15 | 14  10  12  11  13   9  20   1
+Rocco Di Giacomo             55   13   10    6 |  7  12   9  12  12  11  14   3
+Jamie Meikle                 54   15    5   14 |  7  11  10  12  10   9  11   1
+Aodhan Taylor                53   17    5   15 | 14   9  10  12  12  13  13   5
+Ezekiel Molife               52    6    5   13 | 19  12  10  11  11  11  11   5
+Robert Rachwał               50   14    7   11 | 12  11  10  14  11  11  17   3
+Nathan Meechan               50   16   11   15 | 13  11  12  12  10  12  16   8
+Calvin Keenan                50   15   15    5 | 11  10  11  14  10  11  13   7
+Corey Shaw                   50    6   10    6 | 18   9  10  12  12   8  10   1
+Sam Sedwell                  50   14    9    9 | 19  13  13   9  14  12  12   3
+Owen Hartington              50    5   14   13 |  8  11  11  11  14  11  11   3
+Jack Thomson                 50    8   11   15 | 10  10  12  10  11   9  20   1
+Robbie Heron                 50   17    7   15 | 12  10  10  12  11  11  16   7
+A-Jai Naismith               43    9   10    8 |  1  10  10  10  10  10  10   0
+Glenn Armstrong              43    9    6    9 |  6  10  10  10  10  10  10   0
+Regan Frize                  30   10    6    6 |  1  10  10  10  10  10  10   0
+Alois Michal                 22    8    6    8 |  3  10  10  10  10  10  10   0
+
+done in 11.7s

@@ -1,0 +1,136 @@
+### job=job14_verify rc=0 elapsed=14.5s finished=2026-09-09 04:24:03
+live records: 124062
+
+======================================================================
+Alex Mills   uid 2002131583 @ 0x25527a64a98
+======================================================================
+CA 158   PA 180   DOB 2010-12-12   age 21   height 180cm
+reputation  home 7110  current 7567  world 3926
+positions   DC 20, DM 18, MC 20
+
+  Technical
+    Corners             3   (raw  16 = 3.2)
+    Crossing            8   (raw  42 = 8.4)
+    Dribbling          10   (raw  48 = 9.6)
+    Finishing           7   (raw  35 = 7.0)
+    FirstTouch         12   (raw  61 = 12.2)
+    FreeKicks           1   (raw   2 = 0.4)
+    Heading            13   (raw  64 = 12.8)
+    LongShots           9   (raw  45 = 9.0)
+    LongThrows          4   (raw  19 = 3.8)
+    Marking            15   (raw  74 = 14.8)
+    Passing            12   (raw  61 = 12.2)
+    PenaltyTaking       8   (raw  42 = 8.4)
+    Tackling           13   (raw  64 = 12.8)
+    Technique          12   (raw  61 = 12.2)
+
+  Mental
+    Anticipation       17   (raw  86 = 17.2)
+    Bravery            14   (raw  68 = 13.6)
+    Composure          14   (raw  68 = 13.6)
+    Concentration      18   (raw  91 = 18.2)
+    Decisions          16   (raw  78 = 15.6)
+    Determination      17   (raw  85 = 17.0)
+    Flair              11   (raw  54 = 10.8)
+    Leadership          6   (raw  30 = 6.0)
+    OffTheBall          9   (raw  46 = 9.2)
+    Positioning        16   (raw  78 = 15.6)
+    Vision             13   (raw  67 = 13.4)
+    WorkRate           15   (raw  74 = 14.8)
+
+  Physical
+    Acceleration       14   (raw  68 = 13.6)
+    Agility            14   (raw  68 = 13.6)
+    Balance            16   (raw  80 = 16.0)
+    JumpingReach       12   (raw  60 = 12.0)
+    NaturalFitness     17   (raw  84 = 16.8)
+    Pace               16   (raw  82 = 16.4)
+    Stamina            15   (raw  74 = 14.8)
+    Strength           16   (raw  80 = 16.0)
+
+  Hidden
+    Consistency        15   (raw  75 = 15.0)
+    Dirtiness           8   (raw  40 = 8.0)
+    ImportantMatches   14   (raw  70 = 14.0)
+    InjuryProneness     3   (raw  15 = 3.0)
+    Versatility        13   (raw  65 = 13.0)
+
+  Feet
+    LeftFoot           10   (raw  50 = 10.0)
+    RightFoot          20   (raw 100 = 20.0)
+
+  Unresolved columns: GK_A?=1, GK_B?=3, GK_C?=3, GK_D?=2, GK_E?=3, GK_F?=1, AggOrTeam_A?=16, AggOrTeam_B?=16
+
+======================================================================
+Wouter Smit   uid 2002133839 @ 0x25527f157e8
+======================================================================
+CA 158   PA 162   DOB 2010-10-21   age 21   height 188cm
+reputation  home 7059  current 7382  world 4388
+positions   GK 20
+
+  Technical
+    Corners             4   (raw  20 = 4.0)
+    Crossing            1   (raw   5 = 1.0)
+    Dribbling           2   (raw  10 = 2.0)
+    Finishing           3   (raw  15 = 3.0)
+    FirstTouch          5   (raw  26 = 5.2)
+    FreeKicks           3   (raw  16 = 3.2)
+    Heading             1   (raw   3 = 0.6)
+    LongShots           1   (raw   5 = 1.0)
+    LongThrows          3   (raw  15 = 3.0)
+    Marking             2   (raw  10 = 2.0)
+    Passing            11   (raw  55 = 11.0)
+    PenaltyTaking       4   (raw  22 = 4.4)
+    Tackling            2   (raw  10 = 2.0)
+    Technique          10   (raw  48 = 9.6)
+
+  Mental
+    Anticipation       16   (raw  78 = 15.6)
+    Bravery            12   (raw  60 = 12.0)
+    Composure          13   (raw  63 = 12.6)
+    Concentration      17   (raw  83 = 16.6)
+    Decisions          15   (raw  74 = 14.8)
+    Determination      18   (raw  90 = 18.0)
+    Flair               1   (raw   5 = 1.0)
+    Leadership         14   (raw  70 = 14.0)
+    OffTheBall          2   (raw  10 = 2.0)
+    Positioning        15   (raw  77 = 15.4)
+    Vision             14   (raw  69 = 13.8)
+    WorkRate            8   (raw  40 = 8.0)
+
+  Physical
+    Acceleration       10   (raw  51 = 10.2)
+    Agility            16   (raw  82 = 16.4)
+    Balance            17   (raw  83 = 16.6)
+    JumpingReach       17   (raw  86 = 17.2)
+    NaturalFitness     12   (raw  62 = 12.4)
+    Pace               12   (raw  60 = 12.0)
+    Stamina            12   (raw  59 = 11.8)
+    Strength            9   (raw  44 = 8.8)
+
+  Hidden
+    Consistency         6   (raw  32 = 6.4)
+    Dirtiness           9   (raw  45 = 9.0)
+    ImportantMatches   12   (raw  58 = 11.6)
+    InjuryProneness     4   (raw  20 = 4.0)
+    Versatility        15   (raw  75 = 15.0)
+
+  Feet
+    LeftFoot           10   (raw  48 = 9.6)
+    RightFoot          20   (raw 100 = 20.0)
+
+  Unresolved columns: GK_A?=15, GK_B?=16, GK_C?=16, GK_D?=15, GK_E?=16, GK_F?=15, AggOrTeam_A?=10, AggOrTeam_B?=10
+
+======================================================================
+top 10 players in the save by Current Ability
+======================================================================
+  uid 28122642     CA 196 PA 199  AMR          dob 2001-09-05
+  uid 29179241     CA 194 PA 195  ST           dob 2000-07-21
+  uid 19302146     CA 189 PA 190  AML          dob 2000-07-12
+  uid 29232937     CA 189 PA 189  MC           dob 2003-06-29
+  uid 83261910     CA 189 PA 189  DL/WBL       dob 2002-06-19
+  uid 2000163799   CA 189 PA 189  AMC          dob 2004-09-08
+  uid 2000489526   CA 186 PA 187  AML          dob 2009-01-23
+  uid 2000283274   CA 185 PA 185  DL/DM        dob 2006-09-26
+  uid 2000480640   CA 185 PA 185  ST           dob 2007-08-18
+  uid 2000499657   CA 185 PA 187  ST           dob 2008-05-14

@@ -1,0 +1,48 @@
+### job=job54_manager rc=0 elapsed=18.9s finished=2026-09-09 18:58:11
+attached 124069 players in 16.8s
+Man Utd senior team 0x2b7cc747ce0 (42 players)
+
+analysed in 1.8s
+
+club MUN  squad 42  XI avg CA 156.4  wage bill 2,633,794/wk  position 8 of 20
+
+=== best XI vs the division ===
+slot  player                       CA   PA  age   median      gap  role score
+GK    Sławomir Abramowicz         163  164   28      150     13.0  15.5
+DR    Stefan Bajčetić             161  169   28      146     15.0  14.1
+DCR   Matthijs de Ligt            164  173   33      152     12.0  15.1
+DCL   Mattia Viti                 146  149   30      145      1.0  14.1
+DL    Destiny Udogie              156  165   30      145     11.0  14.0
+DMR   Fer López                   149  157   28      155     -6.0  14.6
+DML   Manuel Ugarte               154  158   31      154      0.0  14.7
+AMR   Bryan Mbeumo                155  160   33      154      1.0  14.8
+AMC   Kobbie Mainoo               159  164   27      145     14.0  14.5
+AML   Yaser Asprilla              162  162   29      153      9.0  15.2
+ST    Endrick                     151  157   26      157     -6.0  15.2
+
+=== table (top 8) ===
+   MCI      XI avg 173.6 
+   LIV      XI avg 168.5 
+   RAN      XI avg 167.1 
+   ARS      XI avg 167.0 
+   Celtic   XI avg 164.3 
+   CHE      XI avg 164.0 
+   Spurs    XI avg 158.3 
+   MUN      XI avg 156.4 <-- YOU
+
+=== ROSE BOT INSTRUCTIONS ===
+
+[BRIEFING] Rose Bot has taken over MUN.
+   Squad of 42, best XI averaging 156.4 current ability, wage bill 2,633,794 a week. That puts you 8th of 20 on XI quality in this division. Below is what I would do about it.
+
+[BUY] Bid for Nico Paz (PSG) — to fix DMR
+   Your DMR there is Fer López at 149 ability, against a divisional median of 155 — you are 6 short, and it is your weakest position. Nico Paz is 28, 189 ability, a Deep playmaker at 15.8/20, on 339,978 a week at PSG, contract up 2036-06-30. That is +40 on what you have now. I cannot read the fee: FM computes transfer value at display time and does not store it, so treat his wage as the reliable cost signal.
+
+[BUY] Bid for Nguyen Tuan Viet (MCI) — to fix ST
+   Your ST there is Endrick at 151 ability, against a divisional median of 157 — you are 6 short, and it is your weakest position. Nguyen Tuan Viet is 24, 185 ability, a Advanced forward at 16.8/20, on 103,757 a week at MCI, contract up 2035-06-30. That is +34 on what you have now. I cannot read the fee: FM computes transfer value at display time and does not store it, so treat his wage as the reliable cost signal.
+
+[SELL] Move Jayden Ngwashi on
+   141 ability at 24, which is 15 below your XI average, and he is costing 49,281 a week for it. Contract runs to 2034-06-30. Selling him funds the signings above and clears a squad place.
+
+[SELL] Move Elyh Harrison on
+   121 ability at 26, which is 35 below your XI average, and he is costing 31,786 a week for it. Contract runs to 2035-06-30. Selling him funds the signings above and clears a squad place.

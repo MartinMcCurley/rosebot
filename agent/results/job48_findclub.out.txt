@@ -1,0 +1,28 @@
+### job=job48_findclub rc=0 elapsed=696.9s finished=2026-09-09 18:51:18
+players 40000  clubs 40000
+  Manchester United       3 raw hits,   2 are name records
+  Rangers               253 raw hits,  21 are name records
+  Celtic                167 raw hits,   8 are name records
+  Manchester United    holder objects: 4
+  Rangers              holder objects: 35
+  Celtic               holder objects: 16
+
+=== owners ===
+  Celtic               ptr at 0x2b5bab60db0  db::CLUB 0x2b5bab60cb0 +256
+  Celtic               ptr at 0x2b5bb840f40  (unowned object)
+  Celtic               ptr at 0x2b7a455e880  (unowned object)
+  Celtic               ptr at 0x2b85eda4158  (unowned object)
+  Celtic               ptr at 0x2b7a455f818  (unowned object)
+  Celtic               ptr at 0x2b85ee362e8  (unowned object)
+  Manchester United    ptr at 0x2b5ad6f75c0  (unowned object)
+  Manchester United    ptr at 0x2b7f45dff50  (unowned object)
+  Rangers              ptr at 0x2b7a455e888  (unowned object)
+  Rangers              ptr at 0x2b85eda4160  (unowned object)
+  Rangers              ptr at 0x2b7a455f838  (unowned object)
+  Rangers              ptr at 0x2b85ee36f80  (unowned object)
+  Rangers              ptr at 0x2b834bf3630  (unowned object)
+  Rangers              ptr at 0x2b85eda9340  (unowned object)
+  Rangers              ptr at 0x2b834bf3e48  (unowned object)
+  Rangers              ptr at 0x2b85ee4db20  (unowned object)
+  Rangers              ptr at 0x2b82cc6f8a8  (unowned object)
+  Rangers              ptr at 0x2b85ee35c10  (unowned object)

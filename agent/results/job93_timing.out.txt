@@ -1,0 +1,10 @@
+### job=job93_timing rc=0 elapsed=62.9s finished=2026-09-09 21:05:31
+attach ok=True total=62.8s  players=31332
+   _find_managers       42.6s
+   _read_players        12.1s  (includes contracts+names+clubs below)
+   _find_game_date       8.0s
+   _read_names           0.8s
+   _read_clubs           0.1s
+   _read_contracts       0.1s
+   _fit_market           0.0s
+   scan only            11.2s  <- the heap scan alone

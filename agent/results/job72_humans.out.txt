@@ -1,0 +1,67 @@
+### job=job72_humans rc=0 elapsed=67.2s finished=2026-09-09 19:23:07
+db::HUMAN_NON_PLAYER         2 vtable(s)
+db::ACTUAL_NON_PLAYER        2 vtable(s)
+GAME_HUMAN_NON_PLAYER        2 vtable(s)
+
+db::HUMAN_NON_PLAYER         11 instances
+db::ACTUAL_NON_PLAYER        156244 instances
+GAME_HUMAN_NON_PLAYER        2 instances
+
+=== db::HUMAN_NON_PLAYER: who and where ===
+   ?                            [(16, 'MUN'), (32, 'MUN'), (40, 'PSG'), (88, 'PSG')]
+   ?                            [(560, 'ALM'), (640, 'ALM'), (712, 'ALM'), (720, 'VOL')]
+   ?                            [(600, 'ALM'), (680, 'ALM'), (752, 'ALM'), (760, 'VOL')]
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   M                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+
+=== db::ACTUAL_NON_PLAYER: who and where ===
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+   ?                            no team pointer found
+
+=== GAME_HUMAN_NON_PLAYER: who and where ===
+   ?                            no team pointer found
+   ?                            no team pointer found

@@ -1,0 +1,19 @@
+### job=job97_vtcount rc=0 elapsed=145.0s finished=2026-09-09 21:16:43
+attach: True
+
+vtable rva 0x4485dd8  10.6s  1 instances
+
+vtable rva 0x4486038  10.7s  1 instances
+
+vtable rva 0x44a51e8  10.6s  3 instances
+
+vtable rva 0x44a5238  10.6s  3 instances
+     (martin.mccurley)        team=None
+     Martin McCurley          team=0x2b7cb438f28
+     Rose Bot                 team=0x2b7cb438e70
+
+sweep with 1 needle(s): 10.5s
+
+sweep with 2 needle(s): 18.3s
+
+sweep with 3 needle(s): 25.9s

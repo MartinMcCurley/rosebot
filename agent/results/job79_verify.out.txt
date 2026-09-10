@@ -1,0 +1,30 @@
+### job=job79_verify rc=0 elapsed=64.6s finished=2026-09-09 19:53:42
+attach: {'ok': True, 'players': 31332, 'pid': 13324, 'exe': 'fm.exe', 'module_base': '0x7ffeb25b0000'}
+game date: 2025-06-30
+
+managers:
+   (martin.mccurley)      -> None
+   Martin McCurley        -> RAN
+   Rose Bot               -> Celtic
+rose: {'addr': '0x2b7e4e4c720', 'name': 'Rose Bot', 'team': '0x2b7cb438e70', 'club': 'Celtic'}
+
+Celtic  squad 36  shape avg CA 125.6  position 1/12
+
+shape:
+   GK   BGK /SK   Kasper Schmeichel          CA 119  x/y ip 50, 6  op 50, 6
+   DCL  OCB /CB   Cameron Carter-Vickers     CA 136  x/y ip 28,22  op 33,24
+   DCC  BCB /CB   Liam Scales                CA 122  x/y ip 50,19  op 50,22
+   DCR  OCB /CB   Auston Trusty              CA 122  x/y ip 72,22  op 67,24
+   WBL  AWB /FB   Jota                       CA 135  x/y ip 10,44  op 10,27
+   WBR  AWB /FB   Joel Mvuka                 CA 118  x/y ip 90,44  op 90,27
+   CML  CHM /DM   Callum McGregor            CA 131  x/y ip 38,54  op 38,42
+   CMR  CHM /DM   Arne Engels                CA 126  x/y ip 62,54  op 62,42
+   AML  IF  /W    Sebastian Tounekti         CA 124  x/y ip 13,79  op 13,73
+   AMR  IF  /W    Michel-Ange Balikwisha     CA 125  x/y ip 87,79  op 87,73
+   AMC  SS  /AM   Kelechi Iheanacho          CA 124  x/y ip 50,76  op 50,71
+
+instructions:
+   [briefing] Rose Bot has taken over Celtic.
+   [buy] Bid for Nikita Haikin (GLIMT) — to fix GK
+
+page 33058 bytes, has pitch: True

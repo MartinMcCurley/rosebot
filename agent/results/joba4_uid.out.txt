@@ -1,0 +1,56 @@
+### job=joba4_uid rc=0 elapsed=20.4s finished=2026-09-09 22:07:37
+players 31332  distinct uids 30395  colliding uids 270  extra records 937
+
+worst collisions:
+  uid 4294967295 x35:
+     0x2b7da86a740  Adel Taarabt               CA 120 PA 145  club=SHJ
+     0x2b7da897978  Emmanuel Emenike           CA 110 PA 140  club=None
+     0x2b7da8984d0  Victor Obinna              CA 109 PA 138  club=None
+     0x2b7da89b9c0  Obafemi Martins            CA  98 PA 152  club=None
+     0x2b7dc160a80  Pavel Matyash              CA  75 PA 100  club=None
+     0x2b7dc179788  Rodrigo Tabata             CA  95 PA 145  club=None
+  uid 2002070788 x9:
+     0x2b7e0c14af0  -                          CA  95 PA 124  club=VAN
+     0x2b7e0c16930  -                          CA 104 PA 141  club=INT
+     0x2b7e0c36b70  -                          CA  99 PA 141  club=Melgar
+     0x2b7e0c51a80  -                          CA  87 PA 117  club=LUQUE
+     0x2b7e1027c18  -                          CA 108 PA 134  club=Orense
+     0x2b7e1063c88  -                          CA 141 PA 181  club=SEP
+  uid 2002070789 x9:
+     0x2b7e0c14eb8  -                          CA  99 PA 128  club=VAN
+     0x2b7e0c16cf8  -                          CA 102 PA 136  club=INT
+     0x2b7e0c36f38  -                          CA  95 PA 141  club=Melgar
+     0x2b7e0c50008  -                          CA 121 PA 155  club=VIT
+     0x2b7e1027fe0  -                          CA  98 PA 131  club=Orense
+     0x2b7e1064050  -                          CA 123 PA 164  club=SEP
+  uid 2002070831 x9:
+     0x2b7e0c15648  -                          CA 110 PA 148  club=VAN
+     0x2b7e0c17850  -                          CA 140 PA 166  club=INT
+     0x2b7e0c37300  -                          CA  98 PA 140  club=Melgar
+     0x2b7e0c529a0  -                          CA 114 PA 143  club=LUQUE
+     0x2b7e101a858  -                          CA  95 PA 135  club=CNdeF
+     0x2b7e106d3c8  -                          CA  96 PA 138  club=LDU
+  uid 2002070825 x9:
+     0x2b7e0c17488  -                          CA 102 PA 141  club=INT
+     0x2b7e0c376c8  -                          CA  90 PA 129  club=IDV
+     0x2b7e0c4e590  -                          CA 100 PA 127  club=VIT
+     0x2b7e101ca60  -                          CA 103 PA 135  club=TALLRS
+     0x2b7e1068fb8  -                          CA 117 PA 159  club=GCRUZ
+     0x2b7e1077660  -                          CA 106 PA 146  club=D.Y.J.
+
+Kosi Thompson: uid=2000095842 CA=100 PA=122 addr=0x2b7dc509880
+
+Simone Kosijer: uid=2000191947 CA=90 PA=106 addr=0x2b7de426950
+
+Bart Kosiorek: uid=2000388666 CA=45 PA=98 addr=0x2b7deea2340
+
+Denis Kosi: uid=2002071112 CA=90 PA=112 addr=0x2b7e0c79d50
+
+Kanta Doi: uid=2000238983 CA=124 PA=159 addr=0x2b7dc126850
+
+scored rows: 30391  (from 31332 players)
+  Kosi Thompson          -> scored row says name=Kosi Thompson ca=100 pa=122 projected=108.9
+  Simone Kosijer         -> scored row says name=Simone Kosijer ca=90 pa=106 projected=101.3
+  Bart Kosiorek          -> scored row says name=Bart Kosiorek ca=45 pa=98 projected=69.9
+  Denis Kosi             -> scored row says name=None ca=111 pa=155 projected=134.5
+  Kanta Doi              -> scored row says name=Kanta Doi ca=124 pa=159 projected=140.5

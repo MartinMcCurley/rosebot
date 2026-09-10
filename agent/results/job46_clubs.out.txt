@@ -1,0 +1,23 @@
+### job=job46_clubs rc=0 elapsed=22.1s finished=2026-09-09 18:37:46
+game_plugin.dll 0x7ffeb25b0000
+  player vtable 0x7ffeb6ab9828
+  club   vtable 0x7ffeb6a6a518
+
+players 124069   clubs 46413
+
+=== which offsets in a club record resolve to text? ===
+  +256   237/400 clubs   e.g. ['Nejmeh', 'Glos C', 'Tveter', 'KARAĞÇ', 'BULKOP', 'PIT']
+
+using +256 as the club name
+
+clubs with a readable name: 28867
+  Manchester United  -> []
+  Rangers            -> []
+  Celtic             -> [('Celtic', ['0x2b5bab60cb0', '0x2b5bb840e40'])]
+  Liverpool          -> []
+
+=== player -> club link ===
+  Wouter Smit  direct club pointers: [(912, 0, 'GAE')]
+  Wouter Smit  club pointers inside his contract: none
+  Alex Mills   direct club pointers: [(912, 0, 'SUN')]
+  Alex Mills   club pointers inside his contract: none

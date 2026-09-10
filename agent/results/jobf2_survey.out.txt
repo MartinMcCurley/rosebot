@@ -1,0 +1,82 @@
+### job=jobf2_survey rc=0 elapsed=0.3s finished=2026-09-10 14:06:54
+root: C:\projects\rose-bot
+git toplevel: C:/projects/rose-bot
+
+=== top level of the repo ===
+  dir  .cursor
+  dir  .git
+  file .scan_state.json
+  file CLAUDE.md
+  file FMopp.sln
+  dir  RoseAI
+  file Start-Rose.bat
+  dir  agent
+  dir  docs
+  dir  gsg
+  dir  names
+  file package-lock.json
+
+=== full status ===
+  12 entries
+     M docs/project_structure.md
+     M docs/roadmap_execution.md
+     M docs/roadmap_foundation.md
+     M docs/roadmap_index.md
+    ?? .scan_state.json
+    ?? CLAUDE.md
+    ?? Start-Rose.bat
+    ?? agent/
+    ?? docs/SESSION_HANDOVER.md
+    ?? docs/memory_mapping_player_attributes.md
+    ?? gsg/
+    ?? names/
+
+=== what git already tracks, by top folder ===
+  11 tracked files
+     docs                         7
+     (root)                       3
+     .cursor                      1
+
+=== size of the whole tree ===
+  total 424.4 MB
+     gsg                             349.2 MB
+     agent                            74.5 MB
+     RoseAI                            0.5 MB
+     docs                              0.1 MB
+     (root)                            0.1 MB
+     names                             0.0 MB
+     .cursor                           0.0 MB
+
+  over 5 MB:
+        265.7 MB  gsg\players_data.gsp
+         41.1 MB  agent\results\10_players.csv
+         17.0 MB  gsg\sale_value.gst
+         12.6 MB  gsg\FMGenieScout.exe
+         10.6 MB  agent\results\04_H3_u8_1_200.json
+          6.7 MB  agent\results\05_instances.json
+
+=== licence keys, credentials, binaries that should never be pushed ===
+     gsg\7z.dll                                                   354.5 KB
+     gsg\7z_x86.dll                                               240.5 KB
+     gsg\FMGenieScout.exe                                         12952.5 KB
+     gsg\FMGenieScoutProxy_x64.exe                                1947.0 KB
+     gsg\FMGenieScoutStatsAgent_x64.exe                           2673.0 KB
+     gsg\key.g26                                                  0.1 KB
+     gsg\lang_db.dat                                              1346.8 KB
+     gsg\layout.dat                                               4.1 KB
+     gsg\layout_default.dat                                       4.1 KB
+     gsg\libeay32.dll                                             2214.0 KB
+     gsg\rating.dat                                               0.7 KB
+     gsg\ssleay32.dll                                             376.5 KB
+     gsg\unins000.dat                                             126.5 KB
+     gsg\unins000.exe                                             3683.2 KB
+  14 in total
+
+=== does an SSH key exist for the git@ remote ===
+  C:\Users\marti/.ssh: id_rsa, id_rsa.pub, known_hosts, known_hosts.old
+
+=== remote and branch ===
+origin	git@github.com:MartinMcCurley/FMopp.git (fetch)
+origin	git@github.com:MartinMcCurley/FMopp.git (push)
+  branch: main
+done

@@ -1,0 +1,107 @@
+### job=jobb5_budget rc=0 elapsed=11.9s finished=2026-09-10 02:09:58
+31332 players, 11.6s
+2739 distinct clubs
+
+=== db::CLUB_FINANCE +1900..2200 as u32 ===
+  +1900   0               (signed 0             )
+  +1904   0               (signed 0             )
+  +1908   0               (signed 0             )
+  +1912   0               (signed 0             )
+  +1916   0               (signed 0             )
+  +1920   0               (signed 0             )
+  +1924   0               (signed 0             )
+  +1928   0               (signed 0             )
+  +1932   0               (signed 0             )
+  +1936   0               (signed 0             )
+  +1940   0               (signed 0             )
+  +1944   0               (signed 0             )
+  +1948   0               (signed 0             )
+  +1952   0               (signed 0             )
+  +1956   0               (signed 0             )
+  +1960   0               (signed 0             )
+  +1964   0               (signed 0             )
+  +1968   0               (signed 0             )
+  +1972   0               (signed 0             )
+  +1976   0               (signed 0             )
+  +1980   0               (signed 0             )
+  +1984   0               (signed 0             )
+  +1988   0               (signed 0             )
+  +1992   1055286886      (signed 1055286886    )
+  +1996   5000000         (signed 5000000       )  <<<
+  +2000   5000000         (signed 5000000       )  <<<
+  +2004   30344708        (signed 30344708      )
+  +2008   100             (signed 100           )
+  +2012   5000000         (signed 5000000       )  <<<
+  +2016   0               (signed 0             )
+  +2020   0               (signed 0             )
+  +2024   2200000         (signed 2200000       )
+  +2028   65000           (signed 65000         )
+  +2032   3800000         (signed 3800000       )
+  +2036   1092            (signed 1092          )
+  +2040   112852          (signed 112852        )
+  +2044   0               (signed 0             )
+  +2048   0               (signed 0             )
+  +2052   143596992       (signed 143596992     )
+  +2056   33934000        (signed 33934000      )
+  +2060   0               (signed 0             )
+  +2064   683208          (signed 683208        )  <<<
+  +2068   50000           (signed 50000         )
+  +2072   546308          (signed 546308        )
+  +2076   658208          (signed 658208        )  <<<
+  +2080   0               (signed 0             )
+  +2084   0               (signed 0             )
+  +2088   0               (signed 0             )
+  +2092   0               (signed 0             )
+  +2096   50000           (signed 50000         )
+  +2100   25893           (signed 25893         )
+  +2104   4               (signed 4             )
+  +2108   102544          (signed 102544        )
+  +2112   683208          (signed 683208        )  <<<
+  +2116   20000           (signed 20000         )
+  +2120   16000           (signed 16000         )
+  +2124   0               (signed 0             )
+  +2128   69385           (signed 69385         )
+  +2132   0               (signed 0             )
+  +2136   0               (signed 0             )
+  +2140   0               (signed 0             )
+  +2144   0               (signed 0             )
+  +2148   0               (signed 0             )
+  +2152   0               (signed 0             )
+  +2156   26500           (signed 26500         )
+  +2160   1107296256      (signed 1107296256    )
+  +2164   0               (signed 0             )
+  +2168   73395764        (signed 73395764      )
+  +2172   2147483647      (signed 2147483647    )
+  +2176   0               (signed 0             )
+  +2180   124518401       (signed 124518401     )
+  +2184   124518401       (signed 124518401     )
+  +2188   124518401       (signed 124518401     )
+  +2192   124518401       (signed 124518401     )
+  +2196   124518401       (signed 124518401     )
+  +2200   132717237       (signed 132717237     )
+
+=== every wanted figure anywhere in the first 8192 bytes ===
+  +1996  u32 = 5000000
+  +2000  u32 = 5000000
+  +2012  u32 = 5000000
+  +2064  u32 = 683208
+  +2076  u32 = 658208
+  +2112  u32 = 683208
+  +4308  u32 = 30000
+
+=== clubs sampled (by best player at the club) ===
+  RM         best CA 195  squad  77  mean player rep  5282
+  FCB        best CA 188  squad  22  mean player rep  7752
+  PSG        best CA 186  squad  24  mean player rep  7579
+  MCI        best CA 184  squad  68  mean player rep  5417
+  ARS        best CA 182  squad  42  mean player rep  6293
+  LIV        best CA 181  squad  78  mean player rep  5126
+  Turra      best CA  58  squad  17  mean player rep  2106
+  Gretna     best CA  58  squad  11  mean player rep  2582
+  Huntly     best CA  59  squad  12  mean player rep  2333
+  Celtic     best CA 137  squad  70  mean player rep  4289
+
+=== u16 fields in db::CLUB that rank those clubs in the same order ===
+  none strictly ordered - printing every plausible u16 instead
+
+done in 11.8s

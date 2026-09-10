@@ -1,0 +1,31 @@
+### job=job64_value564 rc=0 elapsed=12.8s finished=2026-09-09 19:15:08
+=== +564 against known figures ===
+  Elyh Harrison    +564 = 877,500          FM shows 550,000 - 900,000   -> inside
+  Festy Ebosele    +564 = 16,652,145       FM shows 16,500,000 - 19,500,000   -> inside
+  Kai Rooney       +564 = 2,535,600        FM shows 2,500,000 - 3,700,000   -> inside
+  Alex Mills       +564 = 32,566,534       GS value 32,566,530     sale 88,199,980      ratio 1.000
+  Wouter Smit      +564 = 23,992,000       GS value 23,992,000     sale 60,785,460      ratio 1.000
+
+=== does +564 behave like a value across the population? ===
+players with both CA and a +564 figure: 75002
+    CA        n      median +564
+     0       66            3,284
+    10      825            4,043
+    20     3173            6,357
+    30     4224           10,166
+    40     4563           17,100
+    50     4653           28,331
+    60     5682           30,895
+    70     7888           35,602
+    80    13470           61,773
+    90    11556           90,917
+   100     8444          199,618
+   110     5255          643,104
+   120     2712        1,999,521
+   130     1289        4,893,400
+   140      671       12,413,520
+   150      313       27,412,070
+   160      154       47,029,950
+   170       48       68,410,934
+
+players with +564 == 0: 48747 of 124069

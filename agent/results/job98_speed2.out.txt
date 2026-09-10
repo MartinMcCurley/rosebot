@@ -1,0 +1,11 @@
+### job=job98_speed2 rc=0 elapsed=51.7s finished=2026-09-09 21:20:00
+ATTACH 19.9s  (was 62.8s)  ok=True players=31332 date=2025-06-30 managers=3
+error: None  phase: Ready 100
+   (martin.mccurley)      -> None
+   Martin McCurley        -> RAN
+   Rose Bot               -> Celtic
+
+via server: 19.8s ok=True
+phases the UI would have shown: Looking for Football Manager -> Scanning the game's memory -> Reading player records -> Reading names -> Ready
+
+Celtic  XI 129.2  formation 3-4-3 match=True  depth 10/11  buys 3 loans 4 sells 4

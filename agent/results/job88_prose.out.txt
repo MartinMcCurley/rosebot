@@ -1,0 +1,97 @@
+### job=job88_prose rc=0 elapsed=73.5s finished=2026-09-09 20:42:51
+==============================================================================
+[BRIEFING] Rose Bot has taken over Celtic.
+  Squad of 36, first choice XI averaging 129.2 current ability, wage bill
+  544,284 a week. That is 1st of 12 on XI quality in this division. I want
+  two players for every position: 11 of 11 slots have a first choice, 10
+  have real cover — nothing behind DCR. Everything below follows from that.
+  Squad 36 | XI avg CA 129.2 | Covered 10/11 | Wage bill £544K/wk
+==============================================================================
+[DEPTH] Sign Jhon Lucumí (BOL) — cover at DCR
+  Auston Trusty is your only DCR. One injury and the shape breaks — the
+  division carries a 102-ability backup there on average. Jhon Lucumí is 27,
+  147 ability, a No-nonsense CB at 14.4/20 with a 20/20 rating in the
+  position, on 15,954 a week at BOL, contract up 2026-06-30. That is +38 on
+  what you have there. Valued at £18.6M, but his deal expires in 1.0 years —
+  open around £11.1M and be ready to walk; he may be free next summer.
+  CA 147 | PA 150 | Age 27 | Upgrade +38 | Value £18.6M | Bid £11.1M
+==============================================================================
+[BUY] Bid for Nikita Haikin (GLIMT) — to fix GK
+  Nobody in the division has a better GK than Kasper Schmeichel, but at 119
+  he is the weak link in your own XI, which averages 129.2. Nikita Haikin is
+  29, 138 ability, a Sweeper keeper at 14.4/20 with a 20/20 rating in the
+  position, on 2,606 a week at GLIMT, contract up 2026-07-31. That is +19 on
+  what you have there. Valued at £5.6M. Clubs rarely sell at valuation, so
+  open around £6.2M and expect to settle near £7.1M.
+  CA 138 | PA 139 | Age 29 | Upgrade +19 | Value £5.6M | Bid £6.2M
+==============================================================================
+[BUY] Bid for Jhon Lucumí (BOL) — to fix DCC
+  Nobody in the division has a better DCC than Liam Scales, but at 122 he is
+  the weak link in your own XI, which averages 129.2. Jhon Lucumí is 27, 147
+  ability, a Ball-playing CB at 14.0/20 with a 20/20 rating in the position,
+  on 15,954 a week at BOL, contract up 2026-06-30. That is +25 on what you
+  have there. Valued at £18.6M, but his deal expires in 1.0 years — open
+  around £11.1M and be ready to walk; he may be free next summer.
+  CA 147 | PA 150 | Age 27 | Upgrade +25 | Value £18.6M | Bid £11.1M
+==============================================================================
+[LOAN] Loan Joel Mvuka out
+  118 ability at 22, and his best position is AMR, where James Forrest at
+  124 is the standard for second choice. He projects to 128, so he gets
+  there — but not this season, and not on the bench. A year of first-team
+  football on loan is worth more to him and to you.
+  CA 118 | PA 143 | Age 22 | Projects to 127.7 | Short by 6 | Wage/wk 4853
+==============================================================================
+[LOAN] Loan Yang Hyunjun out
+  119 ability at 23, and his best position is AMR, where James Forrest at
+  124 is the standard for second choice. He projects to 121, so he gets
+  there — but not this season, and not on the bench. A year of first-team
+  football on loan is worth more to him and to you.
+  CA 119 | PA 125 | Age 23 | Projects to 121.4 | Short by 5 | Wage/wk 6000
+==============================================================================
+[LOAN] Loan Odin Holm out
+  114 ability at 22, and his best position is AMC, where Kelechi Iheanacho
+  at 124 is the standard for second choice. He projects to 121, so he gets
+  there — but not this season, and not on the bench. A year of first-team
+  football on loan is worth more to him and to you.
+  CA 114 | PA 130 | Age 22 | Projects to 121.1 | Short by 10 | Wage/wk 5000
+==============================================================================
+[LOAN] Loan Tomáš Čvančara out
+  115 ability at 24, and his best position is AMC, where Kelechi Iheanacho
+  at 124 is the standard for second choice. He projects to 120, so he gets
+  there — but not this season, and not on the bench. A year of first-team
+  football on loan is worth more to him and to you.
+  CA 115 | PA 138 | Age 24 | Projects to 120.5 | Short by 9 | Wage/wk 33147
+==============================================================================
+[SELL] Sell Alex Oxlade-Chamberlain
+  Third choice or worse at CML and going no further: 120 ability at 31,
+  projecting to 120 when 126 is what it takes to be second choice there. He
+  costs 40,000 a week. FM values him at £620K, contract to 2026-05-31.
+  Selling him funds the signings above and frees a squad place.
+  CA 120 | PA 158 | Age 31 | Behind Paulo Bernardo | Value £620K | Wage/wk 40000
+==============================================================================
+[SELL] Sell Anthony Ralston
+  Third choice or worse at WBR and going no further: 112 ability at 26,
+  projecting to 113 when 128 is what it takes to be second choice there. He
+  costs 12,000 a week. FM values him at £446K, contract to 2027-05-31.
+  Selling him funds the signings above and frees a squad place.
+  CA 112 | PA 118 | Age 26 | Behind Julián Araujo | Value £446K | Wage/wk 12000
+==============================================================================
+[SELL] Sell Luke McCowan
+  Third choice or worse at CMR and going no further: 118 ability at 27,
+  projecting to 118 when 125 is what it takes to be second choice there. He
+  costs 5,000 a week. FM values him at £1.1M, contract to 2027-05-31.
+  Selling him funds the signings above and frees a squad place.
+  CA 118 | PA 125 | Age 27 | Behind Reo Hatate | Value £1.1M | Wage/wk 5000
+==============================================================================
+[SELL] Sell Adam Montgomery
+  Third choice or worse at WBL and going no further: 98 ability at 22,
+  projecting to 108 when 125 is what it takes to be second choice there. He
+  costs 4,500 a week. FM values him at £398K, contract to 2027-05-31.
+  Selling him funds the signings above and frees a squad place.
+  CA 98 | PA 123 | Age 22 | Behind Marcelo Saracchi | Value £398K | Wage/wk 4500
+==============================================================================
+[SUMMARY] What the clear-out is worth
+  Selling those 4 and loaning out those 4 takes £110K a week off the wage
+  bill and raises about £2.6M in fees, against £206.4M of squad value in
+  total. That is the budget for the signings above.
+  Sales 4 | Loans 4 | Fees raised £2.6M | Wages freed £110K/wk

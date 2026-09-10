@@ -1,0 +1,92 @@
+### job=job16_final rc=0 elapsed=28.3s finished=2026-09-09 04:32:20
+======================================================================
+python -m rose_scanner.live --uid 2000391880
+======================================================================
+game_plugin.dll @ 0x7ffeaefd0000   vtable 0x7ffeb34d9828
+found 124062 db::ACTUAL_PLAYER records
+
+uid 2000391880  CA 145  PA 159  DOB 2011-04-09  181cm
+positions: GK 20
+  Crossing            3   (raw  15)
+  Dribbling           3   (raw  15)
+  Finishing           3   (raw  15)
+  Heading             1   (raw   4)
+  LongShots           3   (raw  15)
+  Marking             3   (raw  15)
+  OffTheBall          3   (raw  15)
+  Passing            11   (raw  54)
+  PenaltyTaking       2   (raw  10)
+  Tackling            1   (raw   5)
+  Vision             10   (raw  50)
+  Handling           16   (raw  79)
+  AerialReach        11   (raw  55)
+  CommandOfArea      15   (raw  74)
+  Communication      15   (raw  73)
+  Kicking            14   (raw  72)
+  Throwing           15   (raw  74)
+  Anticipation       13   (raw  65)
+  Decisions          16   (raw  82)
+  OneOnOnes          12   (raw  60)
+  Positioning        15   (raw  73)
+  Reflexes           13   (raw  64)
+  FirstTouch          8   (raw  40)
+  Technique          12   (raw  60)
+  LeftFoot           16   (raw  78)
+  RightFoot          20   (raw 100)
+  Flair               1   (raw   5)
+  Corners             3   (raw  15)
+  Teamwork           14   (raw  69)
+  WorkRate           10   (raw  52)
+  LongThrows          3   (raw  15)
+  Eccentricity        4   (raw  20)
+  RushingOut         10   (raw  50)
+  TendencyToPunch    10   (raw  50)
+  Acceleration       10   (raw  52)
+  FreeKicks           3   (raw  17)
+  Strength           12   (raw  60)
+  Stamina            11   (raw  53)
+  Pace               14   (raw  68)
+  JumpingReach       13   (raw  63)
+  Leadership          9   (raw  43)
+  Dirtiness           8   (raw  40)
+  Balance            15   (raw  77)
+  Bravery            11   (raw  53)
+  Consistency         9   (raw  46)
+  Aggression         13   (raw  65)
+  Agility            13   (raw  65)
+  ImportantMatches    6   (raw  30)
+  InjuryProneness     4   (raw  20)
+  Versatility        11   (raw  55)
+  NaturalFitness     14   (raw  68)
+  Determination      17   (raw  85)
+  Composure          11   (raw  57)
+  Concentration      14   (raw  70)
+
+======================================================================
+python -m rose_scanner.live 
+======================================================================
+game_plugin.dll @ 0x7ffeaefd0000   vtable 0x7ffeb34d9828
+found 124062 db::ACTUAL_PLAYER records
+
+top 20 by Current Ability:
+  uid 28122642     CA 196 PA 199  AMR        dob 2001-09-05
+  uid 29179241     CA 194 PA 195  ST         dob 2000-07-21
+  uid 19302146     CA 189 PA 190  AML        dob 2000-07-12
+  uid 29232937     CA 189 PA 189  MC         dob 2003-06-29
+  uid 83261910     CA 189 PA 189  DL/WBL     dob 2002-06-19
+  uid 2000163799   CA 189 PA 189  AMC        dob 2004-09-08
+  uid 2000489526   CA 186 PA 187  AML        dob 2009-01-23
+  uid 2000283274   CA 185 PA 185  DL/DM      dob 2006-09-26
+  uid 2000480640   CA 185 PA 185  ST         dob 2007-08-18
+  uid 2000499657   CA 185 PA 187  ST         dob 2008-05-14
+  uid 49039004     CA 184 PA 184  DC         dob 2001-03-24
+  uid 67288555     CA 182 PA 189  AMC        dob 2003-04-21
+  uid 85139014     CA 182 PA 197  AML        dob 1998-12-20
+  uid 23405014     CA 181 PA 181  GK         dob 2009-04-04
+  uid 24060473     CA 180 PA 180  DC         dob 2002-01-23
+  uid 2000125958   CA 180 PA 180  MC         dob 2003-06-15
+  uid 28106491     CA 179 PA 182  MC         dob 1999-01-14
+  uid 67293495     CA 179 PA 179  MC         dob 2002-11-25
+  uid 83174762     CA 179 PA 179  DM         dob 2000-02-13
+  uid 2000482089   CA 179 PA 179  AMR        dob 2008-05-27
+

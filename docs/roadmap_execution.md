@@ -8,7 +8,7 @@
 
 #### Subtasks:
 - [ ] **6.1 Automated UI Element Discovery**
-  - [ ] Use FlaUI to programmatically identify FM24 UI elements
+  - [ ] Use FlaUI to programmatically identify FM26 UI elements
   - [ ] Create smart element locator with multiple fallback strategies
   - [ ] Build automated UI mapping system
   - [ ] **Deliverable**: `docs/ui_element_map.md`
@@ -20,7 +20,7 @@
   - [ ] **Files**: `src/rose_ai/automation/action_primitives.py`
 
 - [ ] **6.3 Page Object Model (POM)**
-  - [ ] Create page objects for major FM24 screens:
+  - [ ] Create page objects for major FM26 screens:
     - [ ] Squad screen
     - [ ] Transfer market
     - [ ] Contract negotiations
@@ -57,13 +57,13 @@
 
 ### ✅ Completed (Phase 1)
 - [x] **Task 0**: Development environment setup
-- [x] Basic memory scanner foundation
+- [x] **Task 2.1**: Memory Scanner MVP (`rose_scanner` package)
 - [x] Project structure and configuration
 - [x] Core dependency management
 
 ### 🔄 In Progress (Phase 1-2)
 - [ ] **Task 1**: Turn detection implementation
-- [ ] **Task 2**: Custom memory discovery system
+- [ ] **Task 2** (2.2-2.5): Pattern recognition, pointer discovery, AOB signatures, validation
 - [ ] **Task 3**: Data extraction layer
 
 ### 📅 Upcoming (Phase 2-3)
@@ -103,7 +103,7 @@
 ### **Project Success:**
 - [ ] Rose can play a full season autonomously
 - [ ] Performance is competitive with human players
-- [ ] System is stable and doesn't crash FM24
+- [ ] System is stable and doesn't crash FM26
 - [ ] Memory discovery system adapts to game updates automatically
 - [ ] GUI provides clear insight into Rose's decision-making process
 

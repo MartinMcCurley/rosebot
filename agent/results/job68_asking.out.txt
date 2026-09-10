@@ -1,0 +1,12 @@
+### job=job68_asking rc=0 elapsed=15.3s finished=2026-09-09 19:18:05
+found: ['Dylan Ferguson', 'Elyh Harrison', 'Stefan Bajčetić', 'Mattia Viti', 'Matthijs de Ligt']
+
+=== offsets in Dylan Ferguson holding exactly 425,000 ===
+   not found - the asking price may live behind a transfer-status object
+
+=== for reference, value (+564) for each ===
+   Dylan Ferguson           value 428,902
+   Elyh Harrison            value 877,500
+   Stefan Bajčetić          value 37,202,000
+   Mattia Viti              value 13,445,443
+   Matthijs de Ligt         value 12,275,483

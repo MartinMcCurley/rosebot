@@ -1,0 +1,4 @@
+# Extra folders Rose-bot checks for FM exports, one path per line.
+# FM26's Print Screen saves into your Football Manager documents folder, so it
+# is listed here and exports are picked up without you moving anything.
+C:\G\Documents\Sports Interactive\Football Manager 26

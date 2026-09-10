@@ -1,0 +1,21 @@
+### job=jobb8_repfinal rc=0 elapsed=12.2s finished=2026-09-10 02:15:41
+31332 players, 2346 clubs, 12.1s
+
+=== wider probe of db::CLUB (2048B) and db::TEAM (1024B) ===
+  (nothing above means club reputation is not a plain field there)
+
+=== fallback yardstick: reputation of the best eleven ===
+club       squad best XI  top CA max rep
+RM            77    8300     195    9750
+FCB          105    8750     188    9400
+PSG           24    8300     186    9300
+MCI           68    8400     184    9350
+ARS           42    8050     182    9100
+LIV          125    7950     181    9050
+Celtic        70    6550     137    6850
+Turra         17    2300      58    2900
+Gretna        11    2600      58    2900
+Huntly        12    2500      59    2950
+Hearts        50    5900     126    6300
+
+done in 12.1s

@@ -1,0 +1,75 @@
+### job=jobb6_clubrep rc=0 elapsed=11.9s finished=2026-09-10 02:11:44
+31332 players, 11.7s
+resolved clubs: ['ARS', 'Celtic', 'FCB', 'Gretna', 'Huntly', 'LIV', 'MCI', 'PSG', 'RM', 'Turra']
+
+=== db::CLUB ===
+  CLUB: nothing passed
+  CLUB: nothing passed
+
+=== db::TEAM ===
+  TEAM: nothing passed
+  TEAM: nothing passed
+
+=== one level down from db::CLUB pointers ===
+  CLUB+24 ->: nothing passed
+  CLUB+24 ->: nothing passed
+  CLUB+32 ->: nothing passed
+  CLUB+32 ->: nothing passed
+  CLUB+40 ->: nothing passed
+  CLUB+40 ->: nothing passed
+  CLUB+72 ->: nothing passed
+  CLUB+72 ->: nothing passed
+  CLUB+80 ->: nothing passed
+  CLUB+80 ->: nothing passed
+  CLUB+88 ->: nothing passed
+  CLUB+88 ->: nothing passed
+  CLUB+120 ->: nothing passed
+  CLUB+120 ->: nothing passed
+  CLUB+128 ->: nothing passed
+  CLUB+128 ->: nothing passed
+  CLUB+136 ->: nothing passed
+  CLUB+136 ->: nothing passed
+  CLUB+176 ->: nothing passed
+  CLUB+176 ->: nothing passed
+  CLUB+192 ->: nothing passed
+  CLUB+192 ->: nothing passed
+  CLUB+200 ->: nothing passed
+  CLUB+200 ->: nothing passed
+  CLUB+216 ->: nothing passed
+  CLUB+216 ->: nothing passed
+  CLUB+232 ->: nothing passed
+  CLUB+232 ->: nothing passed
+  CLUB+240 ->: nothing passed
+  CLUB+240 ->: nothing passed
+  CLUB+248 ->: nothing passed
+  CLUB+248 ->: nothing passed
+  CLUB+256 ->: nothing passed
+  CLUB+256 ->: nothing passed
+  CLUB+304 ->: nothing passed
+  CLUB+304 ->: nothing passed
+  CLUB+336 ->: nothing passed
+  CLUB+336 ->: nothing passed
+
+=== one level down from db::TEAM pointers ===
+  TEAM+48 ->: nothing passed
+  TEAM+48 ->: nothing passed
+  TEAM+56 ->: nothing passed
+  TEAM+56 ->: nothing passed
+  TEAM+64 ->: nothing passed
+  TEAM+64 ->: nothing passed
+  TEAM+72 ->: nothing passed
+  TEAM+72 ->: nothing passed
+  TEAM+80 -> +348  u16  RM=1000  FCB=1000  PSG=1050  MCI=1050  ARS=1050  LIV=1050  Celtic=950  Turra=900  Gretna=900  Huntly=900
+  TEAM+80 -> +350  u16  RM=640  FCB=640  PSG=680  MCI=680  ARS=680  LIV=680  Celtic=600  Turra=550  Gretna=550  Huntly=550
+  TEAM+80 ->: nothing passed
+  TEAM+96 -> +348  u16  RM=1000  FCB=1000  PSG=1050  MCI=1050  ARS=1050  LIV=1050  Celtic=950  Turra=900  Gretna=900  Huntly=900
+  TEAM+96 -> +350  u16  RM=640  FCB=640  PSG=680  MCI=680  ARS=680  LIV=680  Celtic=600  Turra=550  Gretna=550  Huntly=550
+  TEAM+96 ->: nothing passed
+  TEAM+120 ->: nothing passed
+  TEAM+120 ->: nothing passed
+  TEAM+128 ->: nothing passed
+  TEAM+128 ->: nothing passed
+  TEAM+160 ->: nothing passed
+  TEAM+160 ->: nothing passed
+
+done in 11.8s

@@ -1,0 +1,81 @@
+### job=job19_resmoke rc=1 elapsed=16.0s finished=2026-09-09 04:50:38
+find_fm -> (32064, 'fm.exe')
+attaching...
+attach ok=True err=None players=124062 in 13.2s
+module base 0x7ffeaefd0000  pid 32064
+market curve (CA bucket -> median reputation):
+   CA   0 :      110
+   CA  20 :     1098
+   CA  40 :     1910
+   CA  60 :     2837
+   CA  80 :     3735
+   CA 100 :     4681
+   CA 120 :     5800
+   CA 140 :     6784
+   CA 160 :     7865
+
+scored 124062 players in 1.3s
+
+--- ADVICE FEED ---
+
+[HELLO] Hello, I am Rose-bot.
+   I am reading Football Manager's memory directly - 124,062 players, every attribute at 1-100 resolution rather than the 1-20 the game shows you, plus Current and Potential Ability. I cannot see names or transfer fees yet; those are the next two things to map, so I am identifying players by their in-game unique ID.
+
+[SIGN NOW] Sign now: uid 28122642, AMR, age 31
+   Ability 196, and a Winger at 17.2/20. His reputation of 9,353 is what the game gives a player of about 170 ability, so on the game's own pricing you are getting roughly 26 points of player for free.
+   {"CA": 196, "PA": 199, "Age": 31, "Surplus": 26.0}
+
+[SIGN NOW] Sign now: uid 29179241, ST, age 32
+   Ability 194, and a Advanced forward at 17.2/20. His reputation of 9,401 is what the game gives a player of about 170 ability, so on the game's own pricing you are getting roughly 24 points of player for free.
+   {"CA": 194, "PA": 195, "Age": 32, "Surplus": 24.0}
+
+[SIGN NOW] Sign now: uid 2000163799, AMC, age 28
+   Ability 189, and a Advanced forward at 16.9/20. His reputation of 8,928 is what the game gives a player of about 170 ability, so on the game's own pricing you are getting roughly 19 points of player for free.
+   {"CA": 189, "PA": 189, "Age": 28, "Surplus": 19.0}
+
+[SIGN NOW] Sign now: uid 19302146, AML, age 32
+   Ability 189, and a Winger at 16.7/20. His reputation of 9,379 is what the game gives a player of about 170 ability, so on the game's own pricing you are getting roughly 19 points of player for free.
+   {"CA": 189, "PA": 190, "Age": 32, "Surplus": 19.0}
+
+[INVEST] Invest: uid 2002195415, MC, age 19
+   Already 138 ability at 19 years old, with 37 points of headroom to 175. Discounting for age and for how rarely a gap that size fully closes, I project him at about 157. The game prices him like a 123. That 35-point gap is the buy.
+   {"CA": 138, "PA": 175, "Age": 19, "Surplus": 34.7}
+
+[INVEST] Invest: uid 2002223947, DL, age 18
+   Already 123 ability at 18 years old, with 56 points of headroom to 179. Discounting for age and for how rarely a gap that size fully closes, I project him at about 148. The game prices him like a 114. That 34-point gap is the buy.
+   {"CA": 123, "PA": 179, "Age": 18, "Surplus": 33.8}
+
+[INVEST] Invest: uid 2002258032, DR, age 17
+   Already 121 ability at 17 years old, with 33 points of headroom to 154. Discounting for age and for how rarely a gap that size fully closes, I project him at about 142. The game prices him like a 108. That 34-point gap is the buy.
+   {"CA": 121, "PA": 154, "Age": 17, "Surplus": 33.7}
+
+[INVEST] Invest: uid 2002166360, AMC/ST, age 18
+   Already 139 ability at 18 years old, with 37 points of headroom to 176. Discounting for age and for how rarely a gap that size fully closes, I project him at about 161. The game prices him like a 128. That 33-point gap is the buy.
+   {"CA": 139, "PA": 176, "Age": 18, "Surplus": 33.3}
+
+[ACADEMY] Academy punt: uid 2002182631, AMC, age 18
+   Only 92 ability now, so he cannot help you this season - but a ceiling of 190. At 18 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost �60m later.
+   {"CA": 92, "PA": 190, "Age": 18, "Surplus": 9.7}
+
+[ACADEMY] Academy punt: uid 2002221920, DM, age 18
+   Only 115 ability now, so he cannot help you this season - but a ceiling of 189. At 18 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost �60m later.
+   {"CA": 115, "PA": 189, "Age": 18, "Surplus": 34.8}
+
+[ACADEMY] Academy punt: uid 2002242818, DM, age 17
+   Only 119 ability now, so he cannot help you this season - but a ceiling of 182. At 17 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost �60m later.
+   {"CA": 119, "PA": 182, "Age": 17, "Surplus": 29.6}
+
+[CAVEAT] What is fact here, and what is my opinion.
+   Fact, read from memory: ability, potential, reputation, age and every attribute. Opinion, and worth arguing with: the role weightings, and using reputation as a stand-in for transfer fee. That stand-in is weaker than I expected - across the squad-quality range a player's reputation sits within about 5% of what his ability predicts, so it finds mild bargains, not steals. The bigger mispricing is age: only 45 of the 532 players at 150+ ability are 22 or under, and reputation barely charges for that scarcity. Once transfer fees are mapped this becomes a real price model rather than a proxy.
+
+--- top 10 by rose score ---
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job19_resmoke.py", line 25, in <module>
+    for x in sorted(rows,key=lambda z:-z["rose"])[:10]:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\rose-bot\agent\jobs\job19_resmoke.py", line 25, in <lambda>
+    for x in sorted(rows,key=lambda z:-z["rose"])[:10]:
+                                       ~^^^^^^^^
+KeyError: 'rose'

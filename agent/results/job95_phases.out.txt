@@ -1,0 +1,18 @@
+### job=job95_phases rc=0 elapsed=48.1s finished=2026-09-09 21:10:32
+attach 47.9s ok=True players=31332
+   _sweep               46.4s
+   _find_game_date       5.1s
+   _parse_players        1.4s
+   _read_names           0.8s
+   _regions              0.2s
+   _read_clubs           0.1s
+   _read_contracts       0.1s
+   _fit_market           0.0s
+
+heap: 3670 regions, 4.84 GB committed private+readable
+
+looking for the packed date inside the record itself...
+  date 2025-06-30 packed 0x07e900b5
+   offset +932  in 1543/4000 records
+   offset +936  in 701/4000 records
+   offset +592  in 650/4000 records

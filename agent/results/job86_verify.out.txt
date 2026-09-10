@@ -1,0 +1,53 @@
+### job=job86_verify rc=0 elapsed=73.4s finished=2026-09-09 20:38:36
+attach: {'ok': True, 'players': 31332, 'pid': 13324, 'exe': 'fm.exe', 'module_base': '0x7ffeb25b0000'}
+rose: {'addr': '0x2b7e4e4c720', 'name': 'Rose Bot', 'team': '0x2b7cb438e70', 'club': 'Celtic'}
+
+FORMATION FROM MEMORY: read=True shape=3-4-3 config=3-4-3 match=True saved=8
+  formation read from memory and it matches your shape
+
+Celtic  squad 36  XI avg 129.2  1/12 in the division
+depth: 11/11 filled, 10 covered, uncovered=['DCR']
+
+DEPTH CHART
+  GK   BGK /SK   1. Kasper Schmeichel        119   2. Viljami Sinisalo         114 (mem)
+  DCL  OCB /CB   1. Cameron Carter-Vickers   136   2. Hayato Inamura           118 (mem)
+  DCC  BCB /CB   1. Liam Scales              122   2. Dane Murray              110 (mem)
+  DCR  OCB /CB   1. Auston Trusty            122   2. A-Jai Naismith            43 (mem)
+  WBL  AWB /FB   1. Kieran Tierney           135   2. Marcelo Saracchi         125 (mem)
+  WBR  AWB /FB   1. Alistair Johnston        133   2. Julián Araujo            128 (mem)
+  CML  CHM /DM   1. Callum McGregor          131   2. Paulo Bernardo           126 (mem)
+  CMR  CHM /DM   1. Arne Engels              126   2. Reo Hatate               125 (mem)
+  AML  IF  /W    1. Jota                     135   2. Sebastian Tounekti       124 (mem)
+  AMR  IF  /W    1. Benjamin Nygren          125   2. James Forrest            124 (mem)
+  AMC  SS  /AM   1. Daizen Maeda             137   2. Kelechi Iheanacho        124 (mem)
+
+SELL (4)
+  Alex Oxlade-Chamberlain  CA120 PA158 age 31 proj 120.0  behind Paulo Bernardo       (126)  wage 40000
+  Anthony Ralston          CA112 PA118 age 26 proj 112.6  behind Julián Araujo        (128)  wage 12000
+  Luke McCowan             CA118 PA125 age 27 proj 118.0  behind Reo Hatate           (125)  wage 5000
+  Adam Montgomery          CA 98 PA123 age 22 proj 107.7  behind Marcelo Saracchi     (125)  wage 4500
+
+LOAN (4)
+  Joel Mvuka               CA118 PA143 age 22 proj 127.7  behind James Forrest        (124)
+  Yang Hyunjun             CA119 PA125 age 23 proj 121.4  behind James Forrest        (124)
+  Odin Holm                CA114 PA130 age 22 proj 121.1  behind Kelechi Iheanacho    (124)
+  Tomáš Čvančara           CA115 PA138 age 24 proj 120.5  behind Kelechi Iheanacho    (124)
+
+KEEP AS COVER (5): Michel-Ange Balikwisha, Junior Adamu, Regan Frize, Glenn Armstrong, Alois Michal
+
+INSTRUCTIONS
+  [briefing] Rose Bot has taken over Celtic.
+  [depth   ] Sign Kurt Zouma (WSL) — cover at DCR
+  [buy     ] Bid for Nikita Haikin (GLIMT) — to fix GK
+  [buy     ] Bid for Jhon Lucumí (BOL) — to fix DCC
+  [loan    ] Loan Joel Mvuka out
+  [loan    ] Loan Yang Hyunjun out
+  [loan    ] Loan Odin Holm out
+  [loan    ] Loan Tomáš Čvančara out
+  [sell    ] Sell Alex Oxlade-Chamberlain
+  [sell    ] Sell Anthony Ralston
+  [sell    ] Sell Luke McCowan
+  [sell    ] Sell Adam Montgomery
+  [summary ] What the clear-out is worth
+
+page 36331 bytes  pitch=True prov=True clearout=True

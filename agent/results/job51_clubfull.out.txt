@@ -1,0 +1,120 @@
+### job=job51_clubfull rc=0 elapsed=21.7s finished=2026-09-09 18:53:45
+Mills 0x2b7e9f730e0 -> team 0x2b7cc72a4a8 -> club 0x2b5bb840cd0
+
+=== db::TEAM at 0x2b7cc72a4a8 ===
+   +48   0x2b5bb840cd0  class=db::CLUB
+   +80   0x2b5b6655950  class=db::COMP
+   +96   0x2b5b6655950  class=db::COMP
+   +120  0x2b5bc446580  class=db::STADIUM
+   +136  0x2b7ec3fd3a0  class=db::ACTUAL_PLAYER
+   +144  0x2b7ed96b748  class=db::ACTUAL_PLAYER
+   +152  0x2b5b6613230  class=db::COMP
+
+=== db::CLUB at 0x2b5bb840cd0 ===
+   +216  0x2b7c941bfc0  class=db::NATION
+   +232  0x2b7c94187c0  class=db::NATION
+   +240  0x2b7c941bfc0  class=db::NATION
+   +248  0x2b5a07bbd08  class=db::CITY
+   +256  0x2b7d0f52248  text='RAN'
+   +320  0x2b5bc0621c0  class=db::STADIUM
+   +336  0x2b5af5afb80  class=db::CLUB_FINANCE
+
+=== a sample of club names, to see the naming convention ===
+   0x2b5bb8409f0 'HAM'
+   0x2b5bb840b60 'GMFC'
+   0x2b5bb840cd0 'RAN'
+   0x2b5bb840e40 'Celtic'
+   0x2b5bb840fb0 'Broch'
+   0x2b5bb841120 'Fort W'
+   0x2b5bb841290 'Forfar'
+   0x2b5bb841400 'FAL'
+   0x2b5bb841570 'ELG'
+   0x2b5bb8416e0 'ELMW'
+   0x2b5bb841850 'E Stir'
+   0x2b5bb8419c0 'EFFC'
+   0x2b5bb841b30 'DUNF'
+   0x2b5bb841ca0 'DUFC'
+   0x2b5bb841e10 'Dundee'
+   0x2b5bb841f80 'DFC'
+   0x2b5bb8420f0 'Cowden'
+   0x2b5bb842260 'COV'
+   0x2b5bb8423d0 'Cold'
+   0x2b5bb842540 'Cldbnk'
+   0x2b5bb8426b0 'Clyde'
+   0x2b5bb842820 'Stroll'
+   0x2b5bb842990 'Buckie'
+   0x2b5bb842b00 'Brora'
+
+=== clubs whose name looks like Manchester United ===
+   0x2b5ba876480 'CT UTD'
+   0x2b5ba87f440 'MK Utd'
+   0x2b5ba8a1ad0 'CT Utd'
+   0x2b5ba8b2070 'DURUTD'
+   0x2b5ba8cc880 'DNGUtd'
+   0x2b5ba8d9050 'SnoUtd'
+   0x2b5ba8d9d40 'MUFC'
+   0x2b5ba959230 'GabUtd'
+   0x2b5ba975590 'MP Utd'
+   0x2b5ba9759e0 'MP Utd'
+   0x2b5ba9a28a0 'MU'
+   0x2b5ba9dadf0 'UtdWht'
+   0x2b5baa4e3b0 'FC Utd'
+   0x2b5baa85200 'UtdHig'
+   0x2b5baaa3220 'MUFC'
+   0x2b5baad3330 'AF Utd'
+   0x2b5baad4190 'SnoUtd'
+   0x2b5baad4750 'SEAUtd'
+   0x2b5baad7df0 'MD Utd'
+   0x2b5baad9d90 'MirUTD'
+   0x2b5baae0960 'DUTD'
+   0x2b5baaebd10 'SACUtd'
+   0x2b5baaed6f0 'MW Utd'
+   0x2b5bab26090 'WP Utd'
+   0x2b5bab4ab10 'MUFC'
+   0x2b5bab85000 'CS Utd'
+   0x2b5baba1640 'MUN'
+   0x2b5babbd100 'GlaUtd'
+   0x2b5babc8900 'DG Utd'
+   0x2b5bac78ed0 'MUFC'
+   0x2b5bac81760 'MasUtd'
+   0x2b5bac9a140 'A-HUtd'
+   0x2b5bacea0a0 'UtdZH'
+   0x2b5bacf1230 'CUTD'
+   0x2b5bacfd720 'CovUtd'
+   0x2b5badd2600 'DOCUTD'
+   0x2b5bae17320 'SC Utd'
+   0x2b5baf93810 'HB Utd'
+   0x2b5baf96780 'Utd FC'
+   0x2b5baf9c940 'Utd FC'
+   0x2b5bafb4070 'BayUtd'
+   0x2b5bafc0560 'GW Utd'
+   0x2b5bafc2670 'Na Utd'
+   0x2b5bafc37b0 'Pr Utd'
+   0x2b5bafc44a0 'Pn Utd'
+   0x2b5bb03b3e0 'Ck Utd'
+   0x2b5bb2439e0 'MadUtd'
+   0x2b5bb24a5b0 'MP Utd'
+   0x2b5bb255680 'MalUtd'
+   0x2b5bb370f40 'KelUtd'
+   0x2b5bb382d50 'UtdStr'
+   0x2b5bb38ad40 'MP Utd'
+   0x2b5bb38bff0 'BK Utd'
+   0x2b5bb39fda0 'NM UTD'
+   0x2b5bb39ff10 'LDNUTD'
+   0x2b5bb3a2d10 'TXUTD'
+   0x2b5bb3a3160 'CHIUTD'
+   0x2b5bb45fd90 'KatUtd'
+   0x2b5bb4625d0 'IkoUtd'
+   0x2b5bb4774c0 'GabUtd'
+   0x2b5bb4947f0 'LevUtd'
+   0x2b5bb4957c0 'FC Utd'
+   0x2b5bb509be0 'MumUtd'
+   0x2b5bb50b170 'Utd SC'
+   0x2b5bb5b8c20 'HR Utd'
+   0x2b5bb5baa50 'Ed Utd'
+   0x2b5bb5bec70 'Bo Utd'
+   0x2b5bb5bf0c0 'B Utd'
+   0x2b5bb69a5b0 'Utd Pt'
+   0x2b5bb71d700 'MUFC'
+   0x2b5bb83b970 'SS Utd'
+   0x2b5bb87ba60 'MUN'

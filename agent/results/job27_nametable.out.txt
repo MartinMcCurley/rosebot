@@ -1,0 +1,106 @@
+### job=job27_nametable rc=1 elapsed=0.1s finished=2026-09-09 06:17:56
+
+====================================================================
+Txomin    @ 0x2b7d347d090   len 6  f4=695 f8=1
+====================================================================
+   ... 0x2b7d347cf40  f4=695      f8=1    'Joan Francesc'
+   ... 0x2b7d347cf60  f4=695      f8=1    'Joan Pere'
+   ... 0x2b7d347cf80  f4=695      f8=1    'Luis Pascual'
+   ... 0x2b7d347cfa0  f4=695      f8=1    'Josep Biel'
+   ... 0x2b7d347cfc0  f4=695      f8=1    'Joan Guillem'
+   ... 0x2b7d347cfe0  f4=695      f8=3    'Jagoba'
+   ... 0x2b7d347d000  f4=695      f8=3    'Galder'
+   ... 0x2b7d347d020  f4=695      f8=2    'Ioritz'
+   ... 0x2b7d347d040  f4=695      f8=2    'Erlantz'
+   ... 0x2b7d347d060  f4=695      f8=2    'Aitzol'
+  >>>> 0x2b7d347d080  f4=695      f8=1    'Txomin'
+   ... 0x2b7d347d0a0  f4=695      f8=3    'Bittor'
+   ... 0x2b7d347d0c0  f4=695      f8=1    'Oinatz'
+   ... 0x2b7d347d0e0  f4=695      f8=2    'Zigor'
+   ... 0x2b7d347d100  f4=695      f8=2    'Antx�n'
+   ... 0x2b7d347d120  f4=695      f8=1    'Isusko'
+   ... 0x2b7d347d140  f4=695      f8=1    'Zuhaitz'
+   ... 0x2b7d347d160  f4=695      f8=2    'Xiker'
+   ... 0x2b7d347d180  f4=695      f8=2    'E�aut'
+   ... 0x2b7d347d1a0  f4=695      f8=5    'Jabi'
+   ... 0x2b7d347d1c0  f4=695      f8=1    'Ekhi'
+
+====================================================================
+Wouter    @ 0x2b7d2cf9190   len 6  f4=695 f8=6
+====================================================================
+   ... 0x2b7d2cf9040  f4=695      f8=1    'Dennis Chidera'
+   ... 0x2b7d2cf9060  f4=695      f8=8    'Dadi'
+   ... 0x2b7d2cf9080  f4=695      f8=1    'Noah Yaya'
+   ... 0x2b7d2cf90a0  f4=695      f8=1    'Hillary Chisom'
+   ... 0x2b7d2cf90c0  f4=695      f8=2    'Michael John'
+   ... 0x2b7d2cf90e0  f4=695      f8=1    'Samuel Rich'
+   ... 0x2b7d2cf9100  f4=695      f8=1    'Van-Alessandro'
+   ... 0x2b7d2cf9120  f4=695      f8=4    'Tare'
+   ... 0x2b7d2cf9140  f4=695      f8=9    'Kristof'
+   ... 0x2b7d2cf9160  f4=695      f8=4    'Geert'
+  >>>> 0x2b7d2cf9180  f4=695      f8=6    'Wouter'
+   ... 0x2b7d2cf91a0  f4=695      f8=43   'Kris'
+   ... 0x2b7d2cf91c0  f4=695      f8=11   'Jurgen'
+   ... 0x2b7d2cf91e0  f4=695      f8=10   'Bjorn'
+   ... 0x2b7d2cf9200  f4=695      f8=5    'Emiel'
+   ... 0x2b7d2cf9220  f4=695      f8=9    'Kjell'
+   ... 0x2b7d2cf9240  f4=695      f8=7    'Gunther'
+   ... 0x2b7d2cf9260  f4=695      f8=2    'Stefaan'
+   ... 0x2b7d2cf9280  f4=695      f8=2    'Joeri'
+   ... 0x2b7d2cf92a0  f4=695      f8=10   'Jos'
+   ... 0x2b7d2cf92c0  f4=695      f8=1    'Pieter-Jan'
+
+====================================================================
+Flavio    @ 0x2b7c9827c20   len 6  f4=695 f8=1
+====================================================================
+   ... 0x2b7c9827ad0  f4=695      f8=1    'Carlos'
+   ... 0x2b7c9827af0  f4=695      f8=1    'Quiroz'
+   ... 0x2b7c9827b10  f4=695      f8=1    'Joaqu�n'
+   ... 0x2b7c9827b30  f4=695      f8=1    'Far�as'
+   ... 0x2b7c9827b50  f4=695      f8=1    'Santiago'
+   ... 0x2b7c9827b70  f4=695      f8=1    'Romero'
+   ... 0x2b7c9827b90  f4=695      f8=1    'Tom�s'
+   ... 0x2b7c9827bb0  f4=695      f8=1    'Rus'
+   ... 0x2b7c9827bd0  f4=695      f8=1    'Ricardo'
+   ... 0x2b7c9827bf0  f4=695      f8=1    'Gallucci Otero'
+  >>>> 0x2b7c9827c10  f4=695      f8=1    'Flavio'
+   ... 0x2b7c9827c30  f4=695      f8=1    'Leiva'
+   ... 0x2b7c9827c50  f4=695      f8=1    'Tom�s'
+   ... 0x2b7c9827c70  f4=695      f8=1    'Magall�n'
+   ... 0x2b7c9827c90  f4=695      f8=1    'Facundo'
+   ... 0x2b7c9827cb0  f4=695      f8=1    'Zaragoza'
+   ... 0x2b7c9827cd0  f4=695      f8=1    'Lucas'
+   ... 0x2b7c9827cf0  f4=695      f8=1    'Santos'
+   ... 0x2b7c9827d10  f4=695      f8=1    'Alexander'
+   ... 0x2b7c9827d30  f4=695      f8=1    'Pintos'
+   ... 0x2b7c9827d50  f4=695      f8=1    'Benjam�n'
+
+====================================================================
+Gary      @ 0x2b7c950f800   len 4  f4=695 f8=1
+====================================================================
+   ... 0x2b7c950f6b0  f4=695      f8=1    'CARABAO_CUP'
+   ... 0x2b7c950f6d0  f4=695      f8=1    'FA_CUP'
+   ... 0x2b7c950f6f0  f4=695      f8=1    'FA_TROPHY'
+   ... 0x2b7c950f710  f4=695      f8=1    'default_on'
+   ... 0x2b7c950f730  f4=695      f8=1    'eng_rules'
+   ... 0x2b7c950f750  f4=695      f8=1    'Luke'
+   ... 0x2b7c950f770  f4=695      f8=1    'Rumble'
+   ... 0x2b7c950f790  f4=695      f8=1    'Abdullah'
+   ... 0x2b7c950f7b0  f4=695      f8=1    'Nightingale'
+   ... 0x2b7c950f7d0  f4=695      f8=1    'Abi'
+  >>>> 0x2b7c950f7f0  f4=695      f8=1    'Gary'
+   ... 0x2b7c950f810  f4=695      f8=1    'Wark'
+   ... 0x2b7c950f830  f4=695      f8=1    'Arran'
+   ... 0x2b7c950f850  f4=695      f8=1    'Carragher'
+   ... 0x2b7c950f870  f4=695      f8=1    'Lorenzo'
+   ... 0x2b7c950f890  f4=695      f8=1    'Arcuri'
+   ... 0x2b7c950f8b0  f4=695      f8=1    'Mikica'
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job27_nametable.py", line 94, in <module>
+    print("   ... 0x%x  f4=%-8d f8=%-3d  %r" % (q["addr"], q["f4"], q["f8"], q["text"]))
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u0107' in position 55: character maps to <undefined>

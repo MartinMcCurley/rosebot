@@ -1,0 +1,14 @@
+### job=job99_final rc=0 elapsed=33.4s finished=2026-09-09 21:22:02
+attach          19.9s  ok=True players=31332
+managers        0.0s  rose -> Celtic
+manager (1st)   11.1s
+manager (again) 0.5s  <- cached tactic scan
+
+Celtic  XI 129.2  formation 3-4-3 match=True  depth 10/11 covered  uncovered=['DCR']
+instructions: briefing, depth, buy, buy, loan, loan, loan, loan, sell, sell, sell, sell, summary
+  /api/status          0.0s ok
+  /api/advice          0.4s ok
+  /api/density         0.4s ok
+  /api/players         0.4s ok
+  /api/clubs           0.0s ok
+page 37843 bytes

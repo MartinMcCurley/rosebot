@@ -1,0 +1,25 @@
+### job=job30_namemap rc=0 elapsed=20.3s finished=2026-09-09 06:20:58
+=== are our surnames present as name-table records? ===
+  Alex       10 record(s): ['0x2b7c96515c0', '0x2b7c9652580', '0x2b7c96525c0', '0x2b7c96f60b0', '0x2b7c96f6c10', '0x2b7c96f80d0']
+  Ferreira   3 record(s): ['0x2b7c96f6010', '0x2b7c982b510', '0x2b7c982c090']
+  Flavio     2 record(s): ['0x2b7c9827c10', '0x2b8354b5180']
+  Gary       5 record(s): ['0x2b7c950f7f0', '0x2b7c9652e00', '0x2b8352c5c70', '0x2b85f512770', '0x2b85f512810']
+  Martinez   3 record(s): ['0x2b7c9655e60', '0x2b7da593980', '0x2b8352346a0']
+  Mills      2 record(s): ['0x2b7c9506930', '0x2b8352359e0']
+  Robinson   1 record(s): ['0x2b8352380a0']
+  Smit       1 record(s): ['0x2b8354ad980']
+  Txomin     1 record(s): ['0x2b7d347d080']
+  Wouter     1 record(s): ['0x2b7d2cf9180']
+
+=== searching for pointers to the name block ===
+  0x2b7d3470000 referenced 67 time(s): ['0x2b7d2c494b0', '0x2b7d2f71c50', '0x2b7d2f7a4d0', '0x2b7d30a08c0', '0x2b7d34705c0', '0x2b7d3a12ab0']
+
+=== do the neighbours of those pointers look like more name blocks? ===
+
+  pointer at 0x2b7d2c494b0 (to 0x2b7d3470000): 0/13 neighbours are name blocks
+
+  pointer at 0x2b7d2f71c50 (to 0x2b7d3470000): 0/13 neighbours are name blocks
+
+  pointer at 0x2b7d2f7a4d0 (to 0x2b7d3470000): 0/13 neighbours are name blocks
+
+  pointer at 0x2b7d30a08c0 (to 0x2b7d3470000): 0/13 neighbours are name blocks

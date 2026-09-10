@@ -1,0 +1,97 @@
+### job=job33_smoke rc=1 elapsed=13.1s finished=2026-09-09 06:25:54
+find_fm -> (13324, 'fm.exe')
+attaching...
+attach ok=True err=None players=124058 in 9.6s
+module base 0x7ffeb25b0000  pid 13324
+market curve (CA bucket -> median reputation):
+   CA   0 :      110
+   CA  20 :     1098
+   CA  40 :     1910
+   CA  60 :     2837
+   CA  80 :     3735
+   CA 100 :     4681
+   CA 120 :     5800
+   CA 140 :     6784
+   CA 160 :     7865
+
+scored 124058 players in 1.5s
+
+--- ADVICE FEED ---
+
+[HELLO] Hello, I am Rose-bot.
+   I am reading Football Manager's memory directly - 124,058 players, every attribute at 1-100 resolution rather than the 1-20 the game shows you, plus Current and Potential Ability, weekly wage and contract expiry. Names are not stored per player - FM rebuilds them from its nation name pools - so I identify players by their in-game unique ID. Turn IDs on in FM and you can paste one straight into the search box.
+
+[SIGN NOW] Sign now: uid 43500857, AMR, age 22
+   Ability 159, and a Winger at 15.5/20. His reputation of 6,927 is what the game gives a player of about 142 ability, so on the game's own pricing you are getting roughly 17 points of player for free.
+   {"CA": 159, "PA": 172, "Age": 22, "Surplus": 22.7, "Wage/wk": 16222}
+
+[SIGN NOW] Sign now: uid 2000125958, MC, age 29
+   Ability 180, and a Deep playmaker at 15.4/20. His reputation of 8,201 is what the game gives a player of about 164 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+   {"CA": 180, "PA": 180, "Age": 29, "Surplus": 16.0, "Wage/wk": 148715}
+
+[SIGN NOW] Sign now: uid 2000464152, GK, age 24
+   Ability 166, and a Shot-stopper GK at 14.6/20. His reputation of 7,424 is what the game gives a player of about 150 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+   {"CA": 166, "PA": 167, "Age": 24, "Surplus": 16.4, "Wage/wk": 164081}
+
+[SIGN NOW] Sign now: uid 2000445711, GK, age 24
+   Ability 170, and a Shot-stopper GK at 15.4/20. His reputation of 7,571 is what the game gives a player of about 154 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+   {"CA": 170, "PA": 170, "Age": 24, "Surplus": 15.5, "Wage/wk": 119572}
+
+[INVEST] Invest: uid 2002195415, MC, age 19
+   Already 138 ability at 19 years old, with 37 points of headroom to 175. Discounting for age and for how rarely a gap that size fully closes, I project him at about 157. The game prices him like a 123. That 35-point gap is the buy.
+   {"CA": 138, "PA": 175, "Age": 19, "Surplus": 34.7, "Wage/wk": 11349}
+
+[INVEST] Invest: uid 2002223947, DL, age 18
+   Already 123 ability at 18 years old, with 56 points of headroom to 179. Discounting for age and for how rarely a gap that size fully closes, I project him at about 148. The game prices him like a 114. That 34-point gap is the buy.
+   {"CA": 123, "PA": 179, "Age": 18, "Surplus": 33.8, "Wage/wk": 4971}
+
+[INVEST] Invest: uid 2002258032, DR, age 17
+   Already 121 ability at 17 years old, with 33 points of headroom to 154. Discounting for age and for how rarely a gap that size fully closes, I project him at about 142. The game prices him like a 108. That 34-point gap is the buy.
+   {"CA": 121, "PA": 154, "Age": 17, "Surplus": 33.7, "Wage/wk": 1606}
+
+[INVEST] Invest: uid 2002166360, AMC/ST, age 18
+   Already 139 ability at 18 years old, with 37 points of headroom to 176. Discounting for age and for how rarely a gap that size fully closes, I project him at about 161. The game prices him like a 128. That 33-point gap is the buy.
+   {"CA": 139, "PA": 176, "Age": 18, "Surplus": 33.3, "Wage/wk": 16316}
+
+[ACADEMY] Academy punt: uid 2002182631, AMC, age 18
+   Only 92 ability now, so he cannot help you this season - but a ceiling of 190. At 18 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost 60 million later.
+   {"CA": 92, "PA": 190, "Age": 18, "Surplus": 9.7, "Wage/wk": 2018}
+
+[ACADEMY] Academy punt: uid 2002221920, DM, age 18
+   Only 115 ability now, so he cannot help you this season - but a ceiling of 189. At 18 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost 60 million later.
+   {"CA": 115, "PA": 189, "Age": 18, "Surplus": 34.8, "Wage/wk": 1035}
+
+[ACADEMY] Academy punt: uid 2002242818, DM, age 17
+   Only 119 ability now, so he cannot help you this season - but a ceiling of 182. At 17 years old that is a lottery ticket worth owning; most will not get there, and the ones who do cost 60 million later.
+   {"CA": 119, "PA": 182, "Age": 17, "Surplus": 29.6, "Wage/wk": 3782}
+
+[EXPIRING] Contract running down: uid 85139014, AML, age 34
+   Ability 182, a Winger at 16.6/20, and his deal expires 2033-06-30 - about 0.9 years away. On 347,265/wk a week. A player this good normally costs a fee; this one will not, or close to it. This is the single cheapest way to sign quality in FM and it needs no scouting insight at all, only someone watching the dates.
+   {"CA": 182, "PA": 197, "Age": 34, "Surplus": 0.2, "Wage/wk": 347265}
+
+[EXPIRING] Contract running down: uid 28106491, MC, age 33
+   Ability 179, a Deep playmaker at 16.8/20, and his deal expires 2033-06-30 - about 0.9 years away. On 244,515/wk a week. A player this good normally costs a fee; this one will not, or close to it. This is the single cheapest way to sign quality in FM and it needs no scouting insight at all, only someone watching the dates.
+   {"CA": 179, "PA": 182, "Age": 33, "Surplus": 4.7, "Wage/wk": 244515}
+
+[EXPIRING] Contract running down: uid 49037900, DC/DR, age 32
+   Ability 173, a Ball-playing CB at 15.4/20, and his deal expires 2033-06-30 - about 0.9 years away. On 206,750/wk a week. A player this good normally costs a fee; this one will not, or close to it. This is the single cheapest way to sign quality in FM and it needs no scouting insight at all, only someone watching the dates.
+   {"CA": 173, "PA": 180, "Age": 32, "Surplus": -1.9, "Wage/wk": 206750}
+
+[EXPIRING] Contract running down: uid 53095137, MC, age 34
+   Ability 171, a Deep playmaker at 16.6/20, and his deal expires 2033-06-30 - about 0.9 years away. On 264,147/wk a week. A player this good normally costs a fee; this one will not, or close to it. This is the single cheapest way to sign quality in FM and it needs no scouting insight at all, only someone watching the dates.
+   {"CA": 171, "PA": 180, "Age": 34, "Surplus": -5.1, "Wage/wk": 264147}
+
+[CAVEAT] What is fact here, and what is my opinion.
+   Fact, read from memory: ability, potential, reputation, age and every attribute. Opinion, and worth arguing with: the role weightings, and using reputation as a stand-in for transfer fee. That stand-in is weaker than I expected - across the squad-quality range a player's reputation sits within about 5% of what his ability predicts, so it finds mild bargains, not steals. The bigger mispricing is age: only 45 of the 532 players at 150+ ability are 22 or under, and reputation barely charges for that scarcity. Once transfer fees are mapped this becomes a real price model rather than a proxy. Wage and contract expiry, though, are now read straight from the contract object - those are facts, and the expiring-contract list below needs no guesswork at all.
+
+--- top 10 by rose score ---
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job33_smoke.py", line 25, in <module>
+    for x in sorted(rows,key=lambda z:-z["rose"])[:10]:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\rose-bot\agent\jobs\job33_smoke.py", line 25, in <lambda>
+    for x in sorted(rows,key=lambda z:-z["rose"])[:10]:
+                                       ~^^^^^^^^
+KeyError: 'rose'

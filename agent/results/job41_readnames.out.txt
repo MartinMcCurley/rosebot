@@ -1,0 +1,27 @@
+### job=job41_readnames rc=0 elapsed=15.2s finished=2026-09-09 18:07:16
+124060 player records
+
+=== verification against the five players you gave me ===
+  uid 2000269944  'Flávio Ferreira'      vs 'Flávio Ferreira'       MATCH
+  uid 2000391880  'Gary Robinson'        vs 'Gary Robinson'         MATCH
+  uid 2002131583  'Alex Mills'           vs 'Alex Mills'            MATCH
+  uid 2002133839  'Wouter Smit'          vs 'Wouter Smit'           MATCH
+  uid 2002181264  'Txomin Martínez'      vs 'Txomin Martínez'       MATCH
+  5/5 matched
+
+=== reading every name ===
+read 124060 names from 124060 records in 2.8s
+
+=== the ten best players in your save, by name ===
+   CA 196  Bukayo Saka                  uid 28122642
+   CA 194  Erling Haaland               uid 29179241
+   CA 189  Nicolás Paz                  uid 2000163799
+   CA 189  Nuno Mendes                  uid 83261910
+   CA 189  Jude Bellingham              uid 29232937
+   CA 189  Vinícius José Paixão de Oliveira Júnior uid 19302146
+   CA 186  Yazid Moussa                 uid 2000489526
+   CA 185  Tuan Viet Nguyen             uid 2000499657
+   CA 185  Madaoua Tchiva               uid 2000480640
+   CA 185  Myles Lewis-Skelly           uid 2000283274
+
+wrote results/41_names.json (124060 names)

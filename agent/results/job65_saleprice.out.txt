@@ -1,0 +1,9 @@
+### job=job65_saleprice rc=0 elapsed=12.4s finished=2026-09-09 19:16:01
+records: 2
+
+=== offsets matching SALE VALUE for BOTH players (within 1%) ===
+   none
+
+=== offsets matching VALUE (control) for BOTH players (within 1%) ===
+   player +564   ['32,566,534', '23,992,000']
+

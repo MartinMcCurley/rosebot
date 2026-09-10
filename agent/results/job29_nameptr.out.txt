@@ -1,0 +1,11 @@
+### job=job29_nameptr rc=0 elapsed=8.8s finished=2026-09-09 06:19:48
+player records found: 5
+
+=== depth 1: pointers in the record that ARE name records ===
+
+=== depth 2: pointers to a struct that then points at a name ===
+  Flavio Ferreira  none
+  Gary Robinson    none
+  Alex Mills       none
+  Wouter Smit      none
+  Txomin Martinez  none

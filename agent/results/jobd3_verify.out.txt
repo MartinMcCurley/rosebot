@@ -1,0 +1,78 @@
+### job=jobd3_verify rc=0 elapsed=39.2s finished=2026-09-10 13:08:30
+attached: 124058 players, 2032-05-19
+Rose Bot runs ARS
+
+=== shape ===
+  source      memory
+  shape       3-4-3
+  slots       GK, DL, DC, DR, ML, MC, MC2, MR, AML, ST, AMR
+  tactics readable:
+     [0] 3-4-3    11 slots  usable True  fit 72.5   <-- chosen
+     [1] 3-4-3    11 slots  usable True  fit 72.5   
+     [2] 3-4-6    14 slots  usable False fit None   
+     [3] 5-1-3     9 slots  usable False fit None   
+     [4] 1-1-3     6 slots  usable False fit None   
+     [5] 5-1-3    10 slots  usable False fit None   
+     [6] 5-5-3    14 slots  usable False fit None   
+     [7] 3-5-5    14 slots  usable False fit None   
+
+=== money and exclusions ===
+  transfer budget 115.3M   wage headroom 1.3M/wk
+  club reputation 8277
+  human clubs excluded: Celtic, RAN
+
+=== the XI the meta score picks ===
+  slot   first choice               meta    CA backup                  
+  GK     Jafeth López               74.1   166 Zion Suzuki             
+  DL     Nico O'Reilly              73.9   172 Callum Doyle            
+  DC     William Saliba             78.9   184 Marli Salmon            
+  DR     Gabriel                    70.9   166 Gabriel Veneno          
+  ML     Bukayo Saka                76.5   196 Arham Islam             
+  MC     Dominik Szoboszlai         71.7   163 Martin Ødegaard         
+  MC2    Aleksandar Pavlović        70.9   172 Alexis Mac Allister     
+  MR     Bradley Barcola            70.6   163 Max Dowman              
+  AML    Gabriel Martinelli         74.0   169 Kang-In Lee             
+  ST     Enzo Molebe                72.2   167 William Bøving          
+  AMR    Max Dowman                 67.9   161 nobody                  
+
+=== targets ===
+  AMR (no cover):
+     Xavi Simons              Inter      meta  74.1 CA 182 bid 91.4M   wage 292K   
+     Lorenzo Petroni          RAN        meta  66.4 CA 153 bid 72.9M   wage 30K    
+     Patrick Tchammegni       PSG        meta  75.4 CA 168 bid 63.2M   wage 35K    
+  DC (thin):
+     Levi Colwill             CHE        meta  75.0 CA 177 bid 87.8M   wage 218K   
+     Ilias Sangaré            ATA        meta  78.0 CA 171 bid 73.0M   wage 105K   
+     Tomás Araújo             LIV        meta  75.1 CA 177 bid 82.8M   wage 249K   
+  ML (thin):
+     Alejandro Garnacho       FCB        meta  73.3 CA 170 bid 96.4M   wage 96K    
+     Elie Jaffre              Rennes     meta  72.1 CA 158 bid 37.0M   wage 44K    
+     Jorrel Hato              RM         meta  69.6 CA 169 bid 65.7M   wage 159K   
+  DL (thin):
+     Joško Gvardiol           MCI        meta  77.3 CA 180 bid 92.2M   wage 441K   
+     Salah Eddine El Omari    CHE        meta  66.5 CA 145 bid 36.0M   wage 17K    
+     Carlos Romero            AMD        meta  70.8 CA 158 bid 31.2M   wage 66K    
+
+  clubs appearing as sellers: 12
+  human-run clubs among them: RAN
+
+=== instructions: 7 cards ===
+  [briefing ] Rose Bot has taken over ARS.
+             4th of 20 in this division on XI quality, on £3.6M a week. £115.3M of transfer budget and £1.3M a week of wage headroom is what there is to work with. Everything below is what I would do abo
+  [briefing ] Celtic, RAN off the table
+             Another manager runs Celtic and RAN, so they are not a market. A human does not sell you his best player because the numbers add up, and a recommendation you cannot act on is worse than none
+  [depth    ] Sign Xavi Simons (Inter) — cover at AMR
+             Max Dowman is your only AMR. One injury and the shape breaks — the division carries a 134-ability backup there on average. He scores 74 out of 100 to the match engine in that position and is
+  [depth    ] Sign Levi Colwill (CHE) — cover at DC
+             Behind William Saliba at DC there is only Marli Salmon, against a divisional backup median of 145. That is a hole one injury deep. He scores 75 out of 100 to the match engine in that positio
+  [depth    ] Sign Alejandro Garnacho (FCB) — cover at ML
+             Behind Bukayo Saka at ML there is only Arham Islam, against a divisional backup median of 143. That is a hole one injury deep. He scores 73 out of 100 to the match engine in that position an
+  [depth    ] Sign Joško Gvardiol (MCI) — cover at DL
+             Behind Nico O'Reilly at DL there is only Callum Doyle, against a divisional backup median of 142. That is a hole one injury deep. He scores 77 out of 100 to the match engine in that position
+  [summary  ] What the clear-out is worth
+             The 1 sales and 0 loans in the table above take £70K a week off the wage bill and raise about £8.7M in fees. That is what pays for the signings.
+  sell     cards: 0 (correct, it is a table)
+  loan     cards: 0 (correct, it is a table)
+  bargain  cards: 0 (correct, it is a table)
+
+done

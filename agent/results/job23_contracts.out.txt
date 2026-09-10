@@ -1,0 +1,43 @@
+### job=job23_contracts rc=0 elapsed=106.1s finished=2026-09-09 06:04:26
+db::AGENT                            -> 2 vtable(s)
+db::BASIC_CONTRACT                   -> 1 vtable(s)
+db::B_CLUB_CONTRACT                  -> 1 vtable(s)
+db::CITY                             -> 1 vtable(s)
+db::CLUB                             -> 1 vtable(s)
+db::CONTRACT                         -> 1 vtable(s)
+db::FULL_CONTRACT                    -> 1 vtable(s)
+db::LOAN_CONTRACT                    -> 1 vtable(s)
+db::RETIRED_PERSON_NAME_POINTERS     -> 1 vtable(s)
+db::RETIRED_PERSON_NAME_STRINGS      -> 1 vtable(s)
+
+swept in 97.9s
+
+=== instance counts ===
+  db::FULL_CONTRACT                  vt 0x7ffeb68e4df8 :  144357 instances  gaps [(200, 144219), (258424, 1), (229752, 1)]
+  db::RETIRED_PERSON_NAME_POINTERS   vt 0x7ffeb6a83d28 :  103085 instances  gaps [(48, 102984), (64, 18), (20560, 5)]
+  db::CITY                           vt 0x7ffeb6b68698 :   58340 instances  gaps [(88, 58339)]
+  db::CLUB                           vt 0x7ffeb6a6a518 :   46413 instances  gaps [(368, 46412)]
+  db::RETIRED_PERSON_NAME_STRINGS    vt 0x7ffeb6a834d8 :   34083 instances  gaps [(48, 34082)]
+  db::BASIC_CONTRACT                 vt 0x7ffeb68e5368 :    5477 instances  gaps [(40, 5476)]
+  db::B_CLUB_CONTRACT                vt 0x7ffeb6cd5b38 :    4193 instances  gaps [(104, 4192)]
+  db::LOAN_CONTRACT                  vt 0x7ffeb6b51268 :    1087 instances  gaps [(248, 1086)]
+  db::AGENT                          vt 0x7ffeb6bb4e48 :     688 instances  gaps [(224, 687)]
+  db::AGENT                          vt 0x7ffeb6bb4e78 :     688 instances  gaps [(224, 687)]
+
+=== literal value hits ===
+  Ferreira wage        145 hits  ['0x2b588129608', '0x2b58824f5f4', '0x2b58843dbf8', '0x2b588455f0c', '0x2b588473fb0']
+  Martinez wage       4000 hits  ['0x2b587af7720', '0x2b587af77b0', '0x2b588774b98', '0x2b5a0446c48', '0x2b5a299c72c']
+  Mills wage          4000 hits  ['0x2b587a54dfc', '0x2b587b3f170', '0x2b588445eb4', '0x2b5a053dd68', '0x2b5ad350154']
+  Robinson wage        108 hits  ['0x2b58598244c', '0x2b5881b42f0', '0x2b5890b0308', '0x2b5a03bec58', '0x2b5a290b1e4']
+  Smit value             1 hits  ['0x2b7ea3f6a3c']
+  Smit wage            720 hits  ['0x2b58815f8dc', '0x2b5a067bce8', '0x2b5af5eba14', '0x2b5af614344', '0x2b5af70868c']
+
+=== is a wage hit inside a known object? ===
+  Mills wage   0x2b5a053dd68  ->  db::CITY instance at 0x2b5a053dd60, offset +8
+  Mills wage   0x2b5bb1fdb88  ->  db::CLUB instance at 0x2b5bb1fdb80, offset +8
+  Mills wage   0x2b7daafff78  ->  db::RETIRED_PERSON_NAME_POINTERS instance at 0x2b7daafff70, offset +8
+  Mills wage   0x2b7e35cf1b8  ->  db::FULL_CONTRACT instance at 0x2b7e35cf198, offset +32
+  Smit wage    0x2b5a067bce8  ->  db::CITY instance at 0x2b5a067bce0, offset +8
+  Smit wage    0x2b5bb72f0c8  ->  db::CLUB instance at 0x2b5bb72f0c0, offset +8
+
+wrote results/23_contracts.json

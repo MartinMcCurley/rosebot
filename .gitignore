@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------- Genie Scout
+# A 349 MB third-party install that happens to live inside the project folder:
+# the program itself, its DLLs, its 265 MB scouting database, and key.g26, which
+# is a licence key. None of it is ours and none of it belongs on GitHub.
+/gsg/
+
+# --------------------------------------------------------------- agent output
+# agent/results/ is where the memory-reading jobs write. Most of it is raw dumps
+# that any job can regenerate - one CSV alone is 41 MB - so the bulk is ignored
+# and only two things are kept: the .out.txt logs, which are the evidence trail
+# behind every offset in CLAUDE.md, and 03_rtti.json, which job05 loads to map
+# class names to vtables without redoing the RTTI walk.
+/agent/results/*
+!/agent/results/*.out.txt
+!/agent/results/03_rtti.json
+
+# ------------------------------------------------------------ local scratch
+# Written by the scanner as it runs; specific to one machine and one save.
+/.scan_state.json
+
+# ------------------------------------------------------------------- python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --------------------------------------------------------------------- junk
+Thumbs.db
+desktop.ini
+.DS_Store

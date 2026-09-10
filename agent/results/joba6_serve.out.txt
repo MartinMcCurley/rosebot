@@ -1,0 +1,19 @@
+### job=joba6_serve rc=0 elapsed=170.4s finished=2026-09-10 01:41:41
+serving on 8831
+attached: True 31332
+  alive 10s
+  alive 20s
+  alive 30s
+  alive 40s
+  alive 50s
+  alive 60s
+  alive 70s
+  alive 80s
+  alive 90s
+  alive 100s
+  alive 110s
+  alive 120s
+  alive 130s
+  alive 140s
+  alive 150s
+done

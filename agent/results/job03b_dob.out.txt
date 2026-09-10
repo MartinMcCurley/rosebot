@@ -1,0 +1,22 @@
+### job=job03b_dob rc=0 elapsed=59.0s finished=2026-09-09 03:55:53
+date encodings tried:
+   days_since_1970         14955  (0x00003a6b)
+   days_since_1900         40522  (0x00009e4a)
+   excel_serial            40524  (0x00009e4c)
+   days_since_1600        150095  (0x00024a4f)
+   unix_seconds       1292112000  (0x4d041080)
+
+attached to fm.exe (pid 32064)
+scanning 1924 private RW regions...
+swept in 58.9s
+
+=== DOB candidate hits ===
+  u32:days_since_1600       16 hits,      0 of them near an attribute run
+  u32:days_since_1900       67 hits,      0 of them near an attribute run
+  u32:days_since_1970      881 hits,      1 of them near an attribute run
+  u32:excel_serial          78 hits,      0 of them near an attribute run
+
+=== hits that are near an attribute run AND contain 14 and 16 ===
+candidates: 0
+
+wrote results/03b_dob.json

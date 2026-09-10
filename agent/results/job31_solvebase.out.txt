@@ -1,0 +1,9 @@
+### job=job31_solvebase rc=0 elapsed=8.6s finished=2026-09-09 06:21:54
+player records: 5
+
+=== first name: offsets whose implied table base agrees across players ===
+  no offset agreed for two or more players
+
+=== surname: offsets whose implied table base agrees across players ===
+  no offset agreed for two or more players
+

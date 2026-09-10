@@ -1,0 +1,7 @@
+### job=job66_validate rc=1 elapsed=0.1s finished=2026-09-09 19:16:36
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job66_validate.py", line 30, in <module>
+    import fm26
+ModuleNotFoundError: No module named 'fm26'

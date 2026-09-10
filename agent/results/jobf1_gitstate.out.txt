@@ -1,0 +1,65 @@
+### job=jobf1_gitstate rc=0 elapsed=0.8s finished=2026-09-10 14:02:47
+repo root: C:\projects\rose-bot\agent
+
+=== git available ===
+git version 2.55.0.windows.5
+
+=== identity ===
+  user.name              MartinMcCurley
+  user.email             martin.mccurley@gmail.com
+  credential.helper      manager
+  init.defaultBranch     main
+
+=== gh cli ===
+github.com
+  ✓ Logged in to github.com account MartinMcCurley (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'project', 'read:org', 'repo', 'workflow'
+
+
+=== remotes ===
+origin	git@github.com:MartinMcCurley/FMopp.git (fetch)
+origin	git@github.com:MartinMcCurley/FMopp.git (push)
+
+=== branch and history ===
+  branch: main
+  commits: 2
+c445c26 agent testing
+9515dd5 Initial commit: Gary AI project setup with custom memory discovery
+
+
+=== .gitignore ===
+  NONE — everything below would be committed as-is
+
+=== status (first 40) ===
+  12 changed/untracked entries
+     M docs/project_structure.md
+     M docs/roadmap_execution.md
+     M docs/roadmap_foundation.md
+     M docs/roadmap_index.md
+    ?? .scan_state.json
+    ?? CLAUDE.md
+    ?? Start-Rose.bat
+    ?? agent/
+    ?? docs/SESSION_HANDOVER.md
+    ?? docs/memory_mapping_player_attributes.md
+    ?? gsg/
+    ?? names/
+
+=== what is actually in here, by size ===
+  results                      74.1 MB
+  done                          0.4 MB
+  __pycache__                   0.0 MB
+  (root)                        0.0 MB
+  gen                           0.0 MB
+  jobs                          0.0 MB
+
+  files over 5 MB — GitHub warns at 50 and refuses at 100:
+         41.1 MB  results\10_players.csv
+         10.6 MB  results\04_H3_u8_1_200.json
+          6.7 MB  results\05_instances.json
+
+=== anything that looks like a secret or a licence key ===
+done

@@ -1,0 +1,22 @@
+### job=job76_widescan rc=0 elapsed=19.8s finished=2026-09-09 19:47:41
+clubs 23745 teams 53271
+
+=== Rose Bot @ 0x2b7e4e4c720, first 12288 bytes ===
+   no club or team pointer anywhere in 12288 bytes
+   classes of the first 20 pointers, for orientation:
+      +104   -> db::NATION
+      +128   -> db::CITY
+      +168   -> db::FULL_CONTRACT
+
+=== Martin McCurley @ 0x2b7e4e4c190, first 12288 bytes ===
+   no club or team pointer anywhere in 12288 bytes
+   classes of the first 20 pointers, for orientation:
+      +104   -> db::NATION
+      +128   -> db::CITY
+      +168   -> db::FULL_CONTRACT
+      +1128  -> db::SUPPORT_STAFF
+      +1264  -> sinetwork::LOCAL_CONNECTION
+      +1528  -> db::NATION
+      +1552  -> db::CITY
+      +1592  -> db::FULL_CONTRACT
+

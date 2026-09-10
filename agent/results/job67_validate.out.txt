@@ -1,0 +1,30 @@
+### job=job67_validate rc=0 elapsed=15.3s finished=2026-09-09 19:17:15
+player                               +564      shown low     shown high  verdict
+Hákon Rafn Valdimarsson        25,763,937     22,000,000     26,000,000  inside (CA 152)
+Darlington Osuchukwu              475,020        100,000        700,000  inside (CA 116)
+Elyh Harrison                     877,500        550,000        900,000  inside (CA 121)
+Sławomir Abramowicz            37,677,752     34,000,000     38,000,000  inside (CA 163)
+Matthijs de Ligt               12,275,483     11,000,000     12,500,000  inside (CA 164)
+Harley Emsden-James               347,738         95,000        550,000  inside (CA 108)
+Mattia Viti                    13,445,443     13,500,000     14,500,000  inside (CA 146)
+Jesse Kendrew                     121,599         35,000        240,000  inside (CA 98)
+Jayden Ngwashi                 12,511,650      9,800,000     12,500,000  inside (CA 141)
+Dylan Ferguson                    428,902        425,000        425,000  inside (CA 112)
+Stefan Bajčetić                37,202,000     37,000,000     47,000,000  inside (CA 161)
+Pablo Capellino                     1,494            500          3,000  inside (CA 108)
+
+12 of 12 land inside the displayed range
+
+=== where does the stored value sit within the shown range? ===
+   Sławomir Abramowicz           92% of the way up the range   (low=v/1.11  high=v*1.01)
+   Stefan Bajčetić                2% of the way up the range   (low=v/1.01  high=v*1.26)
+   Hákon Rafn Valdimarsson       94% of the way up the range   (low=v/1.17  high=v*1.01)
+   Mattia Viti                   -5% of the way up the range   (low=v/1.00  high=v*1.08)
+   Jayden Ngwashi               100% of the way up the range   (low=v/1.28  high=v*1.00)
+   Matthijs de Ligt              85% of the way up the range   (low=v/1.12  high=v*1.02)
+   Elyh Harrison                 94% of the way up the range   (low=v/1.60  high=v*1.03)
+   Darlington Osuchukwu          63% of the way up the range   (low=v/4.75  high=v*1.47)
+   Dylan Ferguson             single figure shown
+   Harley Emsden-James           56% of the way up the range   (low=v/3.66  high=v*1.58)
+   Jesse Kendrew                 42% of the way up the range   (low=v/3.47  high=v*1.97)
+   Pablo Capellino               40% of the way up the range   (low=v/2.99  high=v*2.01)

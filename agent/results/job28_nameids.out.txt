@@ -1,0 +1,12 @@
+### job=job28_nameids rc=1 elapsed=0.1s finished=2026-09-09 06:18:52
+table 0x2b7d347b020 .. 0x2b7d348b000   2048 records (64.0 KB)
+first 8: ['Gergorio', 'Blas Jes�s', 'David Celso', 'Thagoter', 'Sina�', 'Jos� Basilio', 'Manuel Enrique', 'Gerardo Sergio']
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job28_nameids.py", line 57, in <module>
+    print("last  8: %s" % [rec(hi - i * STEP) for i in range(7, -1, -1)])
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u010d' in position 84: character maps to <undefined>

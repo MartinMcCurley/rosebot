@@ -1,0 +1,23 @@
+### job=job78_auto rc=0 elapsed=64.2s finished=2026-09-09 19:51:13
+game date: 2025-06-30  players: 31332
+human manager instances: 8
+   (martin.mccurley)      -> None
+   Martin McCurley        -> RAN
+   Rose Bot               -> Celtic
+
+AUTO-DETECTED Rose Bot club: {'addr': '0x2b7e4e4c720', 'name': 'Rose Bot', 'team': '0x2b7cb438e70', 'club': 'Celtic'}
+
+Celtic squad 36  shape avg CA 125.6  XI avg 126.5
+
+slot  IP    OOP   player                       CA   PA  role  pos
+GK    BGK   SK    Kasper Schmeichel           119  150  12.2  GK
+DCL   OCB   CB    Cameron Carter-Vickers      136  142  14.0  DC
+DCC   BCB   CB    Liam Scales                 122  125  13.1  DC
+DCR   OCB   CB    Auston Trusty               122  137  13.0  DC
+WBL   AWB   FB    Jota                        135  145  14.5  AML
+WBR   AWB   FB    Joel Mvuka                  118  143  13.9  AMR
+CML   CHM   DM    Callum McGregor             131  150  13.8  DM/MC
+CMR   CHM   DM    Arne Engels                 126  150  13.5  MC
+AML   IF    W     Sebastian Tounekti          124  137  13.9  AML
+AMR   IF    W     Michel-Ange Balikwisha      125  141  13.4  AML
+AMC   SS    AM    Kelechi Iheanacho           124  155  13.2  ST

@@ -1,0 +1,17 @@
+### job=job96_noscan rc=0 elapsed=48.1s finished=2026-09-09 21:12:56
+attach: True players 31332 date 2025-06-30
+
+(a) date from record +932 in 0.1s
+    2025-06-30  x10437
+    2024-07-01  x1805
+    2023-03-01  x1284
+    2023-07-01  x1114
+    swept answer was 2025-06-30
+
+(b) 8 human managers, 3 with a team
+    team 0x2b7cb438f28 (RAN) -> manager 0x2b7e4e4c190 found at offsets []
+    team 0x2b7cb438e70 (Celtic) -> manager 0x2b7e4e4c720 found at offsets []
+    team 0x2b63f800000 (None) -> manager 0x2b82d6da048 found at offsets []
+
+    3291 distinct teams in the save
+    offsets that work for EVERY human manager: none

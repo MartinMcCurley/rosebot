@@ -1,0 +1,40 @@
+### job=jobe2_diag rc=0 elapsed=42.5s finished=2026-09-10 13:54:19
+ARS, team 0x20f49d58de0, 2032-05-19
+squad 23
+
+=== does the tactic still decode ===
+  for_team -> 8 tactics
+
+=== what rank_tactics does ===
+
+=== what analyse actually used ===
+  shape_source configuration  shape_name None  tactic_index None
+  slots: GK, DCL, DCC, DCR, WBL, WBR, CML, CMR, AML, AMR, AMC
+     {'error': "module 'tactic' has no attribute 'rank_tactics'", 'active': False}
+
+=== why nobody is the future ===
+  GK     bar PA 167 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  DCL    bar PA 184 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  DCC    bar PA 168 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  DCR    bar PA 154 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  WBL    bar PA 172 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  WBR    bar PA 169 | eligible   0  under-21  0  clear the bar  0  with headroom  0
+  CML    bar PA 180 | eligible   1  under-21  0  clear the bar  0  with headroom  0
+  CMR    bar PA 179 | eligible   1  under-21  0  clear the bar  0  with headroom  0
+  AML    bar PA 199 | eligible   1  under-21  0  clear the bar  0  with headroom  0
+  AMR    bar PA 170 | eligible   1  under-21  0  clear the bar  0  with headroom  0
+  AMC    bar PA 169 | eligible   2  under-21  0  clear the bar  0  with headroom  0
+
+done
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\jobe2_diag.py", line 44, in <module>
+    sh = tactic.derive_shape(t)
+         ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tactic' has no attribute 'derive_shape'
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\jobe2_diag.py", line 70, in <module>
+    ranked = tactic.rank_tactics(rose, team, squad, fit_of)
+             ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tactic' has no attribute 'rank_tactics'

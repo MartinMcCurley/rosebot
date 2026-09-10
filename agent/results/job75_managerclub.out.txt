@@ -1,0 +1,47 @@
+### job=job75_managerclub rc=0 elapsed=60.4s finished=2026-09-09 19:46:44
+0x2b7e4e4c720 -> 'Rose Bot' (expected 'Rose Bot')
+0x2b7e4e4c190 -> 'Martin McCurley' (expected 'Martin McCurley')
+
+clubs 23745  teams 53271  players 31332
+
+=== who points at each manager? ===
+
+  MGR:0x2b7e4e4c190+0 (Martin McCurley): 345 reference(s)
+     0x2b5b5262578 -> (not a club or team)
+     0x2b5b5273c90 -> (not a club or team)
+     0x2b7a4443250 -> (not a club or team)
+     0x2b7a44cb268 -> (not a club or team)
+     0x2b7a4654b98 -> (not a club or team)
+     0x2b7a46552e8 -> (not a club or team)
+     0x2b7a46557c8 -> (not a club or team)
+     0x2b7a4655a38 -> (not a club or team)
+     0x2b7a4655ca8 -> (not a club or team)
+     0x2b7a4656188 -> (not a club or team)
+     0x2b7c9986be0 -> (not a club or team)
+     0x2b7cc897a90 -> (not a club or team)
+     0x2b7cc89c1a0 -> (not a club or team)
+     0x2b7cc89c760 -> (not a club or team)
+
+  MGR:0x2b7e4e4c190+40 (Martin McCurley): 2 reference(s)
+     0x2b5b56b4d20 -> (not a club or team)
+     0x2b5b5722fe0 -> (not a club or team)
+
+  MGR:0x2b7e4e4c720+0 (Rose Bot): 3389 reference(s)
+     0x2b5b4ce04a0 -> (not a club or team)
+     0x2b5b4d88fe8 -> (not a club or team)
+     0x2b5b4f66188 -> (not a club or team)
+     0x2b5b524cab0 -> (not a club or team)
+     0x2b5b5264c70 -> (not a club or team)
+     0x2b5b52aba98 -> (not a club or team)
+     0x2b5b5477f58 -> (not a club or team)
+     0x2b5b54785a0 -> (not a club or team)
+     0x2b7a4655078 -> (not a club or team)
+     0x2b7a4655558 -> (not a club or team)
+     0x2b7a4655f18 -> (not a club or team)
+     0x2b7a46563f8 -> (not a club or team)
+     0x2b7a4656668 -> (not a club or team)
+     0x2b7d3b8ef60 -> (not a club or team)
+
+  MGR:0x2b7e4e4c720+40 (Rose Bot): 2 reference(s)
+     0x2b5b56b4d28 -> (not a club or team)
+     0x2b5b5722f90 -> (not a club or team)

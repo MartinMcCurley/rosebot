@@ -1,0 +1,42 @@
+### job=job58_manager2 rc=0 elapsed=27.8s finished=2026-09-09 19:04:47
+attached 124069 players in 27.4s
+Man Utd senior team 0x2b7cc747ce0 (42 players)
+
+analysed in 0.1s
+
+club MUN  squad 42  XI avg CA 156.4  wage bill 2,633,794/wk  position 8 of 20
+
+=== best XI vs the division ===
+slot  player                       CA   PA  age   median      gap  role score
+GK    Sławomir Abramowicz         163  164 -105      150     13.0  15.5
+DR    Stefan Bajčetić             161  169 -105      146     15.0  14.1
+DCR   Matthijs de Ligt            164  173 -100      152     12.0  15.1
+DCL   Mattia Viti                 146  149 -103      145      1.0  14.1
+DL    Destiny Udogie              156  165 -103      145     11.0  14.0
+DMR   Fer López                   149  157 -105      155     -6.0  14.6
+DML   Manuel Ugarte               154  158 -102      154      0.0  14.7
+AMR   Bryan Mbeumo                155  160 -100      154      1.0  14.8
+AMC   Kobbie Mainoo               159  164 -106      145     14.0  14.5
+AML   Yaser Asprilla              162  162 -104      153      9.0  15.2
+ST    Endrick                     151  157 -107      157     -6.0  15.2
+
+=== table (top 8) ===
+   MCI      XI avg 173.6 
+   LIV      XI avg 168.5 
+   RAN      XI avg 167.1 
+   ARS      XI avg 167.0 
+   Celtic   XI avg 164.3 
+   CHE      XI avg 164.0 
+   Spurs    XI avg 158.3 
+   MUN      XI avg 156.4 <-- YOU
+
+=== ROSE BOT INSTRUCTIONS ===
+
+[BRIEFING] Rose Bot has taken over MUN.
+   Squad of 42, best XI averaging 156.4 current ability, wage bill 2,633,794 a week. That puts you 8th of 20 on XI quality in this division. Below is what I would do about it.
+
+[SELL] Move Jayden Ngwashi on
+   141 ability at -109, which is 15 below your XI average, and he is costing 49,281 a week for it. Contract runs to 2034-06-30. Selling him funds the signings above and clears a squad place.
+
+[SELL] Move Elyh Harrison on
+   121 ability at -107, which is 35 below your XI average, and he is costing 31,786 a week for it. Contract runs to 2035-06-30. Selling him funds the signings above and clears a squad place.

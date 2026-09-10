@@ -1,0 +1,31 @@
+### job=jobf3_why rc=0 elapsed=0.3s finished=2026-09-10 14:08:51
+=== who is ignoring RoseAI ===
+  RoseAI                             (not ignored)
+  RoseAI/ui/engine.py                (not ignored)
+  RoseAI/src/rose_scanner/fm26.py    (not ignored)
+  RoseAI/ui/weights.py               (not ignored)
+  FMopp.sln                          (not ignored)
+  package-lock.json                  (not ignored)
+
+=== .git/info/exclude ===
+# git ls-files --others --exclude-from=.git/info/exclude
+# Lines that start with '#' are comments.
+# For a project mostly in C, the following would be a good set of
+# exclude patterns (uncomment them if you want to use them):
+# *.[oa]
+# *~
+
+
+=== global excludes ===
+  core.excludesFile = (unset)
+
+=== every .gitignore in the tree ===
+
+=== is RoseAI a submodule or a nested repo ===
+  .gitmodules: no
+  RoseAI/.git: no
+  git ls-files -s RoseAI: '160000 73630e7468b3ee88bc34afe591046c702e1a3991 0\tRoseAI'
+
+=== status including ignored, RoseAI only ===
+
+done

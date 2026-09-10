@@ -1,0 +1,53 @@
+### job=jobb9_verify rc=0 elapsed=33.5s finished=2026-09-10 02:23:01
+attached: 31332 players, game date 2025-06-30
+manager: (martin.mccurley) -> None
+manager: Martin McCurley -> RAN
+manager: Rose Bot -> Celtic
+
+=== budget, read from db::CLUB_FINANCE ===
+  transfer_budget            5.0M
+  transfer_budget_original   5.0M
+  wage_ceiling               683.2K
+  wage_committed             658.2K
+  wage_headroom              25.0K
+  screen said: 5.0M transfer, 25.0K p/w available, 658K p/w committed
+
+club reputation proxy (median rep of best XI): 6550
+
+=== depth chart: who the meta score picks, against who CA picks ===
+slot  meta pick                  CA  meta   old | CA pick                    CA   flags
+GK    Viljami Sinisalo          114  61.8  12.0 | Kasper Schmeichel         119   
+DCL   Liam Scales               122  63.6  13.1 | Cameron Carter-Vickers    136   
+DCC   Liam Scales               122  63.6  13.1 | Cameron Carter-Vickers    136   
+DCR   Liam Scales               122  63.6  13.4 | Cameron Carter-Vickers    136   
+WBL   Daizen Maeda              137  67.6  11.8 | Kieran Tierney            135   
+WBR   Julián Araujo             128  64.3  12.5 | Alistair Johnston         133   
+CML   Paulo Bernardo            126  63.6  13.0 | Callum McGregor           131   
+CMR   Paulo Bernardo            126  63.6  13.0 | Callum McGregor           131   
+AML   Daizen Maeda              137  64.8  11.8 | Jota                      135   
+AMR   Daizen Maeda              137  64.8  11.8 | Daizen Maeda              137   
+AMC   Daizen Maeda              137  66.9  12.8 | Daizen Maeda              137   
+
+=== what it will now spend ===
+  fee cap      8.7M   (budget 5.0M + sales 3.7M)
+  wage cap     25.0K per week
+  reference fee 2.2M
+
+=== targets ===
+
+  GK (improve, Sweeper keeper) - league median 110, gap 4
+     Diego Mascardi           Spezia     CA 115 meta  63.3  bid 1.3M    wage 189      P12 Pr11 Am11 Lo11 
+     Keisuke Osako            HIROSH     CA 135 meta  67.5  bid 900.0K  wage 4.3K     P9 Pr15 Am14 Lo9 
+     Tomoki Hayakawa          KASHIM     CA 135 meta  70.9  bid 1.0M    wage 5.8K     P15 Pr15 Am12 Lo13 
+
+=== best value in the game, inside the money ===
+  Kanta Doi                FC-TKY     DCL  CA 124 meta  59.4  bid 1.7M    wage 480    
+  Diego Mascardi           Spezia     GK   CA 115 meta  63.3  bid 1.3M    wage 189    
+  Relebohile Mofokeng      OPFC       AML  CA 116 meta  58.8  bid 400.0K  wage 3.1K   
+  Neo Rapoo                SIW        WBL  CA 110 meta  57.3  bid 0       wage 903    
+  Xavier Biscayzacú        DefSp      AMC  CA 121 meta  59.4  bid 1.2M    wage 546    
+  Clemens Lippmann         1860       WBR  CA 109 meta  55.4  bid 500.0K  wage 3.3K   
+  Álex Marchal             RSA        AML  CA 105 meta  57.4  bid 400.0K  wage 2.6K   
+  Patrik Mercado           IDV        CML  CA 125 meta  61.1  bid 1.9M    wage 4.2K   
+
+done

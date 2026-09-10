@@ -1,0 +1,47 @@
+### job=job25_contract_decode rc=0 elapsed=20.9s finished=2026-09-09 06:07:05
+players 124058  clubs 46413  contracts 144357
+
+Alex Mills       player 0x2b7e9f53268 -> contract 0x2b7ea0548e8 (valid, +0)
+Wouter Smit      player 0x2b7ea3f6808 -> contract 0x2b7ea49f8e8 (valid, +0)
+Txomin Martinez  player 0x2b7ed49f468 -> contract 0x2b7ed6003d8 (valid, +0)
+Flavio Ferreira  player 0x2b7e0c538c0 -> contract 0x2b7e0b6d998 (valid, +0)
+Gary Robinson    player 0x2b7e2164df8 -> contract 0x2b7e21015b8 (valid, +0)
+
+=== which offset holds the wage in all five? ===
+
+=== offsets matching each player's wage individually ===
+  Alex Mills       wage  27500  u32 at [32]  u16 at [32]
+  Wouter Smit      wage  42300  u32 at []  u16 at []
+  Txomin Martinez  wage  16000  u32 at [32]  u16 at [32]
+  Flavio Ferreira  wage  13320  u32 at []  u16 at []
+  Gary Robinson    wage   9670  u32 at []  u16 at []
+  offsets shared by the most players: [(('u32', 32), 2), (('u16', 32), 2)]
+
+=== expiry check at +72 ===
+  Alex Mills       +72 = 133431478 -> 2036-06-30   (expected 2036-06-30) MATCH
+  Wouter Smit      +72 = 133365941 -> 2035-06-30   (expected 2035-06-30) MATCH
+  Txomin Martinez  +72 = 133365941 -> 2035-06-30   (expected 2035-06-30) MATCH
+  Flavio Ferreira  +72 = 133365941 -> 2035-06-30   (expected 2035-06-30) MATCH
+  Gary Robinson    +72 = 133365941 -> 2035-06-30   (expected 2035-06-30) MATCH
+
+=== club pointer inside the contract ===
+  Alex Mills       club pointers at []
+  Wouter Smit      club pointers at []
+  Txomin Martinez  club pointers at []
+  Flavio Ferreira  club pointers at []
+  Gary Robinson    club pointers at []
+
+=== full contract dump, Alex Mills ===
+0000000000000000  f8 4d 8e b6 fe 7f 00 00 f0 34 f5 e9 b7 02 00 00   |.M.......4......|
+0000000000000010  b0 43 43 cb b7 02 00 00 b0 43 43 cb b7 02 00 00   |.CC......CC.....|
+0000000000000020  6c 6b 00 00 00 00 01 00 00 80 00 00 00 00 00 00   |lk..............|
+0000000000000030  80 b7 e5 e9 b7 02 00 00 41 22 00 00 ff ff ff ff   |........A"......|
+0000000000000040  ff ff ff ff 52 39 ef 07 b6 00 f4 07 21 66 ed 07   |....R9......!f..|
+0000000000000050  01 00 6c 07 03 00 03 40 00 00 3c 3f ef 2c 00 00   |..l....@..<?.,..|
+0000000000000060  0c 00 00 00 00 00 00 00 30 88 03 ea b7 02 00 00   |........0.......|
+0000000000000070  48 88 03 ea b7 02 00 00 48 88 03 ea b7 02 00 00   |H.......H.......|
+0000000000000080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   |................|
+0000000000000090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   |................|
+00000000000000a0  00 00 00 00 00 00 00 00 c7 d8 1f 00 ae 35 01 00   |.............5..|
+00000000000000b0  bf f7 00 00 4e 29 ef 07 00 00 00 00 f0 07 00 00   |....N)..........|
+00000000000000c0  00 00 00 01 ff 00 00 00                           |........|

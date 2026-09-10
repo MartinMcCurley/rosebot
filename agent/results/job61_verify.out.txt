@@ -1,0 +1,18 @@
+### job=job61_verify rc=0 elapsed=28.2s finished=2026-09-09 19:08:12
+game date from API: 2032-05-19 (expected 2032-05-19)
+clubs listed: 2677
+MUN entries: [{'club': 'MUN', 'n': 42, 'ca': 164, 'team': '0x2b7cc747ce0', 'comp': '0x2b5b6655950'}]
+
+MUN  XI avg 156.4  position 8/20  wage bill 2,633,794
+
+weakest slots:
+   DMR  Fer López                CA 149  median 155.0  gap -6
+   ST   Endrick                  CA 151  median 157.0  gap -6
+   DML  Manuel Ugarte            CA 154  median 154.0  gap +0
+
+instructions: 5
+   [briefing] Rose Bot has taken over MUN.
+   [buy] Bid for Max Dowman (RAN) — to fix DMR
+   [buy] Bid for Nguyen Tuan Viet (MCI) — to fix ST
+   [sell] Move Jayden Ngwashi on
+   [sell] Move Elyh Harrison on

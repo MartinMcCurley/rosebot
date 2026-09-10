@@ -1,0 +1,77 @@
+### job=job01_survey rc=0 elapsed=0.2s finished=2026-09-09 03:49:43
+python      : 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+bits        : 64
+numpy       : NO (scans will be slow)
+admin       : no
+
+candidate processes: [(23124, 'ctfmon.exe'), (32064, 'fm.exe'), (2864, 'FMGenieScout.exe')]
+attached to : fm.exe (pid 32064)
+
+modules: 139 loaded. Largest 25 by image size:
+name                                   base                       size
+game_plugin.dll                        0x00007ffeaefd0000     491.3 MB
+nvgpucomp64.dll                        0x00007fffbf820000      94.1 MB
+nvwgf2umx.dll                          0x00007fffb3310000      85.6 MB
+GameAssembly.dll                       0x00007ffecdb20000      53.8 MB
+UnityPlayer.dll                        0x00007ffeec570000      33.0 MB
+steamclient64.dll                      0x00007ffef1a80000      25.5 MB
+EOSSDK-Win64-Shipping.dll              0x00007ffed2c40000      18.0 MB
+windows.storage.dll                    0x00000253127f0000       8.7 MB
+SHELL32.dll                            0x00007fffde800000       7.6 MB
+nvppex.dll                             0x00007fff76740000       7.2 MB
+SETUPAPI.dll                           0x00007fffdfb70000       4.5 MB
+KERNELBASE.dll                         0x00007fffddd00000       4.0 MB
+PartyWin.dll                           0x00007ffeea9b0000       3.8 MB
+combase.dll                            0x00007fffdf750000       3.5 MB
+NvMessageBus.dll                       0x00007fffd0890000       3.4 MB
+tier0_s64.dll                          0x00007ffef6fb0000       3.1 MB
+CoreUIComponents.dll                   0x00007fffcdc50000       2.9 MB
+iertutil.dll                           0x00007fffcf7d0000       2.8 MB
+WININET.dll                            0x00007fffccce0000       2.6 MB
+icuin65.dll                            0x00007ffeea540000       2.5 MB
+ntdll.dll                              0x00007fffe03e0000       2.4 MB
+d3d11.dll                              0x00007fffd9760000       2.4 MB
+twinapi.appcore.dll                    0x00007fffd36c0000       2.3 MB
+dbghelp.dll                            0x00007fffd15c0000       2.3 MB
+dcomp.dll                              0x00007fffd99d0000       2.1 MB
+
+Genie Scout anchor check (rva=0x4697278):
+  GS logged base 0x7ff9cd5b0000 -> target 0x7ff9d1c47278
+  module game_plugin.dll                base=0x00007ffeaefd0000 target=0x00007ffeb3667278
+      bytes @target: a046b7b1fe7f00003048b7b1fe7f00007029b7b1fe7f0000708625affe7f0000
+  module nvgpucomp64.dll                base=0x00007fffbf820000 target=0x00007fffc3eb7278
+      bytes @target: 02000000138a4018880200001a210c99a46d4c1251432c432a801e0a00000000
+  module nvwgf2umx.dll                  base=0x00007fffb3310000 target=0x00007fffb79a7278
+      bytes @target: 0002000000f60f0090f2ffffff000000ffe0ff0f00e80f003c72245448000000
+
+PRIVATE  regions:  1933  total   4165.1 MB   (READWRITE:  1723 /   3962.0 MB)
+     0x0000025400000000     256.0 MB  protect=0x04
+     0x0000025540000000     256.0 MB  protect=0x04
+     0x0000025260000000     208.0 MB  protect=0x04
+     0x0000025582800000     200.0 MB  protect=0x04
+     0x00000252e0000000      64.0 MB  protect=0x04
+     0x0000025302500000      56.0 MB  protect=0x04
+     0x00000252e7000000      48.0 MB  protect=0x04
+     0x000002544fc4b000      44.1 MB  protect=0x04
+
+IMAGE    regions:  1149  total    932.8 MB   (READWRITE:   273 /      8.2 MB)
+     0x00007ffeaefd1000      67.1 MB  protect=0x20
+     0x00007fffbf821000      66.1 MB  protect=0x20
+     0x00007ffebb023000      38.9 MB  protect=0x80
+     0x00007fffb4867000      38.8 MB  protect=0x02
+     0x00007ffeb503d000      35.8 MB  protect=0x80
+     0x00007ffebf8ae000      35.7 MB  protect=0x80
+     0x00007ffec6a62000      35.5 MB  protect=0x80
+     0x00007ffec4885000      33.9 MB  protect=0x80
+
+MAPPED   regions:    79  total    382.2 MB   (READWRITE:    24 /    280.2 MB)
+     0x000002539f770000     256.0 MB  protect=0x04
+     0x00000253192b0000      36.7 MB  protect=0x02
+     0x00000254ca040000      27.3 MB  protect=0x02
+     0x00000252313e0000      16.0 MB  protect=0x04
+     0x0000025313ff0000      14.9 MB  protect=0x02
+     0x00000254d0190000       6.8 MB  protect=0x02
+     0x000002549f020000       3.4 MB  protect=0x02
+     0x00000253130b0000       3.2 MB  protect=0x02
+
+wrote results/01_modules.json

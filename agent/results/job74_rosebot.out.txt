@@ -1,0 +1,44 @@
+### job=job74_rosebot rc=0 elapsed=47.0s finished=2026-09-09 19:45:12
+human-manager vtables: ['0x7ffeb6a35dd8', '0x7ffeb6a36038', '0x7ffeb6a551e8', '0x7ffeb6a55238']
+
+human non-player instances: 8
+
+=== each human manager: name fields and club ===
+
+  instance 0x2b7e4e4bc00
+     names : [(88, '(martin.mccurley)')]
+     clubs : none
+
+  instance 0x2b7e4e4bc28
+     names : [(48, '(martin.mccurley)')]
+     clubs : none
+
+  instance 0x2b7e4e4c190
+     names : [(80, 'Martin'), (88, 'McCurley')]
+     clubs : none
+
+  instance 0x2b7e4e4c1b8
+     names : [(40, 'Martin'), (48, 'McCurley')]
+     clubs : none
+
+  instance 0x2b7e4e4c720
+     names : [(80, 'Rose'), (88, 'Bot')]
+     clubs : none
+
+  instance 0x2b7e4e4c748
+     names : [(40, 'Rose'), (48, 'Bot')]
+     clubs : none
+
+  instance 0x2b82d6da040
+     names : none
+     clubs : none
+
+  instance 0x2b82d6da048
+     names : none
+     clubs : none
+
+=== offsets that hold a name across the human managers ===
+   +88   in 3/8
+   +48   in 3/8
+   +80   in 2/8
+   +40   in 2/8

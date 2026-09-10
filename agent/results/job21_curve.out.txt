@@ -1,0 +1,59 @@
+### job=job21_curve rc=0 elapsed=15.8s finished=2026-09-09 04:52:30
+curve tail (CA bucket -> median reputation):
+   CA 120 :     5800
+   CA 125 :     6083
+   CA 130 :     6322
+   CA 135 :     6528
+   CA 140 :     6784
+   CA 145 :     7093
+   CA 150 :     7426
+   CA 155 :     7588
+   CA 160 :     7865
+   CA 165 :     8286
+   CA 170 :     8600
+   CA 175 :     8600
+
+inverse spot-checks (reputation -> ability the game prices him at):
+   rep    500 -> CA    8.1
+   rep   2000 -> CA   41.9
+   rep   4000 -> CA   85.9
+   rep   6000 -> CA  123.5
+   rep   7500 -> CA  152.3
+   rep   8600 -> CA  170.0
+   rep   9200 -> CA  180.0
+   rep   9400 -> CA  183.3
+   rep   9800 -> CA  189.9
+
+sanity: the very best players should have surplus near zero, not huge
+   uid 28122642     CA 196 age 31 rep   9353 priced-as  182.5 surplus_now   13.5
+   uid 29179241     CA 194 age 32 rep   9401 priced-as  183.3 surplus_now   10.7
+   uid 19302146     CA 189 age 32 rep   9379 priced-as  182.9 surplus_now    6.1
+   uid 29232937     CA 189 age 29 rep   9169 priced-as  179.4 surplus_now    9.6
+   uid 83261910     CA 189 age 30 rep   9131 priced-as  178.8 surplus_now   10.2
+   uid 2000163799   CA 189 age 28 rep   8928 priced-as  175.4 surplus_now   13.6
+
+--- ADVICE ---
+[SIGN NOW] Sign now: uid 43500857, AMR, age 22
+   Ability 159, and a Winger at 15.5/20. His reputation of 6,927 is what the game gives a player of about 142 ability, so on the game's own pricing you are getting roughly 17 points of player for free.
+
+[SIGN NOW] Sign now: uid 2000125958, MC, age 29
+   Ability 180, and a Deep playmaker at 15.4/20. His reputation of 8,201 is what the game gives a player of about 164 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+
+[SIGN NOW] Sign now: uid 2000464152, GK, age 24
+   Ability 166, and a Shot-stopper GK at 14.6/20. His reputation of 7,424 is what the game gives a player of about 150 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+
+[SIGN NOW] Sign now: uid 2000445711, GK, age 24
+   Ability 170, and a Shot-stopper GK at 15.4/20. His reputation of 7,571 is what the game gives a player of about 154 ability, so on the game's own pricing you are getting roughly 16 points of player for free.
+
+[INVEST] Invest: uid 2002195415, MC, age 19
+   Already 138 ability at 19 years old, with 37 points of headroom to 175. Discounting for age and for how rarely a gap that size fully closes, I project him at about 157. The game prices him like a 123. That 35-point gap is the buy.
+
+[INVEST] Invest: uid 2002223947, DL, age 18
+   Already 123 ability at 18 years old, with 56 points of headroom to 179. Discounting for age and for how rarely a gap that size fully closes, I project him at about 148. The game prices him like a 114. That 34-point gap is the buy.
+
+[INVEST] Invest: uid 2002258032, DR, age 17
+   Already 121 ability at 17 years old, with 33 points of headroom to 154. Discounting for age and for how rarely a gap that size fully closes, I project him at about 142. The game prices him like a 108. That 34-point gap is the buy.
+
+[INVEST] Invest: uid 2002166360, AMC/ST, age 18
+   Already 139 ability at 18 years old, with 37 points of headroom to 176. Discounting for age and for how rarely a gap that size fully closes, I project him at about 161. The game prices him like a 128. That 33-point gap is the buy.
+

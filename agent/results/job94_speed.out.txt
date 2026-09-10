@@ -1,0 +1,9 @@
+### job=job94_speed rc=0 elapsed=58.9s finished=2026-09-09 21:08:58
+attach ok=True  47.8s  (was 62.8s)  players=31332  date=2025-06-30  managers=8
+error: None
+   (martin.mccurley)      -> None
+   Martin McCurley        -> RAN
+   Rose Bot               -> Celtic
+
+analyse 11.0s  Celtic squad 36  XI 129.2  formation 3-4-3 (match=True)
+depth 10/11  buys 3  loans 4  sells 4

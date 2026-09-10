@@ -1,0 +1,33 @@
+### job=job43_allnames rc=0 elapsed=12.6s finished=2026-09-09 18:09:17
+offsets that resolve to text: [728, 736, 744]
+
+Vinicius Jr (should have a short display name)  (uid 19302146)
+    +728  'Vinícius José'
+    +736  'Paixão de Oliveira Júnior'
+    +744  'Vinícius Júnior'
+
+Erling Haaland  (uid 29179241)
+    +728  'Erling'
+    +736  'Haaland'
+    +744  None
+
+Bukayo Saka  (uid 28122642)
+    +728  'Bukayo'
+    +736  'Saka'
+    +744  None
+
+Alex Mills  (uid 2002131583)
+    +728  'Alex'
+    +736  'Mills'
+    +744  None
+
+Nicolas Paz  (uid 2000163799)
+    +728  'Nicolás'
+    +736  'Paz'
+    +744  'Nico Paz'
+
+Jude Bellingham  (uid 29232937)
+    +728  'Jude'
+    +736  'Bellingham'
+    +744  None
+

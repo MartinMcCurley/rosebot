@@ -1,0 +1,19 @@
+### job=job47_clubname rc=0 elapsed=24.1s finished=2026-09-09 18:38:51
+=== the club each known player points at (+912) ===
+
+Wouter Smit (Rangers)  -> club 0x2b5bb8679d0 
+      +256  'GAE'
+
+Alex Mills (Rangers)  -> club 0x2b5bb877e00 
+      +256  'SUN'
+
+Jude Bellingham  -> club 0x2b5bb837470 
+      +256  'RM'
+
+Erling Haaland  -> club 0x2b5bb86ee40 
+      +256  'BVB'
+
+Bukayo Saka  -> club 0x0 (NOT a club record!)
+
+=== find 'Manchester United' at ANY text offset ===
+  not found at those offsets

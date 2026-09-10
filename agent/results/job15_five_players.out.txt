@@ -1,0 +1,8 @@
+### job=job15_five_players rc=0 elapsed=12.4s finished=2026-09-09 04:27:00
+Flavio Ferreira (ST)       uid 2000269944  @ 0x2545faf2fc0
+Gary Robinson (GK)         uid 2000391880  @ 0x2546100be28
+Alex Mills (DC/DM/MC)      uid 2002131583  @ 0x25527a64a98
+Wouter Smit (GK)           uid 2002133839  @ 0x25527f157e8
+Txomin Martinez (D RLC)    uid 2002181264  @ 0x2552afd3378
+
+found 5/5

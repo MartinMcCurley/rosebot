@@ -1,0 +1,8 @@
+### job=job32_recptr rc=0 elapsed=74.3s finished=2026-09-09 06:24:55
+searching for pointers to 11 name records
+
+=== pointer references to name records: 0 total ===
+
+Nothing points at a name record. Names are resolved some other way -
+most likely rebuilt on demand from the nation name pools, which would
+mean there is no stored per-player name to read at all.

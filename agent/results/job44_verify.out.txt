@@ -1,0 +1,16 @@
+### job=job44_verify rc=0 elapsed=28.2s finished=2026-09-09 18:10:18
+attach: {'ok': True, 'players': 124060, 'pid': 13324, 'exe': 'fm.exe', 'module_base': '0x7ffeb25b0000'}
+  search Haaland      -> [('Erling Haaland', 194, 633193), ('Markus Haaland', 123, 3972), ('Sebastian Lie Haaland', 82, 143)]
+  search Saka         -> [('Bukayo Saka', 196, 401289), ('Yuki Hayasaka', 101, 2974), ('Keigo Sakakibara', 76, 821)]
+  search Vinic        -> [('Vinicius Barreta', 93, 1136), ('Guedes', 88, None), ('Gabriel Menino', 113, 7605)]
+  search Mills        -> [('Stan Mills', 123, 7600), ('Jevon Mills', 95, 954), ('Matthew Mills', 64, None)]
+  search Bellingham   -> [('Jude Bellingham', 189, 577364), ('Jobe Bellingham', 141, 124739)]
+
+Vinicius: name='Vinícius Júnior' full='Vinícius José Paixão de Oliveira Júnior' common='Vinícius Júnior' CA=189 wage=564164
+
+advice headlines:
+   [sign now] Sign now: Alfredo Cioce, AMR, age 22
+   [sign now] Sign now: Pablo Barrios, MC, age 29
+   [sign now] Sign now: Jafeth López, GK, age 24
+   [sign now] Sign now: Demario Harewood, GK, age 24
+   [invest] Invest: Marvin Benny, MC, age 19

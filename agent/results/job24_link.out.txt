@@ -1,0 +1,55 @@
+### job=job24_link rc=0 elapsed=18.8s finished=2026-09-09 06:05:50
+db::FULL_CONTRACT vtable 0x7ffeb68e4df8
+game_plugin.dll 0x7ffeb25b0000  player vtable 0x7ffeb6ab9828
+players 124058   contracts 144357
+Mills expiry 30.06.2036      3906 hit(s): ['0x2b7cf28b5cc', '0x2b7cf28bf50', '0x2b7cf28c6a4', '0x2b7cf28cb04', '0x2b7cf28d38c', '0x2b7d5c54910', '0x2b7d5c5be40', '0x2b7d5c611d8']
+Smit expiry 30.06.2035       9609 hit(s): ['0x2b7a49816f4', '0x2b7cf28ad7c', '0x2b7cf28af3c', '0x2b7cf28b2d8', '0x2b7cf28b620', '0x2b7cf28c5e0', '0x2b7cf28c6c0', '0x2b7cf28c90c']
+
+=== where do the expiry dates live? ===
+  Mills expiry 30.06.2036      0x2b7cf28b5cc -> unowned
+  Mills expiry 30.06.2036      0x2b7cf28bf50 -> unowned
+  Mills expiry 30.06.2036      0x2b7cf28c6a4 -> unowned
+  Mills expiry 30.06.2036      0x2b7cf28cb04 -> unowned
+  Mills expiry 30.06.2036      0x2b7cf28d38c -> unowned
+  Mills expiry 30.06.2036      0x2b7d5c54910 -> FULL_CONTRACT at 0x2b7d5c548c8, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c5be40 -> FULL_CONTRACT at 0x2b7d5c5bdf8, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c611d8 -> FULL_CONTRACT at 0x2b7d5c61190, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c61c00 -> FULL_CONTRACT at 0x2b7d5c61bb8, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c61d90 -> FULL_CONTRACT at 0x2b7d5c61d48, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c62df8 -> FULL_CONTRACT at 0x2b7d5c62db0, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c62f88 -> FULL_CONTRACT at 0x2b7d5c62f40, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c63050 -> FULL_CONTRACT at 0x2b7d5c63008, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c66250 -> FULL_CONTRACT at 0x2b7d5c66208, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c67a88 -> FULL_CONTRACT at 0x2b7d5c67a40, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c69770 -> FULL_CONTRACT at 0x2b7d5c69728, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c708b8 -> FULL_CONTRACT at 0x2b7d5c70870, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c76808 -> FULL_CONTRACT at 0x2b7d5c767c0, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c82450 -> FULL_CONTRACT at 0x2b7d5c82408, offset +72
+  Mills expiry 30.06.2036      0x2b7d5c85718 -> FULL_CONTRACT at 0x2b7d5c856d0, offset +72
+  Smit expiry 30.06.2035       0x2b7a49816f4 -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28ad7c -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28af3c -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28b2d8 -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28b620 -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28c5e0 -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28c6c0 -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28c90c -> unowned
+  Smit expiry 30.06.2035       0x2b7cf28cf9c -> unowned
+  Smit expiry 30.06.2035       0x2b7d5c52a98 -> FULL_CONTRACT at 0x2b7d5c52a50, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c53268 -> FULL_CONTRACT at 0x2b7d5c53220, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c533f8 -> FULL_CONTRACT at 0x2b7d5c533b0, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c54780 -> FULL_CONTRACT at 0x2b7d5c54738, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c549d8 -> FULL_CONTRACT at 0x2b7d5c54990, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c54aa0 -> FULL_CONTRACT at 0x2b7d5c54a58, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c55400 -> FULL_CONTRACT at 0x2b7d5c553b8, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c55590 -> FULL_CONTRACT at 0x2b7d5c55548, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c558b0 -> FULL_CONTRACT at 0x2b7d5c55868, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c569e0 -> FULL_CONTRACT at 0x2b7d5c56998, offset +72
+  Smit expiry 30.06.2035       0x2b7d5c56f58 -> FULL_CONTRACT at 0x2b7d5c56f10, offset +72
+
+Mills record @ 0x2b7e9f53268
+=== pointers inside Mills' record that land in a known object ===
+  record +816 -> 0x2b7ea0548e8  = FULL_CONTRACT 0x2b7ea0548e8 +0
+
+=== contracts referencing Mills (uid or pointer) ===
+  none - the link must go the other way or through an index

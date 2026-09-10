@@ -1,0 +1,68 @@
+### job=job39_folders rc=1 elapsed=17.5s finished=2026-09-09 18:02:54
+names dir: C:\projects\rose-bot\names
+reload -> {'ok': True, 'count': 5, 'sources': [{'file': 'known-from-screenshots.csv', 'names': 5}], 'dir': 'C:\\projects\\rose-bot\\names'}
+attach -> {'ok': True, 'players': 124060, 'pid': 13324, 'exe': 'fm.exe', 'module_base': '0x7ffeb25b0000'}
+names known: 5
+    None | uid 2002265357 CA 80 wage 116
+    None | uid 2002266210 CA 34 wage None
+    None | uid 92092364 CA 129 wage 14630
+    None | uid 2002265380 CA 48 wage 27
+
+search 'Mills' -> [('Alex Mills', 2002131583)]
+player API name: Alex Mills
+
+### STDERR ###
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54141)
+Traceback (most recent call last):
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 755, in __init__
+    self.handle()
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "C:\projects\rose-bot\RoseAI\ui\server.py", line 220, in do_GET
+    return self._send(advice())
+                      ^^^^^^^^
+  File "C:\projects\rose-bot\RoseAI\ui\server.py", line 56, in advice
+    "body": ("I am reading Football Manager's memory directly - %s players, every "
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: not enough arguments for format string
+----------------------------------------
+Traceback (most recent call last):
+  File "C:\projects\rose-bot\agent\jobs\job39_folders.py", line 23, in <module>
+    for a in get("/api/advice")[:3]: print("\n[%s] %s" % (a["kind"], a["title"]))
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\projects\rose-bot\agent\jobs\job39_folders.py", line 11, in get
+    with urllib.request.urlopen(B+p, timeout=300) as r: return json.loads(r.read())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 519, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 1377, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\urllib\request.py", line 1352, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\http\client.py", line 1395, in getresponse
+    response.begin()
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\http\client.py", line 325, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\marti\AppData\Local\Programs\Python\Python311\Lib\http\client.py", line 294, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response

@@ -1,0 +1,8 @@
+### job=job70_palmer rc=0 elapsed=4.7s finished=2026-09-09 19:20:06
+Cole Palmer @ 0x2b7f2061f10
+   +564 value : 34,283,520   (FM shows a single £34M)
+   wage       : 284,389   (FM shows £275K p/w)
+   ratio value/34M : 1.0083
+
+=== anywhere in his record or one level out holding ~34,000,000 ===
+   player       +564  = 34,283,520

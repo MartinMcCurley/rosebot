@@ -1,0 +1,19 @@
+[project]
+name = "rose-scanner"
+version = "0.1.0"
+description = "FM26 memory scanner for reading player attributes"
+requires-python = ">=3.10"
+dependencies = [
+    "psutil",
+    "beautifulsoup4",
+]
+
+[project.scripts]
+rose-scanner = "rose_scanner.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

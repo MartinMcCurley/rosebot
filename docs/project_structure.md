@@ -20,7 +20,18 @@ RoseAI/
 │   ├── development/         # Dev setup guides
 │   └── user/               # User documentation
 ├── src/
-│   ├── Rose.Core/          # C# Core Components
+│   ├── rose_scanner/       # Memory Scanner MVP (IMPLEMENTED)
+│   │   ├── __init__.py
+│   │   ├── winapi.py       # Windows API bindings (ctypes)
+│   │   ├── types.py        # Data types and structures
+│   │   ├── process.py      # Process attach/enumerate
+│   │   ├── regions.py      # Memory region discovery
+│   │   ├── scanner.py      # Value scanning engine
+│   │   ├── offsets.py      # FM26 offset definitions
+│   │   ├── html_parser.py  # Genie Scout export parser
+│   │   ├── cli.py          # CLI interface
+│   │   └── __main__.py     # Package entry point
+│   ├── Rose.Core/          # C# Core Components (PLANNED)
 │   │   ├── Memory/
 │   │   │   ├── MemoryReader.cs
 │   │   │   ├── OffsetManager.cs
@@ -33,7 +44,7 @@ RoseAI/
 │   │   │   ├── GrpcServer.cs
 │   │   │   └── DataModels.cs
 │   │   └── Rose.Core.csproj
-│   ├── rose_ai/           # Python AI Components
+│   ├── rose_ai/           # Python AI Components (PLANNED)
 │   │   ├── __init__.py
 │   │   ├── core/
 │   │   │   ├── orchestrator.py
@@ -68,8 +79,8 @@ RoseAI/
 │   └── production.json
 ├── data/
 │   ├── offsets/
-│   │   ├── fm24_v24.1.0.json
-│   │   ├── fm24_v24.1.1.json
+│   │   ├── fm26_v24.1.0.json
+│   │   ├── fm26_v24.1.1.json
 │   │   └── schema.json
 │   ├── actions/
 │   │   ├── transfer_actions.yaml

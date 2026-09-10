@@ -1,0 +1,20 @@
+### job=job60_full rc=0 elapsed=36.8s finished=2026-09-09 19:07:19
+GET /            -> 27638 bytes, has <title>Rose-bot: True
+POST /api/attach -> ok=True players=124069 in 25.7s
+GET /api/status                                  -> ok (obj)
+GET /api/advice                                  -> ok (15)
+GET /api/density                                 -> ok (obj)
+GET /api/players?sort=surplus&limit=5            -> ok (5)
+GET /api/players?pos=GK&maxage=24&minca=150&limit=3 -> ok (3)
+GET /api/player/2002131583                       -> ok (obj)
+
+Alex Mills through the API: CA 158 PA 180 age 22  Acc 14 (raw 68)  Pace 16 (raw 82)
+best role: No-nonsense CB 14.9
+chart data: 160 bins, 36 curve points
+
+filtered example - keepers, U24, CA 150+:
+   uid 2002167860   CA 158 age 20 Shot-stopper GK    15.2  surplus 14.7
+   uid 2002133839   CA 158 age 21 Shot-stopper GK    15.5  surplus 11.2
+   uid 2000464152   CA 166 age 24 Shot-stopper GK    14.6  surplus 16.4
+
+ALL ENDPOINTS OK

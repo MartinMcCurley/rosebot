@@ -1,0 +1,16 @@
+### job=jobc1_data rc=0 elapsed=20.6s finished=2026-09-10 02:24:48
+Celtic squad 36, game date 2025-06-30
+wrote C:\projects\rose-bot\agent\results\c1_data.json
+squad rows 36, scatter 6000
+
+meta range in squad: 37.0 to 71.3
+  Daizen Maeda             CA 137  meta  71.3  DR
+  Kieran Tierney           CA 135  meta  66.8  DR
+  Marcelo Saracchi         CA 125  meta  66.5  DR
+  Julián Araujo            CA 128  meta  65.1  DC
+  Junior Adamu             CA 123  meta  64.6  DC
+  Jota                     CA 135  meta  64.6  AMC
+  A-Jai Naismith           CA  43  meta  43.5  DC
+  Glenn Armstrong          CA  43  meta  42.4  AMC
+  Regan Frize              CA  30  meta  39.3  GK
+  Alois Michal             CA  22  meta  37.0  DC

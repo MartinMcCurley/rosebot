@@ -1,0 +1,13 @@
+### job=job49_shared rc=0 elapsed=12.4s finished=2026-09-09 18:51:31
+Rangers records 5/5, comparison records 3/3
+
+=== offsets where all five Rangers players hold the SAME pointer ===
+  +304  -> 0x2b7cc72a4a8   and DIFFERENT for the three non-Rangers players
+
+=== what do those shared objects contain? ===
+
+  player+304 -> 0x2b7cc72a4a8  <-- Rangers-only
+        (no text found in the first 512 bytes)
+
+=== and for the comparison players, what is at those offsets? ===
+  +304  Bellingham=None, Haaland=None, Saka=None

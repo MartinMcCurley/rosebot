@@ -1,0 +1,19 @@
+### job=job77_mgrcontract rc=0 elapsed=19.9s finished=2026-09-09 19:48:45
+=== Rose Bot: contract at 0x2b7dd888ab0 ===
+   +8    -> db::HUMAN_NON_PLAYER
+   +16   -> db::TEAM 0x2b7cb438e70   club 'Celtic'  <<<<
+   +24   -> db::TEAM 0x2b7cb438e70   club 'Celtic'  <<<<
+   +208  -> db::ACTUAL_NON_PLAYER
+   +216  -> db::TEAM 0x2b7cb416500   club 'CAR'  <<<<
+   +224  -> db::TEAM 0x2b7cb416500   club 'CAR'  <<<<
+   wage +32 = 25,893   expiry +72 raw = 132907160
+
+=== Martin McCurley: contract at 0x2b7dca52420 ===
+   +8    -> db::HUMAN_NON_PLAYER
+   +16   -> db::TEAM 0x2b7cb438f28   club 'RAN'  <<<<
+   +24   -> db::TEAM 0x2b7cb438f28   club 'RAN'  <<<<
+   +208  -> db::ACTUAL_NON_PLAYER
+   +216  -> db::TEAM 0x2b7cb43e288   club 'RM'  <<<<
+   +224  -> db::TEAM 0x2b7cb43e288   club 'RM'  <<<<
+   wage +32 = 25,893   expiry +72 raw = 132907160
+

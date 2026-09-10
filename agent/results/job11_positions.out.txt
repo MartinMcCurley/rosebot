@@ -1,0 +1,133 @@
+### job=job11_positions rc=0 elapsed=12.6s finished=2026-09-09 04:15:34
+=== (a) how many players are natural (>=18) in each slot ===
+slot guess    natural   % of all
+   0 GK         12065       9.7%
+   1 SW             0       0.0%
+   2 DL          9454       7.6%
+   3 DC         21476      17.3%
+   4 DR          9850       7.9%
+   5 WBL        13840      11.2%
+   6 WBR         3575       2.9%
+   7 DM         17384      14.0%
+   8 ML          3719       3.0%
+   9 MC         11098       8.9%
+  10 MR         11516       9.3%
+  11 AML        11794       9.5%
+  12 AMC        18615      15.0%
+  13 AMR         3779       3.0%
+  14 ST          2772       2.2%
+
+=== (b) mean attribute value by natural position (raw 1..100) ===
+        GK   SW   DL   DC   DR  WBL  WBR   DM   ML   MC   MR  AML  AMC  AMR   ST
+a00     10    0   42   19   41   25   44   31   43   45   37   44   30   45   46
+a01     10    0   34   20   34   32   42   37   42   49   45   48   47   38   40
+a02     10    0   17   13   17   25   27   31   28   38   43   38   56   20   23
+a03      5    0   29   47   30   32   21   27   22   26   27   26   45   26   29
+a04     10    0   21   16   20   33   25   36   25   30   37   30   30   23   25
+a05     10    0   45   56   45   45   25   38   26   24   25   24   20   42   45
+a06     11    0   34   23   34   38   41   45   42   49   51   48   54   39   41
+a07     33    0   37   30   37   49   39   53   39   44   49   44   37   40   42
+a08     12    0   15   12   15   20   18   22   18   22   24   22   26   17   19
+a09     10    0   46   53   46   49   20   37   21   19   22   18   13   43   46
+a10     31    0   34   28   33   47   35   52   35   39   50   38   34   36   38
+a11     55    0   11   11   11   11   11   11   11   11   11   11   11   11   11
+a12     56    0   11   11   11   11   11   11   11   11   11   11   11   11   11
+a13     45    0   11   11   11   11   10   11   11   11   11   10   11   10   11
+a14     42    0   11   11   10   11   11   11   10   11   11   10   11   10   10
+a15     42    0   11   11   11   10   11   11   11   11   11   11   11   10   11
+a16     39    0   11   11   11   11   10   11   10   11   11   11   11   11   10
+a17     41    0   45   49   45   51   40   48   40   44   45   43   47   45   47
+a18     55    0   53   52   52   58   41   56   42   45   52   44   47   50   52
+a19     44    0   10   11   11   11   11   11   11   11   11   11   11   10   11
+a20     47    0   45   55   46   49   20   39   21   21   27   21   21   42   45
+a21     57    0   11   11   11   11   11   11   10   11   11   11   11   11   11
+a22     16    0   40   31   40   50   44   54   44   49   53   49   51   43   45
+a23     26    0   46   35   46   53   52   57   53   55   59   55   53   50   51
+a24     52    0   94   62   51   58   83   60   58   71   64   63   62   92   50
+a25     95    0   52   86   98   91   66   89   92   77   87   86   88   55   97
+a26     12    0   36   27   35   36   51   48   51   60   63   60   58   40   41
+a27     14    0   20   12   19   22   23   25   24   28   29   28   22   23   23
+a28     39    0   50   43   51   52   46   50   46   45   47   45   42   51   51
+a29     33    0   51   44   51   56   49   55   50   50   50   49   45   53   54
+a30     10    0   24   16   24   14   15   14   16   15   12   15   11   25   28
+a31     29    0   10   10   11   11   11   10   11   11   11   11   11   11   11
+a32     49    0   11   11   11   11   11   11   11   11   11   11   11   11   11
+a33     48    0   11   11   11   10   10   11   10   11   11   11   11   11   11
+a34     38    0   59   48   59   50   60   52   59   61   58   61   57   61   61
+a35     16    0   14   11   13   24   22   25   22   25   28   24   22   16   18
+a36     32    0   38   52   38   44   31   37   31   33   33   33   40   38   40
+a37     27    0   56   46   56   54   53   53   52   54   51   53   50   58   58
+a38     37    0   57   52   57   53   60   55   59   61   57   61   57   59   60
+a39     59    0   40   59   40   43   33   39   33   34   35   34   44   38   40
+a40     41    0   44   44   44   45   42   44   42   41   42   41   41   42   43
+a41     47    0   47   48   47   48   47   47   47   46   47   46   47   47   46
+a42     42    0   52   49   51   52   50   48   49   50   48   50   50   53   53
+a43     49    0   53   57   54   51   37   43   37   39   40   39   42   45   48
+a44     57    0   58   57   58   58   54   59   56   59   58   58   56   58   62
+a45     48    0   54   53   53   53   53   54   53   50   50   50   51   52   53
+a46     53    0   56   45   56   48   60   51   59   62   56   61   52   57   58
+a47     50    0   51   51   51   51   52   51   51   51   52   51   51   51   51
+a48     40    0   40   40   40   40   39   40   40   40   40   40   40   39   40
+a49     53    0   61   59   61   61   58   61   59   61   60   60   53   61   65
+a50     56    0   61   61   61   62   61   61   61   61   60   61   61   61   62
+a51     54    0   55   55   55   56   53   56   53   56   56   55   55   56   57
+a52     32    0   33   32   32   42   35   45   35   40   48   40   51   34   37
+a53     52    0   50   49   49   48   25   42   27   28   31   28   27   47   49
+
+=== which slot maxes each attribute column (a strong name hint) ===
+a00  highest in ST   (46)   lowest in SW   (0)   spread  46.1
+a01  highest in MC   (49)   lowest in SW   (0)   spread  48.7
+a02  highest in AMC  (56)   lowest in SW   (0)   spread  55.7
+a03  highest in DC   (47)   lowest in SW   (0)   spread  47.0
+a04  highest in MR   (37)   lowest in SW   (0)   spread  36.8
+a05  highest in DC   (56)   lowest in SW   (0)   spread  55.5
+a06  highest in AMC  (54)   lowest in SW   (0)   spread  54.1
+a07  highest in DM   (53)   lowest in SW   (0)   spread  53.0
+a08  highest in AMC  (26)   lowest in SW   (0)   spread  26.2
+a09  highest in DC   (53)   lowest in SW   (0)   spread  52.9
+a10  highest in DM   (52)   lowest in SW   (0)   spread  52.3
+a11  highest in GK   (55)   lowest in SW   (0)   spread  55.1
+a12  highest in GK   (56)   lowest in SW   (0)   spread  56.1
+a13  highest in GK   (45)   lowest in SW   (0)   spread  45.1
+a14  highest in GK   (42)   lowest in SW   (0)   spread  41.6
+a15  highest in GK   (42)   lowest in SW   (0)   spread  42.0
+a16  highest in GK   (39)   lowest in SW   (0)   spread  39.0
+a17  highest in WBL  (51)   lowest in SW   (0)   spread  51.0
+a18  highest in WBL  (58)   lowest in SW   (0)   spread  57.6
+a19  highest in GK   (44)   lowest in SW   (0)   spread  44.4
+a20  highest in DC   (55)   lowest in SW   (0)   spread  55.4
+a21  highest in GK   (57)   lowest in SW   (0)   spread  56.6
+a22  highest in DM   (54)   lowest in SW   (0)   spread  54.1
+a23  highest in MR   (59)   lowest in SW   (0)   spread  59.5
+a24  highest in DL   (94)   lowest in SW   (0)   spread  94.3
+a25  highest in DR   (98)   lowest in SW   (0)   spread  97.6
+a26  highest in MR   (63)   lowest in SW   (0)   spread  63.1
+a27  highest in MR   (29)   lowest in SW   (0)   spread  29.2
+a28  highest in WBL  (52)   lowest in SW   (0)   spread  52.3
+a29  highest in WBL  (56)   lowest in SW   (0)   spread  56.2
+a30  highest in ST   (28)   lowest in SW   (0)   spread  27.8
+a31  highest in GK   (29)   lowest in SW   (0)   spread  29.0
+a32  highest in GK   (49)   lowest in SW   (0)   spread  49.1
+a33  highest in GK   (48)   lowest in SW   (0)   spread  48.4
+a34  highest in MC   (61)   lowest in SW   (0)   spread  61.4
+a35  highest in MR   (28)   lowest in SW   (0)   spread  27.7
+a36  highest in DC   (52)   lowest in SW   (0)   spread  51.6
+a37  highest in ST   (58)   lowest in SW   (0)   spread  58.0
+a38  highest in MC   (61)   lowest in SW   (0)   spread  61.4
+a39  highest in GK   (59)   lowest in SW   (0)   spread  59.0
+a40  highest in WBL  (45)   lowest in SW   (0)   spread  44.7
+a41  highest in DC   (48)   lowest in SW   (0)   spread  48.0
+a42  highest in ST   (53)   lowest in SW   (0)   spread  52.7
+a43  highest in DC   (57)   lowest in SW   (0)   spread  56.9
+a44  highest in ST   (62)   lowest in SW   (0)   spread  62.0
+a45  highest in DM   (54)   lowest in SW   (0)   spread  53.6
+a46  highest in MC   (62)   lowest in SW   (0)   spread  61.6
+a47  highest in WBR  (52)   lowest in SW   (0)   spread  51.7
+a48  highest in MC   (40)   lowest in SW   (0)   spread  40.3
+a49  highest in ST   (65)   lowest in SW   (0)   spread  65.2
+a50  highest in ST   (62)   lowest in SW   (0)   spread  61.9
+a51  highest in ST   (57)   lowest in SW   (0)   spread  57.0
+a52  highest in AMC  (51)   lowest in SW   (0)   spread  51.1
+a53  highest in GK   (52)   lowest in SW   (0)   spread  51.9
+
+wrote results/11_positions.json
