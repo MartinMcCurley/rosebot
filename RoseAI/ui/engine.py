@@ -20,10 +20,13 @@ from ctypes import POINTER, Structure, byref, sizeof
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "rose_scanner"))
 import fm26  # noqa: E402
+import builds  # noqa: E402
 import weights  # noqa: E402
+import ratings  # noqa: E402
+import matchlab  # noqa: E402
 
 VTABLE_RVA = 0x4509828          # game_plugin.dll + this = db::ACTUAL_PLAYER vtable
-FM_NAMES = {"fm.exe", "fm2026.exe", "fm26.exe", "footballmanager2026.exe"}
+FM_NAMES = builds.FM_NAMES
 
 # ---------------------------------------------------------------- win32
 PROCESS_ACCESS = 0x0010 | 0x0400
@@ -63,6 +66,9 @@ k32.VirtualQueryEx.argtypes = [wt.HANDLE, ctypes.c_void_p, POINTER(MBI), SIZE_T]
 k32.ReadProcessMemory.restype = wt.BOOL
 k32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, SIZE_T, POINTER(SIZE_T)]
 k32.CreateToolhelp32Snapshot.restype = wt.HANDLE
+k32.CloseHandle.argtypes = [wt.HANDLE]
+k32.Process32FirstW.argtypes = [wt.HANDLE, POINTER(PE32W)]
+k32.Process32NextW.argtypes = [wt.HANDLE, POINTER(PE32W)]
 psapi.EnumProcessModulesEx.argtypes = [wt.HANDLE, POINTER(wt.HMODULE), wt.DWORD, POINTER(wt.DWORD), wt.DWORD]
 psapi.GetModuleFileNameExW.argtypes = [wt.HANDLE, wt.HMODULE, wt.LPWSTR, wt.DWORD]
 psapi.GetModuleInformation.argtypes = [wt.HANDLE, wt.HMODULE, POINTER(MODULEINFO), wt.DWORD]
@@ -134,23 +140,14 @@ def role_score(player, role):
 
 
 # ------------------------------------------------------- the meta score
-def meta_score(player, position, target_man=False):
-    """How much this player is worth to the FM26 match engine, 0-100.
+def meta_score(player, position):
+    """Active Match Lab 13b attribute index, on a 0–100 scale."""
+    return matchlab.score(player.raw, position) or 0.0
 
-    Deliberately independent of current ability. CA is FM's own price tag on a
-    footballer and it is spent evenly across attributes the engine rewards and
-    attributes it ignores - Decisions and Crossing cost as much CA as Pace and
-    return nothing - so two players on the same CA can be worth very different
-    amounts in a match. That difference is the whole point of this number.
 
-    Weights come from weights.py; see its docstring for provenance. Computed on
-    the stored 1..100 attributes rather than the 1..20 the UI shows, so it sees
-    precision the game hides. 100 means 20/20 in everything that matters.
-    """
-    w = weights.weights_for(position, target_man)
-    raw = player.raw
-    total = sum(raw.get(a, 0) * k for a, k in w.items())
-    return round(total / sum(w.values()), 2)
+def position_fit(player, position):
+    return meta_score(player, position) * ratings.familiarity_factor(
+        player.positions.get(position, 0))
 
 
 def filter_fails(player):
@@ -173,25 +170,19 @@ def filter_fails(player):
 
 
 def best_position(player):
-    """The position this player is worth most in, among ones he can play.
+    """Attribute quality at a natural position; established fallback if needed.
 
-    Restricted to positions he is at least a makeshift option for, because the
-    weights alone would put every quick winger at right-back: the defensive
-    columns are the most Pace-heavy in the table, so an athlete with no
-    defensive ability still tops them. Familiarity is what stops that, and it
-    belongs here as well as in slot_fit. Falls back to the unrestricted answer
-    for players with no positional data at all.
+    Familiarity chooses the eligible position pool, never discounts Meta.
+    Stable position order breaks equal attribute scores.
     """
-    playable = [p for p, v in player.positions.items() if v >= 10]
-    pool = [p for p in list(weights.POSITION_WEIGHTS) + ["GK"] if p in playable]
+    pool = [pos for pos in ratings.POSITION_WEIGHTS
+            if player.positions.get(pos, 0) >= 15
+            and matchlab.score(player.raw, pos) is not None]
     if not pool:
-        pool = list(weights.POSITION_WEIGHTS) + ["GK"]
-    best, score = None, -1.0
-    for pos in pool:
-        s = meta_score(player, pos)
-        if s > score:
-            best, score = pos, s
-    return best, score
+        return None, 0.0
+    natural = [pos for pos in pool if player.positions.get(pos, 0) == 20]
+    pos = max(natural or pool, key=lambda pos: meta_score(player, pos))
+    return pos, meta_score(player, pos)
 
 
 def best_role(player):
@@ -213,11 +204,14 @@ def best_role(player):
 # ---------------------------------------------------------------- engine
 class Rose:
     def __init__(self):
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
+        self.build = None
+        self.date_source = "player-record estimate"
         self.pid = None
         self.exe = None
         self.module_base = None
         self.players = []
+        self.population = {"men": 0, "women": 0, "unknown": 0}
         self.loaded_at = None
         self.attached_at = None      # when the last FULL sweep happened
         self.sweep_id = 0            # bumped only by a full attach, not by refresh
@@ -239,16 +233,27 @@ class Rose:
     def attach(self):
         with self.lock:
             self.error = None
+            self.players = []
+            self.population = {"men": 0, "women": 0, "unknown": 0}
+            self._addrs = []
+            self.human_managers = []
+            self.game_date = None
+            self.date_source = "unavailable"
+            self.build = None
+            self.pid = self.exe = self.module_base = None
+            self.loaded_at = self.attached_at = None
             self.busy = True
             self.phase, self.phase_pct = "Looking for Football Manager", 0
             pid, exe = find_fm()
             if not pid:
                 self.error = ("Football Manager is not running. Start FM, load your "
                               "save, then press Attach again.")
+                self.busy = False
                 return False
             h = k32.OpenProcess(PROCESS_ACCESS, False, pid)
             if not h:
                 self.error = "Found FM (pid %d) but could not open it for reading." % pid
+                self.busy = False
                 return False
             try:
                 base = self._module_base(h, "game_plugin.dll")
@@ -256,40 +261,47 @@ class Rose:
                 if not base:
                     self.error = "game_plugin.dll is not loaded yet - is a save open?"
                     return False
+                self.phase = "Checking Football Manager build"
+                self.build = builds.detect_build(lambda a, n: self._read(h, a, n), base)
                 # ONE pass for the player records and every human manager.
                 # These used to be five separate sweeps of several gigabytes
                 # each, which is what made attach take a minute.
                 needles = {
-                    "players": ((base + VTABLE_RVA).to_bytes(8, "little"), 8, None),
-                    "managers": ((base + self.HUMAN_VT_PRIMARY).to_bytes(8, "little"), 8, None),
+                    "players": ((base + self.build.player_vtable).to_bytes(8, "little"), 8, None),
+                    "managers": ((base + self.build.manager_vtable).to_bytes(8, "little"), 8, None),
                 }
                 found = self._sweep(h, needles, "Scanning the game's memory")
 
                 if not found["players"]:
-                    self.error = ("Attached, but found no player records. The vtable "
-                                  "address is per-build; FM has probably been patched. "
-                                  "Re-run agent/jobs/job05_vtables.py to recover it.")
+                    self.error = ("Supported build detected, but no player records found. "
+                                  "Load a career save, then press Attach again.")
                     return False
                 self.phase, self.phase_pct = "Reading player records", 0
                 players = self._parse_players(h, found["players"])
+                builds.validate_players(players)
                 if not players:
                     self.error = "Found player records but none of them parsed."
                     return False
                 self.pid, self.exe, self.module_base = pid, exe, base
-                self.players = players
+                self.players = self._men_only(players)
                 self._addrs = sorted(found["players"])
-                self._vtable = base + VTABLE_RVA
+                self._vtable = base + self.build.player_vtable
                 self.loaded_at = time.time()
                 self.attached_at = self.loaded_at
                 self.sweep_id += 1
                 self.human_managers = sorted(set(found["managers"]))
                 self.phase, self.phase_pct = "Working out the in-game date", 0
-                self.game_date = (self._date_from_records()
-                                  or self._find_game_date(h, players))
+                self.game_date = self._read_game_date(h, players)
                 self.phase, self.phase_pct = "Fitting the market curve", 90
                 self._fit_market()
                 self.phase, self.phase_pct = "Ready", 100
                 return True
+            except builds.UnsupportedBuild as exc:
+                self.error = str(exc)
+                self.players = []
+                self._addrs = []
+                self.phase = "Unsupported build or layout"
+                return False
             finally:
                 self.busy = False
                 k32.CloseHandle(h)
@@ -325,6 +337,29 @@ class Rose:
                 self.busy = False
                 return self.attach()
             try:
+                base = self._module_base(h, "game_plugin.dll")
+                if base != self.module_base or not self.build:
+                    return self.attach()
+                current_build = builds.detect_build(lambda a, n: self._read(h, a, n), base)
+                if current_build != self.build:
+                    return self.attach()
+                # A later date can introduce newgens and newly loaded players
+                # that aren't in the cached addresses. Refresh the population.
+                clock = builds.read_game_date(lambda a, n: self._read(h, a, n),
+                                              base, current_build)
+                if clock is not None and clock != self.game_date:
+                    was_date = self.game_date
+                    ok = self.attach()
+                    if ok:
+                        self.last_refresh = {
+                            "full": True, "reason": "game date changed",
+                            "seconds": round(time.time() - t0, 1),
+                            "players": len(self.players), "lost": 0, "new_names": 0,
+                            "was": str(was_date) if was_date else None,
+                            "now": str(self.game_date),
+                            "days": (self.game_date - was_date).days if was_date else None,
+                        }
+                    return ok
                 keep = self._vtable.to_bytes(8, "little")
                 fresh, alive = [], []
                 self._date_stamps = []
@@ -344,7 +379,8 @@ class Rose:
                                 continue          # freed, or reused for something else
                             try:
                                 pl = fm26.parse_record(
-                                    blob[o:o + fm26.RECORD_SIZE], addrs[i + k])
+                                    blob[o:o + fm26.RECORD_SIZE], addrs[i + k],
+                                    self.build.player_gender_offset)
                             except ValueError:
                                 continue
                             fresh.append(pl)
@@ -360,16 +396,17 @@ class Rose:
                     # more than one record in fifty gone: the pool moved, so the
                     # addresses cannot be trusted and the sweep has to be redone
                     self.busy = False
-                    k32.CloseHandle(h)
                     return self.attach()
+
+                builds.validate_players(fresh)
 
                 # names do not change; carrying them over saves three pointer
                 # hops per player, which is most of what is left after the sweep
-                old_names = {p.address: (p.first_name, p.last_name, p.common_name)
+                old_names = {(p.address, p.uid, p.dob): (p.first_name, p.last_name, p.common_name)
                              for p in self.players}
                 unnamed = []
                 for pl in fresh:
-                    got = old_names.get(pl.address)
+                    got = old_names.get((pl.address, pl.uid, pl.dob))
                     if got:
                         pl.first_name, pl.last_name, pl.common_name = got
                     else:
@@ -384,15 +421,15 @@ class Rose:
                 self._read_clubs(h, fresh)
 
                 was_date = self.game_date
-                self.players = fresh
+                self.players = self._men_only(fresh)
                 self._addrs = alive
-                self.game_date = self._date_from_records() or was_date
+                self.game_date = self._read_game_date(h, fresh)
                 self.phase, self.phase_pct = "Fitting the market curve", 95
                 self._fit_market()
                 self.loaded_at = time.time()
                 self.last_refresh = {
                     "seconds": round(self.loaded_at - t0, 1),
-                    "players": len(fresh),
+                    "players": len(self.players),
                     "lost": lost,
                     "new_names": len(unnamed),
                     "was": str(was_date) if was_date else None,
@@ -403,6 +440,14 @@ class Rose:
                 }
                 self.phase, self.phase_pct = "Ready", 100
                 return True
+            except builds.UnsupportedBuild as exc:
+                self.error = str(exc)
+                self.players = []
+                self._addrs = []
+                self.human_managers = []
+                self.game_date = None
+                self.phase = "Unsupported build or layout"
+                return False
             finally:
                 self.busy = False
                 k32.CloseHandle(h)
@@ -464,6 +509,15 @@ class Rose:
                     self.phase = phase
                     self.phase_pct = min(99, int(done * 100 / total))
         return found
+
+    def _read_game_date(self, h, players):
+        date = builds.read_game_date(lambda a, n: self._read(h, a, n),
+                                     self.module_base, self.build)
+        if date is not None:
+            self.date_source = "live game clock"
+            return date
+        self.date_source = "player-record estimate"
+        return self._date_from_records() or self._find_game_date(h, players)
 
     def _date_from_records(self):
         """Today's date without scanning anything.
@@ -556,8 +610,10 @@ class Rose:
     def _find_managers(self, h):
         """Kept for callers that want managers on their own. attach does not use
         this - it gets the addresses out of the shared sweep instead."""
-        needles = {rva: ((self.module_base + rva).to_bytes(8, "little"), 8, None)
-                   for rva in self.HUMAN_VT_RVAS}
+        if not self.build:
+            return []
+        needles = {self.build.manager_vtable:
+                   ((self.module_base + self.build.manager_vtable).to_bytes(8, "little"), 8, None)}
         found = self._sweep(h, needles, "Finding the human managers")
         out = []
         for v in found.values():
@@ -600,11 +656,14 @@ class Rose:
             def u32(o):
                 return int.from_bytes(blob[o:o + 4], "little")
 
-            ceiling = u32(fm26.OFF_FIN_WAGE_CEILING)
-            committed = u32(fm26.OFF_FIN_WAGE_COMMITTED)
+            if not self.build:
+                return None
+            transfer, original, wage_ceiling, wage_committed = self.build.finance_offsets
+            ceiling = u32(wage_ceiling)
+            committed = u32(wage_committed)
             return {
-                "transfer_budget": u32(fm26.OFF_FIN_TRANSFER),
-                "transfer_budget_original": u32(fm26.OFF_FIN_TRANSFER_ORIGINAL),
+                "transfer_budget": u32(transfer),
+                "transfer_budget_original": u32(original),
                 "wage_ceiling": ceiling,
                 "wage_committed": committed,
                 "wage_headroom": max(0, ceiling - committed),
@@ -727,7 +786,8 @@ class Rose:
                 for k in range(cnt):
                     o = k * fm26.RECORD_SIZE
                     try:
-                        out.append(fm26.parse_record(blob[o:o + fm26.RECORD_SIZE], addrs[i + k]))
+                        out.append(fm26.parse_record(blob[o:o + fm26.RECORD_SIZE], addrs[i + k],
+                                                     self.build.player_gender_offset))
                     except ValueError:
                         continue
                     st = o + fm26.OFF_DATE_STAMP
@@ -741,6 +801,20 @@ class Rose:
         self.phase, self.phase_pct = "Resolving clubs", 80
         self._read_clubs(h, out)
         return out
+
+    def _men_only(self, players):
+        """Scope every consumer before rankings, recruitment or market fitting.
+
+        Keep _addrs as the complete scan population: excluded records are not
+        retired records and must not trigger refresh's lost-record fallback.
+        """
+        self.population = {key: sum(p.gender == key for p in players)
+                           for key in ("men", "women")}
+        self.population["unknown"] = sum(p.gender not in ("men", "women") for p in players)
+        men = [p for p in players if p.gender == "men"]
+        if not men:
+            raise builds.UnsupportedBuild("No verified men's players found; refusing an unfiltered player pool.")
+        return men
 
     def _read_clubs(self, h, players):
         """Resolve each player's club through +304 -> db::TEAM -> +48 -> db::CLUB.
@@ -756,11 +830,18 @@ class Rose:
                 club = int.from_bytes(self._read(h, t + fm26.OFF_T_CLUB, 8) or b"\0" * 8, "little")
                 comp = int.from_bytes(self._read(h, t + fm26.OFF_T_COMP, 8) or b"\0" * 8, "little")
                 nm = None
+                gender = None
                 if 0x10000000000 < club < 0x7FF000000000:
                     nm = fm26.read_name(lambda a, n: self._read(h, a, n),
                                         club + fm26.OFF_CL_NAME)
-                cache[t] = (nm, comp)
-            pl.club, pl.comp_addr = cache[t]
+                    flag = self._read(h, club + self.build.club_gender_offset, 1)
+                    gender = {b"\x00": "men", b"\x01": "women"}.get(flag)
+                cache[t] = (nm, comp, gender)
+            pl.club, pl.comp_addr, club_gender = cache[t]
+            if pl.gender is not None and club_gender is not None and pl.gender != club_gender:
+                raise builds.UnsupportedBuild("Player and club gender flags disagree; refusing unreliable rankings.")
+            if pl.gender is None:
+                pl.gender = club_gender
 
     def _read_names(self, h, players):
         """Resolve first name and surname for every player, from memory."""
@@ -811,7 +892,10 @@ class Rose:
         """
         buckets = {}
         for p in self.players:
-            if p.ca > 0:
+            # FM27 has uninitialised reputation sentinels (notably 65535).
+            # One sparse low-CA bucket containing these previously flattened
+            # the monotonic curve and made elite players look almost free.
+            if 0 < p.ca <= 200 and 0 < p.reputation_current <= 10000:
                 buckets.setdefault(p.ca // 5 * 5, []).append(p.reputation_current)
         raw = {k: statistics.median(v) for k, v in buckets.items() if len(v) >= 20}
         # Force the curve to be non-decreasing. The top CA buckets hold few
@@ -901,7 +985,8 @@ class Rose:
                 continue
             headroom = max(0, p.pa - p.ca)
             projected = self.project(p.ca, p.pa, age)
-            market_ca = self.expected_ca(p.reputation_current)
+            market_known = 0 < p.reputation_current <= 10000 and len(self._inv) >= 2
+            market_ca = self.expected_ca(p.reputation_current) if market_known else None
             role, rscore = best_role(p)
             meta_pos = best_position(p)
             years_left = None
@@ -920,11 +1005,12 @@ class Rose:
                 "age": age, "dob": str(p.dob), "height": p.height_cm,
                 "rep": p.reputation_current,
                 "rep_expected": int(self.expected_rep(p.ca)),
-                "market_ca": round(market_ca, 1),
+                "market_ca": round(market_ca, 1) if market_known else None,
+                "market_known": market_known,
                 "projected": round(projected, 1),
                 # what you get, minus what the world thinks it is paying for
-                "surplus_now": round(p.ca - market_ca, 1),
-                "surplus": round(projected - market_ca, 1),
+                "surplus_now": round(p.ca - market_ca, 1) if market_known else 0,
+                "surplus": round(projected - market_ca, 1) if market_known else 0,
                 "headroom": headroom,
                 "value": p.value or None,
                 "wage": p.wage, "expiry": str(p.contract_expiry) if p.contract_expiry else None,

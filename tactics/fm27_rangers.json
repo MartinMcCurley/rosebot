@@ -1,0 +1,176 @@
+{
+  "id": "fm27_rangers",
+  "name": "3-2-1-3-1 IP / 5-1-2-2 OOP",
+  "applies_to": {
+    "game": "FM27",
+    "club_uid": 1570
+  },
+  "source": "Configured from the user screenshot on 12 November 2026. Phase positions and role labels are explicit configuration, not live active tactic detection.",
+  "slots": [
+    {
+      "id": "GK",
+      "ip": {
+        "x": 50,
+        "role": "BGK",
+        "y": 6,
+        "position": "GK"
+      },
+      "oop": {
+        "x": 50,
+        "role": "SK",
+        "y": 6,
+        "position": "GK"
+      }
+    },
+    {
+      "id": "DCL",
+      "ip": {
+        "x": 30,
+        "role": "OCB",
+        "y": 22,
+        "position": "DC"
+      },
+      "oop": {
+        "x": 30,
+        "role": "CB",
+        "y": 22,
+        "position": "DC"
+      }
+    },
+    {
+      "id": "DC",
+      "ip": {
+        "x": 50,
+        "role": "NCB",
+        "y": 22,
+        "position": "DC"
+      },
+      "oop": {
+        "x": 50,
+        "role": "CB",
+        "y": 22,
+        "position": "DC"
+      }
+    },
+    {
+      "id": "DCR",
+      "ip": {
+        "x": 70,
+        "role": "OCB",
+        "y": 22,
+        "position": "DC"
+      },
+      "oop": {
+        "x": 70,
+        "role": "CB",
+        "y": 22,
+        "position": "DC"
+      }
+    },
+    {
+      "id": "WBL",
+      "ip": {
+        "x": 10,
+        "role": "WB",
+        "y": 42,
+        "position": "WBL"
+      },
+      "oop": {
+        "x": 8,
+        "role": "PFB",
+        "y": 22,
+        "position": "DL"
+      }
+    },
+    {
+      "id": "WBR",
+      "ip": {
+        "x": 90,
+        "role": "WB",
+        "y": 42,
+        "position": "WBR"
+      },
+      "oop": {
+        "x": 92,
+        "role": "PFB",
+        "y": 22,
+        "position": "DR"
+      }
+    },
+    {
+      "id": "DM",
+      "ip": {
+        "x": 50,
+        "role": "DLP",
+        "y": 44,
+        "position": "DM"
+      },
+      "oop": {
+        "x": 50,
+        "role": "DM",
+        "y": 40,
+        "position": "DM"
+      }
+    },
+    {
+      "id": "AMCL",
+      "ip": {
+        "x": 30,
+        "role": "CHM",
+        "y": 72,
+        "position": "AMC"
+      },
+      "oop": {
+        "x": 37,
+        "role": "CM",
+        "y": 57,
+        "position": "MC"
+      }
+    },
+    {
+      "id": "AMC",
+      "ip": {
+        "x": 50,
+        "role": "SS",
+        "y": 72,
+        "position": "AMC"
+      },
+      "oop": {
+        "x": 63,
+        "role": "TCF",
+        "y": 88,
+        "position": "ST"
+      }
+    },
+    {
+      "id": "AMCR",
+      "ip": {
+        "x": 70,
+        "role": "CHM",
+        "y": 72,
+        "position": "AMC"
+      },
+      "oop": {
+        "x": 63,
+        "role": "CM",
+        "y": 57,
+        "position": "MC"
+      }
+    },
+    {
+      "id": "ST",
+      "ip": {
+        "x": 30,
+        "role": "CFD",
+        "y": 90,
+        "position": "ST"
+      },
+      "oop": {
+        "x": 37,
+        "role": "CFD",
+        "y": 90,
+        "position": "ST"
+      }
+    }
+  ]
+}

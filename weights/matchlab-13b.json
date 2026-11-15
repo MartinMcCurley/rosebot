@@ -1,0 +1,23 @@
+{
+  "id": "matchlab-13b-gd-v1",
+  "label": "Match Lab 13b (experimental)",
+  "source": "https://github.com/caiograco289/Fm-Match-Lab/blob/28ea2b1392e5787218b027e1c0133d87f1e62343/docs/studies/13b-value-by-position-random.md",
+  "study_date": "2026-11-14",
+  "style": "Gegenpress",
+  "matches": 50000,
+  "method": "Outfield: all nine attributes in the published goal-difference summary, including unconfirmed estimates. Goalkeeper: goals prevented coefficients with absolute t > 2 in the goalkeeper table. Omitted attributes have zero weight; omission is not proof of no effect.",
+  "scale": "5 times the weighted mean of attributes on the 1-20 scale; 100 is a perfect weighted player. No CA, hidden-attribute, position multiplier or familiarity in the attribute score.",
+  "limitations": "Experimental linear index, not predicted goals or points. No head-to-head validation against ratings.grf. Effects depend on tactic and tested attribute range; season fitness and injuries are not modelled. MC uses DM; AMC/ML/MR use AM; wing-backs use FB. These mappings extrapolate from the tested Gegenpress positions. Work Rate below 9 is a review flag, not a fitted penalty.",
+  "position_profiles": {
+    "GK": "GK", "DC": "CB", "DL": "FB", "DR": "FB", "WBL": "FB", "WBR": "FB",
+    "DM": "DM", "MC": "DM", "ML": "AM", "MR": "AM", "AML": "AM", "AMR": "AM", "AMC": "AM", "ST": "ST"
+  },
+  "profiles": {
+    "ST": {"Acceleration": 0.49, "Pace": 0.45, "JumpingReach": 0.34, "Stamina": 0.15, "Balance": 0.21, "Strength": 0.16, "Finishing": 0.21, "Anticipation": 0.13, "Concentration": 0.08},
+    "AM": {"Acceleration": 0.24, "Pace": 0.27, "JumpingReach": 0.21, "Stamina": 0.16, "Balance": 0.00, "Strength": 0.14, "Finishing": 0.06, "Anticipation": 0.11, "Concentration": 0.06},
+    "DM": {"Acceleration": 0.27, "Pace": 0.26, "JumpingReach": 0.09, "Stamina": 0.20, "Balance": 0.06, "Strength": 0.15, "Finishing": 0.04, "Anticipation": 0.10, "Concentration": 0.08},
+    "FB": {"Acceleration": 0.29, "Pace": 0.36, "JumpingReach": 0.11, "Stamina": 0.25, "Balance": 0.09, "Strength": 0.09, "Finishing": 0.00, "Anticipation": 0.14, "Concentration": 0.19},
+    "CB": {"Acceleration": 0.41, "Pace": 0.31, "JumpingReach": 0.44, "Stamina": 0.20, "Balance": 0.24, "Strength": 0.17, "Finishing": 0.04, "Anticipation": 0.15, "Concentration": 0.12},
+    "GK": {"Agility": 0.93, "Reflexes": 0.76, "AerialReach": 0.23, "Acceleration": 0.15, "Determination": 0.13, "Handling": 0.11}
+  }
+}

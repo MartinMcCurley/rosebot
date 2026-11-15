@@ -1,0 +1,165 @@
+"""Search semantics and similarity regressions, with no live FM dependency."""
+import datetime as dt
+import json
+from pathlib import Path
+import sys
+import threading
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.request import urlopen
+from urllib.error import HTTPError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'RoseAI/ui'))
+import scouting
+import selection
+
+TODAY = dt.date(2026, 7, 1)
+
+
+def player(uid, **changes):
+    p = scouting.fm26.Player(address=uid + 100, uid=uid, ca=120, pa=170,
+        dob=dt.date(2008, 1, 1), height_cm=180, reputation_home=1000,
+        reputation_current=1000, reputation_world=1000,
+        raw={a: 75 for a in scouting.ATTRIBUTES}, positions={'ST': 20},
+        attributes={a: 15 for a in scouting.ATTRIBUTES})
+    p.first_name, p.last_name, p.club = 'Player', str(uid), 'RAN'
+    p.team_addr, p.contract_addr = 1000, 2000
+    p.value, p.wage, p.contract_expiry = 2000000, 10000, dt.date(2027, 1, 1)
+    for key, value in changes.items():
+        setattr(p, key, value)
+    return p
+
+
+class SearchTests(unittest.TestCase):
+    def search(self, players, **query):
+        return scouting.search(players, TODAY, query)
+
+    def test_all_retained_records_including_unknowns_and_outside_recruitment_ages(self):
+        ps = [player(1, dob=dt.date(2013, 1, 1)), player(2, dob=dt.date(1970, 1, 1)),
+              player(3, dob=None, ca=0, pa=0, raw={})]
+        result = self.search(ps)
+        self.assertEqual(result['total'], 3)
+        unknown = next(r for r in result['rows'] if r['uid'] == 3)
+        self.assertIsNone(unknown['age']); self.assertIsNone(unknown['meta'])
+        self.assertIsNone(unknown['ca']); self.assertIsNone(unknown['headroom'])
+        self.assertEqual(self.search(ps, minca='1')['total'], 2)
+
+    def test_combined_wonderkid_filters_and_displayed_scale(self):
+        good, old, expensive, weak = player(1), player(2, dob=dt.date(2000,1,1)), player(3,value=4000000), player(4)
+        weak.raw['Professionalism']=70; weak.attributes['Professionalism']=14
+        r = self.search([good,old,expensive,weak], maxage='18', minpa='160', maxvalue='3000000',
+                        attributes=json.dumps({'Professionalism':{'min':15},'InjuryProneness':{'max':15}}))
+        self.assertEqual([p['uid'] for p in r['rows']], [1])
+
+    def test_unknown_fee_and_wage_are_not_free(self):
+        ps=[player(1,value=0),player(2,value=0,team_addr=0,wage=None),player(3,wage=0)]
+        self.assertEqual([r['uid'] for r in self.search(ps,maxvalue='0')['rows']], [2])
+        self.assertEqual([r['uid'] for r in self.search(ps,maxwage='0')['rows']], [3])
+
+    def test_contract_dates_and_club_filter(self):
+        ps=[player(1),player(2,contract_expiry=None),player(3,contract_expiry=dt.date(2026,1,1))]
+        self.assertEqual(self.search(ps,contract='expiring')['total'],1)
+        self.assertEqual(self.search(ps,expiry_before='2027-01-01')['total'],2)
+        self.assertEqual(self.search(ps,club='ran')['total'],3)
+
+    def test_paging_sort_unknown_last_and_duplicate_uid(self):
+        ps=[player(i,wage=i*10) for i in range(1,7)]
+        ps[-1].wage=None; ps[1].uid=ps[0].uid
+        a=self.search(ps,sort='wage',direction='asc',limit='2')
+        b=self.search(ps,sort='wage',direction='asc',limit='2',offset='2')
+        self.assertEqual([r['wage'] for r in a['rows']+b['rows']], [10,20,30,40])
+        self.assertNotEqual(a['rows'][0]['addr'],a['rows'][1]['addr'])
+        for direction in ('asc','desc'):
+            self.assertIsNone(self.search(ps,sort='wage',direction=direction)['rows'][-1]['wage'])
+        self.assertEqual(self.search(ps,offset='999',limit='2')['offset'],4)
+
+    def test_attributes_columns_and_missing_data(self):
+        a,b=player(1),player(2); b.raw['Professionalism']=0
+        r=self.search([a,b],columns='Professionalism',sort='Professionalism',direction='asc')
+        self.assertEqual(r['rows'][0]['attributes'],{'Professionalism':15})
+        self.assertIsNone(r['rows'][1]['attributes']['Professionalism'])
+        self.assertEqual(self.search([a,b],attributes='{"Professionalism":{"min":1}}')['total'],1)
+
+    def test_reject_malformed_constraints(self):
+        for query in ({'minpa':'180','maxpa':'160'}, {'maxwage':'NaN'}, {'offset':'-1'},
+                      {'limit':'1.5'}, {'limit':'201'}, {'attributes':'[]'},
+                      {'attributes':'{"NoSuchAttribute":{"min":15}}'},
+                      {'attributes':'{"Pace":{"min":21}}'}, {'sort':'nope'},
+                      {'direction':'nope'}, {'expiry_before':'bad'}, {'similar':'missing'}):
+            with self.subTest(query=query), self.assertRaises(ValueError): self.search([player(1)],**query)
+
+    def test_similarity_identity_shortfalls_feet_position_and_unknowns(self):
+        reference,clone,weak,strong=player(1),player(2),player(3),player(4)
+        for a in scouting.ATTRIBUTES:
+            weak.raw[a]=65; strong.raw[a]=85
+        self.assertEqual(scouting.similarity(reference,clone,'ST')['score'],100)
+        self.assertLess(scouting.similarity(reference,weak,'ST')['score'],scouting.similarity(reference,strong,'ST')['score'])
+        clone.raw['LeftFoot']=40
+        self.assertLess(scouting.similarity(reference,clone,'ST')['score'],100)
+        clone.positions['ST']=15
+        self.assertLess(scouting.similarity(reference,clone,'ST')['score'],95)
+        clone.raw['LeftFoot']=0
+        self.assertIsNone(scouting.similarity(reference,clone,'ST'))
+
+    def test_reference_excluded_and_stable_identity_after_reload(self):
+        a,b=player(1),player(2); key=selection.player_key(a); a.address=9999
+        r=self.search([a,b],similar=key,sort='similarity')
+        self.assertEqual(r['total'],1); self.assertEqual(r['rows'][0]['uid'],2)
+        self.assertEqual(r['rows'][0]['similarity'],100)
+        self.assertIn('not Genie Scout',r['similarity_note'])
+
+    def test_ambiguous_reference_identity_is_not_silently_resolved(self):
+        a, b = player(1), player(1, address=9999)
+        with self.assertRaisesRegex(ValueError, 'ambiguous identity'):
+            self.search([a,b], similar=selection.player_key(a))
+
+    def test_score_cache_is_invalidated_by_update_and_population_change(self):
+        index = scouting.SearchIndex()
+        rose = SimpleNamespace(players=[player(1)], loaded_at=1, today=lambda: TODAY)
+        with patch.object(scouting.engine, 'best_position', wraps=scouting.engine.best_position) as score:
+            index.search(rose, {}); index.search(rose, {'direction':'asc'})
+            self.assertEqual(score.call_count, 1)
+            rose.loaded_at = 2
+            index.search(rose, {})
+            self.assertEqual(score.call_count, 2)
+            rose.players = [player(2)]
+            index.search(rose, {})
+            self.assertEqual(score.call_count, 3)
+
+
+class SearchApiTests(unittest.TestCase):
+    def test_population_paging_validation_and_existing_chart_metadata(self):
+        import server
+        rose = scouting.engine.Rose()
+        rose.players = [player(1), player(2, ca=0, pa=0, dob=None, raw={})]
+        rose.game_date, rose.loaded_at = TODAY, 1
+        rose.rep_curve, rose._inv = {100: 1000, 150: 5000}, [(1000, 100), (5000, 150)]
+        http = server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
+        with patch.object(server, 'ROSE', rose), patch.object(server, 'SCOUTING', scouting.SearchIndex()):
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            base = f'http://127.0.0.1:{http.server_port}'
+            try:
+                with urlopen(base + '/api/players?limit=1') as response:
+                    data = json.load(response)
+                self.assertEqual(data['total'], 2)
+                self.assertEqual(len(data['rows']), 1)
+                row = data['rows'][0]
+                self.assertTrue(row['market_known'])
+                self.assertTrue({'rep', 'projected', 'surplus', 'market_ca', 'role'} <= row.keys())
+                with urlopen(base + '/api/players?limit=1&offset=1') as response:
+                    data = json.load(response)
+                self.assertFalse(data['rows'][0]['market_known'])
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + '/api/players?minpa=180&maxpa=160')
+                self.assertEqual(error.exception.code, 400)
+                self.assertIn('cannot exceed', json.load(error.exception)['error'])
+                for path in ('/scouting.js', '/workspace.css'):
+                    with urlopen(base + path) as response:
+                        self.assertEqual(response.status, 200)
+            finally:
+                http.shutdown(); http.server_close(); thread.join(timeout=5)
+
+
+if __name__ == '__main__': unittest.main()

@@ -1,186 +1,124 @@
-"""Match-engine attribute weights for FM26 26.3.
+# Legacy PL2.1 reference/export only. Active ratings are in ratings.py and weights/ratings.grf.
+"""Match-engine attribute weights for FM26: the Premier League 2.1 formula.
 
-GENERATED - do not hand-edit. Rebuild with agent/gen/mkweights.py, which
-reads C:/projects/fm/FM26-attribute-weights.html and applies the Knap floor
-below. Edit the HTML or this generator, not the output.
+SOURCE OF TRUTH, hand-maintained. Since 10 September 2026 Rose-bot rates
+players with GeorgeFloydOverdosed's "Premier League 2.1 weights", copied
+verbatim from the first post of FM-Arena thread 15934 ("Summary of recent
+findings for optimal play in FM24 & FM26", last edited 29 August 2026), where
+it is published as an FMST26 custom metric. Martin chose it over everything
+else: the FM26 weights document, the Knap floor, and the December 2025 Genie
+Scout file by the same author are no longer used anywhere.
 
-These weights answer a different question from the old engine.ROLES dicts.
-Those asked what a good footballer looks like. These ask what the FM26 match
-engine actually rewards, which is not the same thing and in places is the
-opposite of it. Crossing, Decisions, Marking, Positioning, Off The Ball,
-Teamwork, Bravery and Leadership all measure at or below the noise floor and
-are weighted zero here; Crossing is worse than useless because its response
-is non-monotonic, so weighting it actively mis-ranks wingers.
+What that means in practice:
 
-Scale: 0-100 per column, normalised so each position's top attribute is 100.
-Sources are FM-Arena's FM24 attribute test (~9,000 matches per attribute)
-re-scaled by the FM26 tier changes, the 26.1.3 engine notes, and
-harvestgreen22's 2026 goalkeeper re-test for the GK column.
+- ONE formula for every outfield position. The tests behind it change an
+  attribute for the whole team at once, so they do not measure positions.
+  Which slot a player is picked for is decided by positional familiarity
+  (manager.slot_fit), not by the weights.
+- Two terms interact, and are computed exactly rather than approximated:
+      - injury_proneness * (48 / (natural_fitness * 0.75))
+      - dirtiness * 32 * (aggression * 0.1)    alongside  + aggression * 10
+  so Natural Fitness softens Injury Proneness, and Aggression only pays when
+  Dirtiness is below about 3.
+- The keeper formula ends in "- ca * 9.80". That term is DROPPED: the meta
+  score is CA-independent by design (Martin's decision), and CA is already
+  Rose-bot's tiebreak.
 
-KNAP FLOOR. Where Knap's FM26 key-attribute list names an attribute for a
-position and the measured table gives it less than 10, it is lifted to 10.
-Two independent sources agreeing is worth a small weight; it is never
-allowed to override a measured number that is already higher. Everything
-Knap does not name keeps its measured value, including the zeros.
-Lifted by the floor:
-    MC   Vision             0 -> 10
-    AMC  Vision             0 -> 10
-    GK   ImportantMatches   6 -> 10
-    GK   OneOnOnes          5 -> 10
-    GK   Concentration      2 -> 10
-    GK   Anticipation       2 -> 10
+Scale. The published formula works on the 1-20 scale and divides by 113.2
+(outfield) or 84.5 (keeper). Rose-bot feeds it the stored 1..100 attributes
+divided by 5, so the sub-point precision FM hides still separates players, and
+reports 100 * formula / formula_for_a_perfect_player: 100 is 20 in every
+rewarded attribute with Injury Proneness and Dirtiness at 1. A player on 10
+across the board scores about 48, much as he did under the old weights, so the
+existing thresholds in server.py keep their meaning.
 """
 
-# Attribute names are the keys used by rose_scanner.fm26.ATTRIBUTES.
-# Pressure lives at record +763 and only became readable in September 2026;
-# it is the single highest-value hidden attribute in the table.
+# Attribute names are the keys of rose_scanner.fm26 ATTRIBUTES and
+# PERSON_ATTRIBUTES. Coefficients are per point on the 1-20 scale, verbatim.
 
-POSITION_WEIGHTS = {
-    "DR"   : {
-        "Pace": 100, "Acceleration": 96, "JumpingReach": 37, "WorkRate": 34,
-        "Pressure": 33, "Agility": 31, "Dribbling": 22, "Stamina": 20,
-        "Anticipation": 19, "Concentration": 19, "Consistency": 16,
-        "Balance": 14, "Determination": 12, "Strength": 12,
-        "ImportantMatches": 10, "FirstTouch": 7, "LongShots": 7,
-        "Finishing": 6, "Passing": 6, "Composure": 5, "Heading": 5,
-        "NaturalFitness": 4, "Tackling": 3, "Technique": 3, "Corners": 1,
-        "FreeKicks": 1,
-    },
-    "DC"   : {
-        "Pace": 100, "Acceleration": 93, "JumpingReach": 48, "WorkRate": 35,
-        "Pressure": 32, "Agility": 31, "Concentration": 19,
-        "Anticipation": 18, "Stamina": 17, "Consistency": 16, "Dribbling": 14,
-        "Strength": 14, "Balance": 13, "Determination": 12,
-        "ImportantMatches": 10, "FirstTouch": 6, "Heading": 6, "LongShots": 4,
-        "NaturalFitness": 4, "Passing": 4, "Composure": 3, "Finishing": 3,
-        "Tackling": 3, "Technique": 2,
-    },
-    "DL"   : {
-        "Pace": 100, "Acceleration": 96, "JumpingReach": 37, "WorkRate": 34,
-        "Pressure": 33, "Agility": 31, "Dribbling": 22, "Stamina": 20,
-        "Anticipation": 19, "Concentration": 19, "Consistency": 16,
-        "Balance": 14, "Determination": 12, "Strength": 12,
-        "ImportantMatches": 10, "FirstTouch": 7, "LongShots": 7,
-        "Finishing": 6, "Passing": 6, "Composure": 5, "Heading": 5,
-        "NaturalFitness": 4, "Tackling": 3, "Technique": 3, "Corners": 1,
-        "FreeKicks": 1,
-    },
-    "WBR"  : {
-        "Acceleration": 100, "Pace": 100, "WorkRate": 38, "JumpingReach": 37,
-        "Agility": 33, "Pressure": 33, "Dribbling": 30, "Anticipation": 21,
-        "Stamina": 21, "Concentration": 18, "Consistency": 17, "Balance": 15,
-        "Strength": 13, "Determination": 12, "LongShots": 12, "Finishing": 11,
-        "ImportantMatches": 11, "Passing": 10, "Composure": 8,
-        "FirstTouch": 7, "Heading": 7, "Technique": 5, "NaturalFitness": 4,
-        "Tackling": 2, "Corners": 1, "FreeKicks": 1,
-    },
-    "WBL"  : {
-        "Acceleration": 100, "Pace": 100, "WorkRate": 38, "JumpingReach": 37,
-        "Agility": 33, "Pressure": 33, "Dribbling": 30, "Anticipation": 21,
-        "Stamina": 21, "Concentration": 18, "Consistency": 17, "Balance": 15,
-        "Strength": 13, "Determination": 12, "LongShots": 12, "Finishing": 11,
-        "ImportantMatches": 11, "Passing": 10, "Composure": 8,
-        "FirstTouch": 7, "Heading": 7, "Technique": 5, "NaturalFitness": 4,
-        "Tackling": 2, "Corners": 1, "FreeKicks": 1,
-    },
-    "DM"   : {
-        "Pace": 100, "Acceleration": 97, "JumpingReach": 41, "WorkRate": 39,
-        "Pressure": 33, "Agility": 32, "Dribbling": 24, "Anticipation": 20,
-        "Concentration": 19, "Consistency": 17, "Stamina": 16, "Balance": 14,
-        "Determination": 12, "Strength": 12, "LongShots": 11,
-        "ImportantMatches": 10, "Finishing": 9, "FirstTouch": 7, "Passing": 7,
-        "Composure": 6, "Heading": 6, "NaturalFitness": 4, "Technique": 4,
-        "Tackling": 2, "Corners": 1, "FreeKicks": 1,
-    },
-    "MR"   : {
-        "Acceleration": 100, "Pace": 96, "JumpingReach": 39, "Dribbling": 37,
-        "Agility": 33, "Pressure": 33, "WorkRate": 31, "LongShots": 28,
-        "Finishing": 25, "Anticipation": 22, "Consistency": 17, "Stamina": 17,
-        "Concentration": 16, "Balance": 15, "Passing": 13, "Strength": 13,
-        "Determination": 11, "ImportantMatches": 11, "Composure": 10,
-        "Heading": 8, "FirstTouch": 7, "Technique": 6, "NaturalFitness": 4,
-        "Corners": 1, "FreeKicks": 1, "Tackling": 1,
-    },
-    "MC"   : {
-        "Acceleration": 100, "Pace": 98, "JumpingReach": 38, "WorkRate": 35,
-        "Agility": 33, "Pressure": 33, "Dribbling": 32, "LongShots": 25,
-        "Finishing": 23, "Anticipation": 21, "Concentration": 17,
-        "Consistency": 17, "Balance": 15, "Stamina": 15, "Strength": 13,
-        "Determination": 12, "ImportantMatches": 11, "Passing": 11,
-        "Vision": 10, "Composure": 9, "FirstTouch": 7, "Heading": 7,
-        "Technique": 5, "NaturalFitness": 4, "Tackling": 2, "Corners": 1,
-        "FreeKicks": 1,
-    },
-    "ML"   : {
-        "Acceleration": 100, "Pace": 96, "JumpingReach": 39, "Dribbling": 37,
-        "Agility": 33, "Pressure": 33, "WorkRate": 31, "LongShots": 28,
-        "Finishing": 25, "Anticipation": 22, "Consistency": 17, "Stamina": 17,
-        "Concentration": 16, "Balance": 15, "Passing": 13, "Strength": 13,
-        "Determination": 11, "ImportantMatches": 11, "Composure": 10,
-        "Heading": 8, "FirstTouch": 7, "Technique": 6, "NaturalFitness": 4,
-        "Corners": 1, "FreeKicks": 1, "Tackling": 1,
-    },
-    "AMR"  : {
-        "Acceleration": 100, "Pace": 92, "Dribbling": 43, "LongShots": 37,
-        "Agility": 36, "JumpingReach": 33, "Finishing": 32, "Pressure": 32,
-        "WorkRate": 28, "Anticipation": 23, "Consistency": 17, "Balance": 16,
-        "Passing": 16, "Concentration": 15, "Strength": 14, "Composure": 13,
-        "Stamina": 13, "Determination": 11, "ImportantMatches": 10,
-        "Heading": 9, "Technique": 8, "FirstTouch": 7, "NaturalFitness": 4,
-        "Corners": 2, "FreeKicks": 2, "Tackling": 1,
-    },
-    "AMC"  : {
-        "Acceleration": 100, "Pace": 92, "Dribbling": 43, "LongShots": 40,
-        "Finishing": 34, "Agility": 32, "Pressure": 32, "JumpingReach": 31,
-        "WorkRate": 28, "Anticipation": 23, "Consistency": 17, "Balance": 16,
-        "Passing": 16, "Concentration": 15, "Strength": 14, "Composure": 13,
-        "Stamina": 13, "Determination": 11, "ImportantMatches": 10,
-        "Vision": 10, "Heading": 9, "Technique": 8, "FirstTouch": 7,
-        "NaturalFitness": 4, "Corners": 2, "FreeKicks": 2, "Tackling": 1,
-    },
-    "AML"  : {
-        "Acceleration": 100, "Pace": 92, "Dribbling": 43, "LongShots": 37,
-        "Agility": 36, "JumpingReach": 33, "Finishing": 32, "Pressure": 32,
-        "WorkRate": 28, "Anticipation": 23, "Consistency": 17, "Balance": 16,
-        "Passing": 16, "Concentration": 15, "Strength": 14, "Composure": 13,
-        "Stamina": 13, "Determination": 11, "ImportantMatches": 10,
-        "Heading": 9, "Technique": 8, "FirstTouch": 7, "NaturalFitness": 4,
-        "Corners": 2, "FreeKicks": 2, "Tackling": 1,
-    },
-    "ST"   : {
-        "Acceleration": 100, "Pace": 91, "JumpingReach": 51, "Dribbling": 45,
-        "Finishing": 41, "Agility": 32, "Pressure": 32, "LongShots": 31,
-        "WorkRate": 28, "Anticipation": 23, "Consistency": 17, "Passing": 17,
-        "Balance": 16, "Concentration": 14, "Strength": 14, "Composure": 13,
-        "Stamina": 13, "Heading": 12, "Determination": 11,
-        "ImportantMatches": 10, "Technique": 8, "FirstTouch": 7,
-        "NaturalFitness": 4, "Corners": 2, "FreeKicks": 2, "Tackling": 1,
-    },
+PL21_OUTFIELD = {
+    "Acceleration": 90.5, "Pace": 94, "JumpingReach": 43, "Pressure": 17,
+    "Dribbling": 14.3, "WorkRate": 66.5, "Agility": 16.0, "Anticipation": 40,
+    "Composure": 26, "Stamina": 50, "Consistency": 14.05,
+    "Determination": 43.5, "Balance": 14.25, "Strength": 5.0,
+    "Concentration": 45, "Finishing": 2.0, "ImportantMatches": 10.1,
+    "NaturalFitness": 6.45, "Professionalism": 15.0, "Ambition": 2.0,
+    "Loyalty": 1.0, "Aggression": 10, "Vision": 0.5, "LeftFoot": 6,
+    "RightFoot": 5,
 }
+PL21_OUTFIELD_DIVISOR = 113.2
+# - injury_proneness * (INJURY_NUM / (natural_fitness * INJURY_NF_SCALE))
+INJURY_NUM, INJURY_NF_SCALE = 48, 0.75
+# - dirtiness * DIRT_COEF * (aggression * DIRT_AGGR_SCALE)
+DIRT_COEF, DIRT_AGGR_SCALE = 32, 0.1
 
-GK_WEIGHTS = {
-    "Reflexes": 100, "Agility": 62, "Acceleration": 37, "Pressure": 32,
-    "AerialReach": 27, "Pace": 27, "Anticipation": 10, "Concentration": 10,
-    "ImportantMatches": 10, "OneOnOnes": 10, "Consistency": 6, "Composure": 3,
-    "Determination": 3, "JumpingReach": 3, "Balance": 2, "CommandOfArea": 2,
-    "Communication": 2, "Handling": 2, "Positioning": 2, "Strength": 2,
-    "Bravery": 1, "Kicking": 1, "RushingOut": 1,
+PL21_GK = {
+    "AerialReach": 28.68, "CommandOfArea": 15.69, "FirstTouch": 16.99,
+    "Passing": 10.46, "Reflexes": 86, "Concentration": 82.35,
+    "Determination": 88.89, "WorkRate": 38.68, "Acceleration": 15.03,
+    "Balance": 10.46, "Agility": 32.68, "JumpingReach": 14.30,
+    "NaturalFitness": 10.46, "Pace": 28.30, "Stamina": 32.68,
+    "Strength": 10.46, "Technique": 15.69, "Pressure": 15.03,
+    "Professionalism": 9.80, "Flair": 49.02, "InjuryProneness": -49.02,
+    "Vision": 25, "Dirtiness": -16.34,
+    # "- ca * 9.80" deliberately omitted - see the docstring
 }
+PL21_GK_DIVISOR = 84.5
+
+# Every FM position code Rose-bot scores. All outfield codes share one formula.
+OUTFIELD_POSITIONS = ["DR", "DC", "DL", "WBR", "WBL", "DM", "MR", "MC", "ML",
+                      "AMR", "AMC", "AML", "ST"]
+POSITION_WEIGHTS = {p: PL21_OUTFIELD for p in OUTFIELD_POSITIONS}
+GK_WEIGHTS = PL21_GK
 
 
-# Filters, not weights. These move results more than most attributes but do not
-# belong in a weighted mean - a player either clears them or he is not a target.
+def _v(values, attr):
+    """An attribute on the 1-20 scale, clamped the way FM displays it."""
+    return min(20.0, max(1.0, values.get(attr, 5) / 5.0))
+
+
+def pl21(raw, gk=False):
+    """The Premier League 2.1 number exactly as published, from 1..100 raw values."""
+    if gk:
+        return sum(k * _v(raw, a) for a, k in PL21_GK.items()) / PL21_GK_DIVISOR
+    s = sum(k * _v(raw, a) for a, k in PL21_OUTFIELD.items())
+    s -= _v(raw, "InjuryProneness") * (
+        INJURY_NUM / (_v(raw, "NaturalFitness") * INJURY_NF_SCALE))
+    s -= _v(raw, "Dirtiness") * DIRT_COEF * (_v(raw, "Aggression") * DIRT_AGGR_SCALE)
+    return s / PL21_OUTFIELD_DIVISOR
+
+
+def _perfect(gk):
+    best = {a: 100 for a in (PL21_GK if gk else PL21_OUTFIELD)}
+    best.update({"InjuryProneness": 5, "Dirtiness": 5, "NaturalFitness": 100})
+    return pl21(best, gk)
+
+
+PERFECT_OUTFIELD = _perfect(False)
+PERFECT_GK = _perfect(True)
+
+
+def score(raw, position):
+    """0-100 meta score for an FM position code (GK, DR, DC, ... ST)."""
+    gk = position == "GK"
+    return max(0.0, 100.0 * pl21(raw, gk) / (PERFECT_GK if gk else PERFECT_OUTFIELD))
+
+
+def weights_for(position):
+    """The linear coefficients for a position (the interaction terms are not
+    linear and live in pl21). For display and the Genie Scout export."""
+    return dict(GK_WEIGHTS if position == "GK" else PL21_OUTFIELD)
+
+
+# Filters, not weights. A player either clears these or he is not a target.
+# They are gates Rose-bot applies on top of the score, and PL 2.1's own thread
+# argues for the same kind of absolute floor (Professionalism 8 in particular).
 #
-#   Pressure          the largest hidden-attribute effect measured, 27.1% win
-#                     rate across its range, and sharply non-linear: two thirds
-#                     of the damage happens between 1 and 6. A threshold, not a
-#                     gradient, so filter rather than weight it.
-#   InjuryProneness   a 15/15 player with proneness 1 performs like a 20/20
-#                     player with proneness 20.
-#   Professionalism   Knap lists it as a key attribute; the measured table
-#                     treats it as a development gate. Both agree it is a floor.
-#   Determination     same - a gate on growth, not on match day.
-#   NaturalFitness    squad-wide floor; aim for a third of the squad at 14+.
+#   Pressure          sharply non-linear; most of the damage is between 1 and 6
+#   InjuryProneness   PL 2.1 already charges for it; this keeps the worst out
+#   Professionalism   a gate on development as well as a weight
+#   Determination     a gate on growth
+#   NaturalFitness    squad-wide floor
 #
 # Values are on the 1-20 displayed scale.
 FILTERS = {
@@ -190,18 +128,3 @@ FILTERS = {
     "Determination": (6, None),
     "NaturalFitness": (7, None),
 }
-
-# Set-piece-heavy or big-man-up-top variant of the ST column. Jumping Reach was
-# worth +14 goals a season in testing, most of it from set pieces. Acceleration
-# and Pace stay at 100 regardless - a slow target man still loses.
-TARGET_FORWARD = {"JumpingReach": 85, "Heading": 30, "Strength": 25}
-
-
-def weights_for(position, target_man=False):
-    """Weights for an FM position code (GK, DR, DC, ... ST)."""
-    if position == "GK":
-        return dict(GK_WEIGHTS)
-    w = dict(POSITION_WEIGHTS[position])
-    if target_man and position == "ST":
-        w.update(TARGET_FORWARD)
-    return w

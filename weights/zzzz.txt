@@ -1,0 +1,158 @@
+GOOGLE DOCS
+
+FM 26
+
+Knap FM2026 - Google Docs
+
+TIs and PIs for console users are on YT Channel
+
+YT Channelhttps://www.youtube.com/channel/UCILCgjDOjzTjS2OjaTpwxJg 
+
+ 
+
+KEY ATTRIBUTES
+
+HIDDEN NO CA Cost
+
+Pressure Professionalism Importent Matches
+
+GENERAL    Acceleration Pace Agility work rate Anticipation Strengh Balance Dribbling Jumping Determination Stamina Concentration
+
+GK    Reflexes Agility Anticipation Aerial Acceleration One on ones Importent Matches Concentration
+
+DRL  Acceleration Pace Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration
+
+DC  Acceleration Pace  Jumping Work rate  Agility Anticipation Strengh Determination Stamina Concentration
+
+WBRL    Acceleration Pace Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration
+
+DM        Acceleration  Pace Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration
+
+MRL      Pace Acceleration Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration
+
+MC      Pace Anticipation Acceleration  Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration Vision
+
+AMRL Pace Acceleration Anticipation Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina Concentration
+
+AMC   Pace Acceleration Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Stamina  Concentration Vision
+
+ST      Pace AccelerationJumping Balance Agility work rate Anticipation Strengh Dribbling Jumping Determination Concentration
+
+ME
+
+Before the match starts the game will calculate the score based on a multitude of factors
+
+This should be the Instant result or holiday result.
+
+When playing
+
+Every time you make a change like a substitution or a tactical change then the game recalculates the score... as an example... if you make a tactical adjustment in the 20th minute, that means the game will recalculate the score from that moment until the 45th minute, and then from the 45th minute to the 90th minute and then this happens with every sub and so on
+
+UOTE FROM OV COLLYER
+
+image.png
+
+image.png
+
+WASTE TIME and SAVE ENERGY Tweaks credit Stew G
+
+SUS Cautious mentality, Waste Time, Hold Shape, Play For Set Pieces, Regroup and Goalkeeper Slow Pace Down.
+
+SAVE ENERGY all players on Ease of Tackles and team instruction Stay on Feet,
+
+AWAY GAME TWEAKS -
+
+Defensive /Balanced Mentality
+
+The LOE can be adjusted to MID BLOCK
+
+CONTROL TACTIC
+
+Remove Counter Press and/or Counter
+
+For a SUS these are ideas to use.
+
+Remove counter press counter
+
+ Change mentality cautious/Defensive
+
+full SUS would be to regroup and hold shape
+
+Adjust SPs for more players to stay back
+
+I tend to judge what to use by how the game is progressing as you may just to want to control game rather than a full SUS
+
+Attribute_Weights.pdf.pdf35.17 kB · 59 downloads35.17 kB · 13,391 downloads
+
+TRAINING
+
+Rest exploit - Full day of rest (3 periods) + 'No pitch or gym work' for first 3 condition options in training > rest. Gives boosted rest effect.
+
+The set up is basically a full rest day after any match, then
+
+Screenshot 2026-02-18 120127.png
+
+Example
+
+Screenshot 2026-02-24 184837.png
+
+Screenshot 2026-02-24 184859.png
+
+
+Assistant manager exploit - Set up your training calendar for the season, then delegate 'general training' to a staff member. No more training unhappiness complaints.
+
+TRAINING SCHEDUES
+
+Pace Acceleration training
+
+Training Schedules
+
+@doru228
+
+TwoGames-WED-SAT (1).fmf
+471 B · 3,049 downloads
+
+SaturdayGame (1).fmf
+458 B · 2,711 downloads
+
+TwoGames Thu-Sun.fmf
+431 B · 1,930 downloadss
+
+Go on Calendar -> Training and click any schedule that is on the side
+
+Click "Create new Schedule" on bottom left corner
+
+Go to "New Schedule" -> Custom Schedule -> Load
+
+Files must be here: \Documents\Sports Interactive\Football Manager 26\schedules
+
+Create " schedules " folder if needed
+
+Pictures Attached
+
+image_2025-11-06_182927124.png
+
+image_2025-11-06_183324975.png
+
+ 
+
+https://community.sports-interactive.com/forums/topic/451185-knap-fm24-and-fm23-fm22_fm-21-fm-20-fm-19-tactic-list/?do=findComment&comment=14827445
+
+ 
+
+ 
+
+https://community.sports-interactive.com/forums/topic/451185-knap-fm24-and-fm23-fm22_fm-21-fm-20-fm-19-tactic-list/?do=findComment&comment=14612837
+
+https://community.sports-interactive.com/forums/topic/451185-knap-fm24-and-fm23-fm22_fm-21-fm-20-fm-19-tactic-list/?do=findComment&comment=14604127
+
+ 
+
+Explanation:
+- Two Match Practice sessions per week because they are the most efficient.
+- Full day of rest after matches, paired with "No pitch or gym work" for super rest (it has increased effect). Keep in mind that super rest only works with a complete day of Rest sessions, and sending the players to rest at home.
+- As many Physical sessions as possible, because Pace and Acceleration are the most effective attributes. Quickness has similar results.
+- Attacking and Defending sessions are the most efficient to train non-physical attributes, and they are used to complete the days without reaching red intensity.
+- I also set additional focus of all players to Quickness and GK Reflexes.
+
+credit Zaz

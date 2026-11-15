@@ -25,6 +25,11 @@ import statistics
 import engine
 import fm26
 import tactic
+import tactic_config
+import selection
+from contextvars import ContextVar
+
+_CURRENT_MODEL = ContextVar("rating_model", default="matchlab")
 
 # Rose Bot's shape: strikerless, three at the back, wing-backs who drop to
 # full-back out of possession and central mids who drop to DM. Supplied by the
@@ -47,6 +52,31 @@ SHAPE = [
 DEFAULT_SHAPE = list(SHAPE)
 SLOT_IDS = [s[0] for s in SHAPE]
 SHAPE_BY_ID = {s[0]: s for s in SHAPE}
+
+# Martin's tactic, supplied from the FM26 tactics screen on 16 October 2026.
+# This is configuration from the screenshot, not automatic memory detection:
+# the reader cannot identify the active saved tactic or decode both phases.
+#   in possession      BGK | BCB CB BCB | AWB CHM CHM AWB | AP  | CFD CFD
+#   out of possession   SK | WCB CB WCB | WB  DM  DM  WB  | SCM | SCF SCF
+#
+# A tenth element, when present, is the out-of-possession position list. A slot
+# is then rated for familiarity in BOTH phases (see slot_fit); a nine-element
+# slot is the same position in both.
+ROSE_TACTIC_NAME = "Your tactic: 3-4-1-2 (from screenshot)"
+ROSE_SHAPE = [
+    # id     in-poss out-poss  in-poss positions        role                 x_ip y_ip x_op y_op  out-poss positions
+    ("GK",   "BGK",  "SK",   ["GK"],                  "Sweeper keeper",     50,  6,  50,  6),
+    ("DCL",  "BCB",  "WCB",  ["DC"],                  "Ball-playing CB",    30, 22,  30, 22),
+    ("DC",   "CB",   "CB",   ["DC"],                  "No-nonsense CB",     50, 22,  50, 22),
+    ("DCR",  "BCB",  "WCB",  ["DC"],                  "Ball-playing CB",    70, 22,  70, 22),
+    ("WBL",  "AWB",  "WB",   ["WBL", "DL", "ML"],     "Winger",             10, 44,  10, 39),
+    ("MCL",  "CHM",  "DM",   ["MC", "DM", "AMC"],     "Box-to-box",         37, 54,  37, 39,  ["DM", "MC"]),
+    ("MCR",  "CHM",  "DM",   ["MC", "DM", "AMC"],     "Box-to-box",         63, 54,  63, 39,  ["DM", "MC"]),
+    ("WBR",  "AWB",  "WB",   ["WBR", "DR", "MR"],     "Winger",             90, 44,  90, 39),
+    ("AMC",  "AP",   "SCM",  ["AMC", "MC"],           "Deep playmaker",     50, 72,  50, 56,  ["MC", "DM"]),
+    ("STL",  "CFD",  "SCF",  ["ST", "AMC"],           "Advanced forward",   37, 90,  37, 90),
+    ("STR",  "CFD",  "SCF",  ["ST", "AMC"],           "Advanced forward",   63, 90,  63, 90),
+]
 
 
 def use_shape(shape):
@@ -86,6 +116,14 @@ COVER_FLOOR = 55
 LOAN_MAX_AGE = 22
 LOAN_MIN_UNREALISED = 0.20
 LOAN_MIN_CA = 60          # below this no club takes him on loan; he stays in the academy
+
+# Loans IN (Martin, 11 Sept 2026). Whether a club would lend a player is not read
+# from the game - the loan-listed flag is not decoded - so it is inferred from
+# his place at his own club. See the loans-in block in analyse.
+LOAN_IN_MAX_AGE = 23      # older players are not loaned down to get games
+LOAN_IN_MIN_AGE = 18      # a 16-year-old Spurs scholar is not loaned to non-league
+LOAN_SPARE_RANK = 18      # outside his club's top 18 by ability: not in their plans
+_TEAM_CLUB = {}           # (pid, team address) -> club address, for loans
 
 # Recruitment policy: ability per pound, biased towards players who are still
 # getting better. MIN_UPGRADE keeps Rose Bot from recommending a transfer to gain
@@ -162,23 +200,30 @@ def eligible(p, positions, threshold=15):
     return any(p.positions.get(pos, 0) >= threshold for pos in positions)
 
 
+def slot_covers(slot):
+    """Every position a player could fill this slot from, both phases."""
+    oop = slot[9] if len(slot) > 9 else []
+    return list(slot[3]) + [x for x in oop if x not in slot[3]]
+
+
 def familiarity(p, positions):
     """Best positional rating the player has for this slot, 1..20 (20 = natural)."""
     return max((p.positions.get(x, 0) for x in positions), default=0)
 
 
 def _fam_factor(fam):
-    if fam >= 20:
-        return 1.00
-    if fam >= 17:
-        return 0.96
-    if fam >= 13:
-        return 0.89
-    if fam >= 10:
-        return 0.80
-    if fam >= 5:
-        return 0.68
-    return 0.50
+    return engine.ratings.familiarity_factor(fam)
+
+
+def slot_phases(slot):
+    """Actual FM positions, not the legacy list of possible cover positions."""
+    ip = slot[3][0]
+    op = slot[9][0] if len(slot) > 9 and slot[9] else ip
+    return ip, op
+
+
+def slot_eligible(p, slot, threshold=15):
+    return selection.eligible(p, slot, threshold, _CURRENT_MODEL.get())
 
 
 def slot_position(slot):
@@ -192,68 +237,43 @@ def slot_position(slot):
 
 
 def slot_fit(p, slot):
-    """What this player is worth to the match engine in this slot, 0-100.
+    """Two phase fit with a bounded defensive-transition adjustment."""
+    return selection.fit(p, slot, _CURRENT_MODEL.get())
 
-    Two parts: the meta score for the position (see engine.meta_score) and the
-    positional-familiarity discount. Dropping from Natural to Accomplished
-    costs roughly the equivalent of 1.5 Pace, and in FM26 it is charged twice
-    because the in-possession and out-of-possession phases are rated apart.
-    """
-    return engine.meta_score(p, slot_position(slot)) * _fam_factor(
-        familiarity(p, slot[3]))
+
+def _phase_factor(p, slot):
+    ip, op = slot_phases(slot)
+    return (_fam_factor(p.positions.get(ip, 0)) +
+            _fam_factor(p.positions.get(op, 0))) / 2.0
 
 
 def slot_rating(p, slot):
-    """What picks the team: the meta score, with ability only as a tiebreak.
-
-    This is a deliberate reversal. Ranking used to be current ability times a
-    role-profile nudge of at most ten per cent, because ranking on role profile
-    alone once had Kieran Tierney as third-choice cover. The reason that failed
-    is that the old role profiles were opinion - weighted means over attributes
-    like Crossing, Marking and Decisions that the match engine does not reward.
-
-    The meta score is measured rather than judged, and it is deliberately
-    independent of CA: FM spends current ability evenly across attributes that
-    win matches and attributes that do nothing, so two players on the same CA
-    are not worth the same in a match. That is the whole point. CA is added at
-    a thousandth of a point so it only separates players the meta score cannot.
-
-    Watch this one. If it starts putting academy players ahead of internationals
-    the compression in the meta score is the cause, not the weights.
-    """
-    return slot_fit(p, slot) + (p.ca or 0) * 0.001
+    """Score first; CA is a true tiebreak, never added to the score."""
+    return (slot_fit(p, slot), p.ca or 0, -p.address)
 
 
 # ---------------------------------------------------------- depth chart
-def depth_chart(squad, levels=DEPTH_TARGET):
-    """Who is first choice, second choice, third choice in every slot.
-
-    Filled level by level; within a level the scarcest slot picks first, so a
-    lone goalkeeper is not spent covering midfield. A player holds one place.
-    """
-    used = set()
-    chart = {sid: [] for sid in SLOT_IDS}
+def depth_chart(squad, levels=DEPTH_TARGET, shape=None, controls=None):
+    """Optimise the complete XI, then its backups, without reusing a player."""
+    shape = shape if shape is not None else SHAPE
+    controls = controls or {}
+    used, chart = set(), {slot[0]: [] for slot in shape}
+    excluded = set(controls.get('excluded', []))
+    # Reserve explicitly chosen backups so the XI cannot consume them.
+    backups = controls.get('backups', {})
     for level in range(max(levels, KEEPER_DEPTH)):
-        thresh = 15 if level == 0 else 11
-        order = sorted(
-            range(len(SHAPE)),
-            key=lambda i: sum(1 for p in squad
-                              if p.uid not in used and eligible(p, SHAPE[i][3], thresh)))
-        for i in order:
-            slot = SHAPE[i]
-            want = KEEPER_DEPTH if slot[3] == ["GK"] else levels
-            if len(chart[slot[0]]) >= want or level >= want:
-                continue
-            best, score = None, -1.0
-            for p in squad:
-                if p.address in used or not eligible(p, slot[3], thresh):
-                    continue
-                f = slot_rating(p, slot)
-                if f > score:
-                    best, score = p, f
-            if best is not None:
-                used.add(best.address)
-                chart[slot[0]].append((best, round(slot_fit(best, slot), 2)))
+        slots = [s for s in shape if level < (KEEPER_DEPTH if s[3] == ['GK'] else levels)]
+        pool = [p for p in squad if p.address not in used]
+        pins = controls.get('pins', {}) if level == 0 else backups if level == 1 else {}
+        selected = selection.assign(pool, slots, _CURRENT_MODEL.get(), pins,
+                                    excluded | (set(backups.values()) if level == 0 else set()))
+        for slot in slots:
+            p = selected.get(slot[0])
+            if p is not None:
+                used.add(p.address)
+                chart[slot[0]].append((p, round(slot_fit(p, slot), 2)))
+        if level == 0 and any(sid not in chart or not chart[sid] for sid in backups):
+            raise ValueError('A reserved backup leaves a starter slot empty. Clear that backup pin or choose another starter.')
     return chart, used
 
 
@@ -284,7 +304,7 @@ def prospect_for(slot, pool, chart, used, age_of, project):
     for p in pool:
         if p.address in used or not p.name or not attributes_loaded(p):
             continue
-        if not eligible(p, slot[3], 10):
+        if not slot_eligible(p, slot):
             continue
         age = age_of(p)
         if age is None or age > FUTURE_MAX_AGE:
@@ -299,21 +319,21 @@ def prospect_for(slot, pool, chart, used, age_of, project):
     return best, score
 
 
-def best_slot_for(p):
+def best_slot_for(p, shape=None):
     """The slot this player is worth most in, however crowded it already is."""
-    best, score = None, -1.0
-    for slot in SHAPE:
-        if not eligible(p, slot[3], 10):
+    best, score = None, (-1.0, -1, 0)
+    for slot in (shape if shape is not None else SHAPE):
+        if not slot_eligible(p, slot):
             continue
         f = slot_rating(p, slot)
         if f > score:
             best, score = slot, f
-    if best is None:                       # nothing natural: fall back on raw fit
-        best = max(SHAPE, key=lambda s: slot_rating(p, s))
+    if best is None:
+        return None, 0.0
     return best, round(slot_fit(p, best), 2)
 
 
-def shape_xi(squad, rose=None, today=None, pool=None):
+def shape_xi(squad, rose=None, today=None, pool=None, shape=None, controls=None):
     """First choice, backup, and the prospect who is the future, per slot.
 
     The third name is new. Two deep is a squad that can play this season; it
@@ -322,7 +342,9 @@ def shape_xi(squad, rose=None, today=None, pool=None):
     `today` are optional so the function still works without a live attach -
     without them there is no age, so there are no prospects.
     """
-    chart, used = depth_chart(squad)
+    shape = shape if shape is not None else SHAPE
+    shape_by_id = {s[0]: s for s in shape}
+    chart, used = depth_chart(squad, shape=shape, controls=controls)
 
     def age_of(p):
         if not (today and p.dob):
@@ -332,7 +354,8 @@ def shape_xi(squad, rose=None, today=None, pool=None):
     project = rose.project if rose else (lambda ca, pa, age: ca)
     pool = pool if pool is not None else squad
     out = []
-    for sid, ip, op, positions, role, xi_, yi_, xo_, yo_ in SHAPE:
+    for slot_t in shape:
+        sid, ip, op, positions, role, xi_, yi_, xo_, yo_ = slot_t[:9]
         rank = chart[sid]
         pl, sc = rank[0] if rank else (None, 0)
         bk, bsc = rank[1] if len(rank) > 1 else (None, 0)
@@ -345,8 +368,10 @@ def shape_xi(squad, rose=None, today=None, pool=None):
             "ca": pl.ca if pl else 0, "pa": pl.pa if pl else 0,
             "wage": pl.wage if pl else None,
             "value": (pl.value or 0) if pl else 0,
-            "meta": round(sc, 1) if pl else 0,
+            "meta": round(engine.best_position(pl)[1], 2) if pl else None,
+            "fit": round(sc, 2) if pl else None,
             "role_score": round(engine.role_score(pl, role), 1) if pl else 0,
+            "explanation": selection.explain(pl, slot_t, _CURRENT_MODEL.get()) if pl else None,
             "pressure": pl.attributes.get("Pressure") if pl else None,
             "professionalism": pl.attributes.get("Professionalism") if pl else None,
             "flags": engine.filter_fails(pl) if pl else [],
@@ -357,13 +382,14 @@ def shape_xi(squad, rose=None, today=None, pool=None):
             "backup": bk.name if bk else None,
             "backup_ca": bk.ca if bk else 0,
             "backup_fam": familiarity(bk, positions) if bk else 0,
-            "backup_meta": round(bsc, 1) if bk else 0,
+            "backup_meta": round(engine.best_position(bk)[1], 2) if bk else None,
+            "backup_fit": round(bsc, 2) if bk else None,
             "backup_score": round(engine.role_score(bk, role), 1) if bk else 0,
             "cover_ok": real_cover(pl.ca if pl else 0, bk.ca if bk else 0),
             "third": rank[2][0].name if len(rank) > 2 else None,
             "third_ca": rank[2][0].ca if len(rank) > 2 else 0,
         })
-        pr, proj = (prospect_for(SHAPE_BY_ID[sid], pool, chart, used, age_of, project)
+        pr, proj = (prospect_for(shape_by_id[sid], pool, chart, used, age_of, project)
                     if today else (None, 0))
         if pr:
             used.add(pr.address)         # he is spoken for; not a sale
@@ -374,7 +400,8 @@ def shape_xi(squad, rose=None, today=None, pool=None):
             "prospect_ca": pr.ca if pr else 0,
             "prospect_pa": pr.pa if pr else 0,
             "prospect_age": age_of(pr) if pr else None,
-            "prospect_meta": round(slot_fit(pr, SHAPE_BY_ID[sid]), 1) if pr else 0,
+            "prospect_meta": round(engine.best_position(pr)[1], 2) if pr else None,
+            "prospect_fit": round(slot_fit(pr, shape_by_id[sid]), 2) if pr else None,
             "prospect_projected": round(proj, 1) if pr else 0,
             # the ceiling he has to beat to count as the future here
             "prospect_bar": max([p.pa or 0 for p, _ in rank], default=0),
@@ -396,6 +423,68 @@ REP_STRETCH = 900         # how far above the club's own level is still gettable
 REP_IMPOSSIBLE = 1800     # beyond this he does not take the call
 AMBITION_HIGH = 15
 LOYALTY_STUCK = 18
+
+# Work permits. Martin, 11 Sept 2026: "as Hornchurch I don't think we are really
+# able to attract foreign players" - Rose Bot was recommending Tommaso Del Lungo,
+# an Italian at an Italian club. In the UK and Ireland only British and Irish
+# players sign without a permit, and below the professional leagues a club does
+# not get one, so for such a club the market is these nationalities and nobody
+# else. WORK_PERMIT_MAX_REP is where that stops being true: above it (a
+# professional club) permits are obtainable and the gate is not applied. The
+# figure is squad reputation on this save - see squad_reputation. Elsewhere in
+# the world the rules are not modelled and nobody is excluded on nationality.
+FREE_MOVEMENT = {code: {"ENG", "SCO", "WAL", "NIR", "IRL"}
+                 for code in ("ENG", "SCO", "WAL", "NIR", "IRL")}
+WORK_PERMIT_MAX_REP = 4200    # measured on this save: National League median
+                              # 3,919, League Two 4,564, Hornchurch 3,326
+
+_NATION_CODES = {}
+
+
+def nation_code(rose, nation_addr):
+    """FM's three-letter code for a db::NATION ("ENG", "ITA"), cached."""
+    if not nation_addr:
+        return None
+    key = (rose.pid, nation_addr)
+    if key not in _NATION_CODES:
+        _NATION_CODES[key] = fm26.read_text(rose.read_at, nation_addr + fm26.OFF_N_CODE)
+    return _NATION_CODES[key]
+
+
+def club_nation_code(rose, team_addr):
+    """The nation a team's club belongs to: TEAM +48 -> CLUB +216 -> NATION."""
+    club = rose.u64(team_addr + fm26.OFF_T_CLUB)
+    if not (0x10000000000 < club < 0x7FF000000000):
+        return None
+    return nation_code(rose, rose.u64(club + fm26.OFF_CL_NATION))
+
+
+def market_nations(rose, team_addr, our_rep):
+    """(our nation code, the nationalities we can sign, or None for no limit)."""
+    ours = club_nation_code(rose, team_addr)
+    if ours in FREE_MOVEMENT and our_rep <= WORK_PERMIT_MAX_REP:
+        return ours, FREE_MOVEMENT[ours]
+    return ours, None
+
+
+def asking_price(p):
+    """What his club will accept: the transfer value read at +564.
+
+    Rose Bot used to guess this as 0.6x to 1.8x the value, then rounded it to
+    the nearest 100,000 - which priced every non-league player at nothing. It
+    is not a guess. FM26's Hidden > Asking Price column was checked against +564
+    for 14 players on 11 Sept 2026 and every one agreed within 2%, the gap being
+    FM rounding the display (to 500 under 100K, 5,000 to 400K, 25,000 above). A
+    player without a club costs no fee at all.
+
+    None means his club has a player with no value stored at all - mostly
+    academy players at big clubs. That is NOT free: it is a price Rose Bot
+    cannot see, and treating it as zero had Man City's under-21s recommended to
+    Hornchurch at no cost.
+    """
+    if not p.team_addr:
+        return 0
+    return p.value or None
 
 
 def human_teams(rose, exclude=None):
@@ -436,13 +525,19 @@ def squad_reputation(squad):
     return round(statistics.median(reps)) if reps else 0
 
 
-def signable(p, bid, our_rep, budget, years_left=None):
+def signable(p, bid, our_rep, budget, years_left=None, nation=None, allowed=None):
     """Could this club actually sign him? Returns (ok, reason).
 
-    Four gates, cheapest first. None of them is a judgement about how good he
-    is - that is the rating's job - they are about whether the transfer could
-    happen at all.
+    Five gates, the hard ones first. None of them is a judgement about how good
+    he is - that is the rating's job - they are about whether the transfer could
+    happen at all. `allowed` is the set of nationalities that need no work
+    permit here (see market_nations); None means no limit.
     """
+    if allowed is not None and nation not in allowed:
+        return False, ("%s national - he would need a work permit, and a club at "
+                       "this level is excluded by Rosebot's conservative permit assumption; verify in FM" % (nation or "unknown"))
+    if bid is None:
+        return False, "the stored price is unknown; check the fee in FM"
     if budget:
         if bid and bid > budget["transfer_budget"]:
             return False, ("costs about %s against a %s transfer budget"
@@ -454,15 +549,15 @@ def signable(p, bid, our_rep, budget, years_left=None):
     rep = p.reputation_current or 0
     if our_rep and rep > our_rep + REP_IMPOSSIBLE:
         return False, ("reputation %s against the club's %s - he would not take "
-                       "the call" % (f"{rep:,}", f"{our_rep:,}"))
+                       "the call according to Rosebot's interest estimate; actual interest is unknown" % (f"{rep:,}", f"{our_rep:,}"))
     amb = p.attributes.get("Ambition")
     if (our_rep and rep > our_rep + REP_STRETCH and amb and amb >= AMBITION_HIGH):
         return False, ("reputation %s and ambition %d - a step down he would not "
-                       "take" % (f"{rep:,}", amb))
+                       "take according to Rosebot's estimate" % (f"{rep:,}", amb))
     loy = p.attributes.get("Loyalty")
     if loy and loy >= LOYALTY_STUCK and (years_left or 0) >= 2:
         return False, ("loyalty %d with %.1f years still to run - he is not "
-                       "leaving" % (loy, years_left))
+                       "leaving according to Rosebot's estimate" % (loy, years_left))
     return True, None
 
 
@@ -487,7 +582,7 @@ def candidate(p, row, slot, floor, age, rose, reference_fee, top_wage):
     with him (resale). That last one was missing, which is why 29-year-olds were
     coming out level with 24-year-olds at the same price.
     """
-    bid = _bid(p.value or 0, row["years_left"])
+    bid = asking_price(p)
     projected = row["projected"]
     upgrade = p.ca - floor                       # better than what you have, now
     growth = max(0.0, projected - p.ca)          # and better again in three years
@@ -519,6 +614,7 @@ def candidate(p, row, slot, floor, age, rose, reference_fee, top_wage):
         "uid": p.uid, "address": p.address, "addr": "0x%x" % p.address,
         "name": p.name, "club": p.club, "ca": p.ca, "pa": p.pa,
         "age": age, "wage": p.wage, "value": p.value or 0, "bid": bid,
+        "nation": nation_code(rose, p.nation_addr),
         "expiry": str(p.contract_expiry) if p.contract_expiry else None,
         "years_left": row["years_left"],
         "projected": projected, "headroom": p.pa - p.ca,
@@ -532,21 +628,59 @@ def candidate(p, row, slot, floor, age, rose, reference_fee, top_wage):
         "age_at_sale": age + RESALE_HORIZON,
         "surplus": row["surplus"],
         "role_score": round(engine.role_score(p, slot[4]), 1),
-        "meta": round(engine.meta_score(p, slot_position(slot)), 1),
+        "meta": round(engine.best_position(p)[1], 2),
         "pressure": p.attributes.get("Pressure"),
         "professionalism": p.attributes.get("Professionalism"),
         "ambition": p.attributes.get("Ambition"),
         "loyalty": p.attributes.get("Loyalty"),
         "flags": engine.filter_fails(p),
         "fit": round(fit, 1),
-        "fam": familiarity(p, slot[3]),
+        "fam": min(p.positions.get(pos, 0) for pos in slot_phases(slot)),
         "score": round(score, 2),
         "prospect": age <= PROSPECT_MAX_AGE and growth >= 6,
     }
 
 
 # ------------------------------------------------------------- analysis
-def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
+def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None,
+            own_club=False, controls=None, model='matchlab'):
+    if model not in selection.MODELS:
+        raise ValueError('Unknown rating model.')
+    controls = controls or {}
+    if not isinstance(controls, dict) or any(k not in ('pins', 'backups', 'excluded') for k in controls):
+        raise ValueError('Invalid squad controls.')
+    for key in ('pins', 'backups'):
+        if not isinstance(controls.get(key, {}), dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in controls.get(key, {}).items()):
+            raise ValueError('Pins must map slot names to player keys.')
+    if not isinstance(controls.get('excluded', []), list) or any(not isinstance(k, str) for k in controls.get('excluded', [])):
+        raise ValueError('Unavailable players must be a list of player keys.')
+    if set(controls.get('pins', {}).values()) & set(controls.get('backups', {}).values()):
+        raise ValueError('A player cannot be pinned as both starter and backup.')
+    token = _CURRENT_MODEL.set(model)
+    try:
+        return _analyse(rose, team_addr, game_year, max_targets, tactic_index, own_club, controls)
+    finally:
+        _CURRENT_MODEL.reset(token)
+
+
+def club_roster(rose, team_addr, squad):
+    """Include other club teams, confirming identity rather than a short name alone."""
+    club_addr = rose.u64(team_addr + engine.fm26.OFF_T_CLUB)
+    teams = {team_addr: True}
+    rows = []
+    for p in rose.players:
+        if p.team_addr != team_addr:
+            if not club_addr or not p.team_addr or p.club != squad[0].club:
+                continue
+            if p.team_addr not in teams:
+                teams[p.team_addr] = rose.u64(p.team_addr + engine.fm26.OFF_T_CLUB) == club_addr
+            if not teams[p.team_addr]:
+                continue
+        rows.append(p)
+    return rows
+
+
+def _analyse(rose, team_addr, game_year, max_targets, tactic_index, own_club, controls):
     players = rose.players
     today = rose.today(game_year)
 
@@ -561,52 +695,57 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
     comp = squad[0].comp_addr
     club = squad[0].club
 
-    # ---- the shape, read from the game rather than configured
+    # ---- configured phases for our club, saved formation candidates for others
     def fit_of(shape):
-        """How well this squad fills a shape: the meta score of its best eleven."""
-        used, total = set(), 0.0
-        for slot in shape:
-            best, val = None, -1.0
-            for p in squad:
-                if p.address in used or not attributes_loaded(p):
-                    continue
-                if not eligible(p, slot[3], 10):
-                    continue
-                v = slot_fit(p, slot)
-                if v > val:
-                    best, val = p, v
-            if best is not None:
-                used.add(best.address)
-                total += val
-        return total / max(1, len(shape))
+        picked = selection.assign(squad, shape, _CURRENT_MODEL.get())
+        return sum(slot_fit(picked[s[0]], s) for s in shape if s[0] in picked) / max(1, len(shape))
 
     tactics, chosen = [], None
     try:
         tactics = tactic.rank_tactics(rose, team_addr, squad, fit_of)
-        usable = [t for t in tactics if t["usable"]]
-        if tactic_index is not None:
-            chosen = next((t for t in usable if t["index"] == tactic_index), None)
-        if chosen is None and usable:
-            chosen = usable[0]          # best fit, since FM does not say which is live
     except Exception as exc:            # reading is best effort, never fatal
         tactics = [{"error": str(exc)}]
+    # The screenshot-supplied tactic is our club's default. Other clubs use
+    # their best-fitting saved candidate; that does not identify the live tactic.
+    rose_entry = {"index": "rose", "addr": None, "name": ROSE_TACTIC_NAME,
+                  "count": 11, "keepers": 1, "usable": True, "rose": True,
+                  "slots": [s[0] for s in ROSE_SHAPE],
+                  "fit": round(fit_of(ROSE_SHAPE), 1)}
+    tactics = [rose_entry] + tactics
+    configured, config_errors = tactic_config.load_for(rose, team_addr)
+    for entry in configured:
+        entry["fit"] = round(fit_of(entry["shape"]), 1)
+    tactics = configured + tactics
+    usable = [t for t in tactics if t.get("usable")]
+    if tactic_index is not None:
+        chosen = next((t for t in usable if t["index"] == tactic_index), None)
+    if chosen is None:
+        if own_club:
+            chosen = next(iter(configured), rose_entry)
+        else:                           # best fit, since FM does not say which is live
+            chosen = next((t for t in usable if not t.get("rose")), None) or rose_entry
     derived = None
-    if chosen:
+    if chosen.get("configured"):
+        derived = chosen["shape"]
+    elif chosen is not rose_entry:
         for t in tactic.for_team(rose, team_addr):
             if t["index"] == chosen["index"]:
                 derived = tactic.derive_shape(t)
                 break
-    use_shape(derived or DEFAULT_SHAPE)
+    analysis_shape = list(ROSE_SHAPE if chosen is rose_entry else (derived or DEFAULT_SHAPE))
+    shape_by_id = {s[0]: s for s in analysis_shape}
+    slot_ids = list(shape_by_id)
     for t in tactics:
-        t["active"] = bool(chosen and t.get("index") == chosen["index"] and derived)
+        t["active"] = bool(t.get("index") == chosen["index"]
+                           and (chosen is rose_entry or derived))
 
     rivals = collections.defaultdict(list)
     for p in players:
         if p.comp_addr == comp and p.team_addr and p.team_addr != team_addr:
             rivals[p.team_addr].append(p)
 
-    chart, used = depth_chart(squad)
-    rival_charts = {t: depth_chart(sq)[0] for t, sq in rivals.items()}
+    chart, used = depth_chart(squad, shape=analysis_shape, controls=controls)
+    rival_charts = {t: depth_chart(sq, shape=analysis_shape)[0] for t, sq in rivals.items()}
 
     # The third name in each position, claimed before the clear-out runs so it
     # cannot sell him. Rose Bot was recommending exactly that: a 19-year-old with
@@ -616,19 +755,21 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
     # B team and the under-21s, which are their own db::TEAM objects.
     club_pool = [p for p in players if p.club and p.club == club]
     futures = {}
-    for slot in SHAPE:
-        pr, proj = prospect_for(slot, club_pool, chart, used, age_of, rose.project)
+    excluded = set(controls.get("excluded", []))
+    prospect_pool = [p for p in club_pool if selection.player_key(p) not in excluded]
+    for slot in analysis_shape:
+        pr, proj = prospect_for(slot, prospect_pool, chart, used, age_of, rose.project)
         if pr:
             used.add(pr.address)
             futures[pr.address] = (slot, proj)
 
     # ------------------------------------------------ slot by slot
-    firsts = [chart[sid][0][0].ca for sid in SLOT_IDS
+    firsts = [chart[sid][0][0].ca for sid in slot_ids
               if chart[sid] and chart[sid][0][0].ca > 0]
     xi_avg = round(sum(firsts) / len(firsts), 1) if firsts else 0
 
     slots = []
-    for sid, ip, op, positions, role, *_ in SHAPE:
+    for sid, ip, op, positions, role, *_ in analysis_shape:
         rank = chart[sid]
         first = rank[0][0] if rank else None
         second = rank[1][0] if len(rank) > 1 else None
@@ -658,14 +799,15 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
             need, severity = "ok", 0
         slots.append({
             "slot": sid, "in_poss": ip, "out_poss": op, "role": role,
-            "positions": positions,
+            "positions": slot_covers(shape_by_id[sid]),
             "player": first.name if first else None,
             "uid": first.uid if first else None,
             "addr": "0x%x" % first.address if first else None,
             "ca": my_ca, "pa": first.pa if first else 0,
             "age": age_of(first) if first else None,
             "wage": first.wage if first else None,
-            "meta": round(rank[0][1], 1) if rank else 0,
+            "meta": round(engine.best_position(first)[1], 2) if first else None,
+            "fit": round(rank[0][1], 2) if rank else None,
             "role_score": round(engine.role_score(first, role), 1) if first else 0,
             "pressure": first.attributes.get("Pressure") if first else None,
             "flags": engine.filter_fails(first) if first else [],
@@ -685,6 +827,9 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
     n_keepers = sum(1 for p in squad if p.positions.get("GK", 0) >= 15)
     loans, sells, cover = [], [], []
     for p in club_pool:
+        if selection.player_key(p) in excluded:
+            cover.append({"uid": p.uid, "addr": hex(p.address), "name": p.name, "slot": "Unavailable", "verdict": "hold", "why": "Marked unavailable by you; no sale is inferred."})
+            continue
         if p.address in futures:
             slot, proj = futures[p.address]
             cover.append({
@@ -709,7 +854,13 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
             continue            # a B-team player is not part of the first-team clear-out
         if p.address in used or not p.name or p.ca <= 0:
             continue
-        slot, fit = best_slot_for(p)
+        slot, fit = best_slot_for(p, analysis_shape)
+        if slot is None:
+            cover.append({"uid": p.uid, "addr": "0x%x" % p.address,
+                          "name": p.name, "ca": p.ca, "pa": p.pa,
+                          "age": age_of(p), "slot": "Unassigned", "fit": 0,
+                          "verdict": "review", "why": "No established attacking position or complete rating data for this tactic."})
+            continue
         sid = slot[0]
         rank = chart[sid]
         # What it takes to be in the top two here. Normally that is whoever is
@@ -807,6 +958,7 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
     # completely different shopping list from 1.5x the value of its best player.
     budget = rose.finance(team_addr)
     our_rep = squad_reputation(squad)
+    our_nation, allowed = market_nations(rose, team_addr, our_rep)
     rival_humans = human_teams(rose, exclude=team_addr)
     # Match on the club, not the team. A club owns several db::TEAM objects -
     # first team, B team, under-21s - and a manager's contract names only the
@@ -831,6 +983,7 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
     buys = []
     claimed = set()
     for s in needs:
+        slot = shape_by_id[s["slot"]]
         depth_buy = s["need"] in ("no cover", "thin")
         floor = (max(s["backup_ca"], round(xi_avg - 20)) if depth_buy else s["ca"])
         min_gain = 3 if depth_buy else MIN_UPGRADE
@@ -840,7 +993,7 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
                 continue
             if p.club in human_club_set:
                 continue                   # another manager's club is not a market
-            if not eligible(p, s["positions"], 18) or not attributes_loaded(p):
+            if not slot_eligible(p, slot, 18) or not attributes_loaded(p):
                 continue
             age = age_of(p)
             if age is None or age > BUY_MAX_AGE:
@@ -848,8 +1001,8 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
             row = scored.get(p.address)
             if not row:
                 continue
-            ok, _why = signable(p, _bid(p.value or 0, row["years_left"]),
-                                our_rep, budget, row["years_left"])
+            ok, _why = signable(p, asking_price(p), our_rep, budget, row["years_left"],
+                                nation_code(rose, p.nation_addr), allowed)
             if not ok:
                 continue
             # He qualifies if he is better NOW, or if he is young enough that
@@ -866,7 +1019,7 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
                         and row["projected"] - floor >= min_gain + 4)
             if not (ready or prospect):
                 continue
-            c = candidate(p, row, SHAPE_BY_ID[s["slot"]], floor, age, rose,
+            c = candidate(p, row, shape_by_id[s["slot"]], floor, age, rose,
                           reference_fee, top_wage)
             c["ready"] = ready
             cands.append(c)
@@ -879,6 +1032,83 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
         s["floor"] = floor
         s["targets"] = cands[:max_targets]
         buys.append(s)
+
+    # ---- loans in. At a club with a 1,000 transfer budget this is most of the
+    # market: the big clubs' spare young players. Who can be borrowed is
+    # inferred, not read:
+    #   - 18 to 23, and outside his club's top LOAN_SPARE_RANK by ability
+    #     across all its teams, so he is not in their plans
+    #   - from a club at least as big as this one (squad reputation), because
+    #     loans go down the pyramid, not up it
+    #   - the same nationality rule as a transfer: a loan needs a permit too
+    # The cost is wages. There is normally no fee; the parent club names a share
+    # of his wage when you ask, and that share is not in the save, so Rose Bot
+    # assumes the worst case - all of it - and lists only players whose whole
+    # wage fits the wage headroom.
+    def club_of(t):
+        k = (rose.pid, t)
+        if k not in _TEAM_CLUB:
+            _TEAM_CLUB[k] = rose.u64(t + fm26.OFF_T_CLUB)
+        return _TEAM_CLUB[k]
+
+    by_club = collections.defaultdict(list)
+    for p in players:
+        if p.team_addr:
+            by_club[club_of(p.team_addr)].append(p)
+    club_rank, club_rep = {}, {}
+    for c, ps in by_club.items():
+        ps.sort(key=lambda x: -(x.ca or 0))
+        for i, x in enumerate(ps):
+            club_rank[x.address] = i + 1
+        club_rep[c] = squad_reputation(ps)
+    wage_room = budget["wage_headroom"] if budget else wage_cap
+    our_club = club_of(team_addr)
+    loans_in, lclaimed = [], set()
+    for s in buys:
+        slot = shape_by_id[s["slot"]]
+        need_gain = 3 if s["depth_buy"] else MIN_UPGRADE
+        lc = []
+        for p in players:
+            if not p.team_addr or not p.name or p.ca <= 0:
+                continue
+            c = club_of(p.team_addr)
+            if c == our_club or p.club in human_club_set:
+                continue
+            if club_rank.get(p.address, 0) <= LOAN_SPARE_RANK:
+                continue
+            if p.ca - s["floor"] < need_gain:
+                continue
+            age = age_of(p)
+            if age is None or not (LOAN_IN_MIN_AGE <= age <= LOAN_IN_MAX_AGE):
+                continue
+            if club_rep.get(c, 0) < our_rep:
+                continue
+            if not slot_eligible(p, slot, 18) or not attributes_loaded(p):
+                continue
+            if allowed is not None and nation_code(rose, p.nation_addr) not in allowed:
+                continue
+            if (p.wage or 0) > wage_room:
+                continue
+            if our_rep and (p.reputation_current or 0) > our_rep + REP_IMPOSSIBLE:
+                continue
+            lc.append({
+                "uid": p.uid, "address": p.address, "addr": "0x%x" % p.address,
+                "name": p.name, "club": p.club, "nation": nation_code(rose, p.nation_addr),
+                "age": age, "ca": p.ca, "pa": p.pa, "wage": p.wage,
+                "slot": s["slot"], "club_rank": club_rank[p.address],
+                "club_rep": club_rep.get(c, 0),
+                "meta": round(engine.best_position(p)[1], 2),
+                "fam": min(p.positions.get(pos, 0) for pos in slot_phases(slot)),
+                "improvement": p.ca - s["floor"],
+                "score": slot_fit(p, slot),
+                "fit": round(slot_fit(p, slot), 2),
+            })
+        lc.sort(key=lambda x: -x["score"])
+        lc = [x for x in lc if x["address"] not in lclaimed][:max_targets]
+        for x in lc:
+            lclaimed.add(x["address"])
+        s["loan_targets"] = lc
+        loans_in.extend(lc)
 
     # ---- the open market: the best value in the game for this shape, whether
     # or not the position is currently a weakness. This is the "low value, high
@@ -900,15 +1130,15 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
         row = scored.get(p.address)
         if not row or row["projected"] < floor:
             continue
-        ok, _why = signable(p, _bid(p.value or 0, row["years_left"]),
-                            our_rep, budget, row["years_left"])
+        ok, _why = signable(p, asking_price(p), our_rep, budget, row["years_left"],
+                            nation_code(rose, p.nation_addr), allowed)
         if not ok:
             continue
         # the slot he is worth most in, not the first one he happens to qualify for
         slot = None
-        best = -1.0
-        for sl in SHAPE:
-            if not eligible(p, sl[3], 18):
+        best = (-1.0, -1, 0)
+        for sl in analysis_shape:
+            if not slot_eligible(p, sl, 18):
                 continue
             v = slot_rating(p, sl)
             if v > best:
@@ -930,9 +1160,10 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
         + [{"club": club, "team": team_addr, "xi_avg": xi_avg, "you": True}],
         key=lambda r: -r["xi_avg"])
 
-    shape = shape_xi(squad, rose, today, club_pool)
+    shape = shape_xi(squad, rose, today, prospect_pool, analysis_shape, controls)
     try:
-        formation = tactic.verify(rose, team_addr, SHAPE)
+        formation = (None if chosen is rose_entry or chosen.get("configured") else
+                     tactic.verify(rose, team_addr, analysis_shape, chosen["addr"]))
     except Exception as exc:                       # reading is best effort
         formation = {"read": False, "note": "could not read the tactic: %s" % exc}
     if formation and formation.get("slots"):
@@ -946,7 +1177,40 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
                 s["raw_b"], s["raw_d"] = m["b"], m["d"]
     filled = sum(1 for s in slots if s["ca"] > 0)
     covered = sum(1 for s in slots if s["cover_ok"])
+    selected_at = {selection.player_key(p): sid for sid, rows in chart.items() for p, _ in rows[:1]}
+    candidates = {}
+    for slot in analysis_shape:
+        rows = []
+        for p in squad:
+            key = selection.player_key(p)
+            explanation = selection.explain(p, slot, _CURRENT_MODEL.get())
+            if key in excluded:
+                explanation['eligible'] = False
+                explanation['reasons'].append('Marked unavailable by you.')
+            assigned = selected_at.get(key)
+            rows.append({'key': key, 'uid': p.uid, 'addr': hex(p.address), 'name': p.name,
+                         'ca': p.ca, 'pa': p.pa, 'meta': round(engine.best_position(p)[1], 2),
+                         'assigned': assigned, 'selected': assigned == slot[0], **explanation})
+        rows.sort(key=lambda r: (not r['eligible'], -r['fit'], -r['ca'], r['key']))
+        candidates[slot[0]] = rows
+    squad_rows = [{'key': selection.player_key(p), 'uid': p.uid, 'addr': hex(p.address), 'name': p.name,
+                   'dob': str(p.dob), 'ca': p.ca, 'pa': p.pa, 'value': p.value or None,
+                   'wage': p.wage, 'expiry': str(p.contract_expiry) if p.contract_expiry else None,
+                   'meta': round(engine.best_position(p)[1], 2), 'positions': p.positions,
+                   'attributes': p.raw} for p in squad]
+    club_rows = [{'key': selection.player_key(p), 'addr': hex(p.address), 'name': p.name,
+                  'age': age_of(p), 'ca': p.ca, 'pa': p.pa,
+                  'meta': round(engine.best_position(p)[1], 2), 'positions': p.positions,
+                  'wage': p.wage, 'expiry': str(p.contract_expiry) if p.contract_expiry else None,
+                  'selected_team': p.team_addr == team_addr}
+                 for p in club_roster(rose, team_addr, squad)]
     return {
+        'analysis_shape': analysis_shape, 'model': _CURRENT_MODEL.get(),
+        'model_version': (selection.MODEL_VERSION + ':' + selection.matchlab.PROFILE['id']
+                          if _CURRENT_MODEL.get() == 'matchlab' else selection.MODEL_VERSION),
+        'candidates': candidates, 'squad': squad_rows,
+        'club_squad': club_rows,
+        'controls': controls, 'selection_note': 'Maximise filled XI slots, then total fit; optimise backups after the XI. CA only resolves exact ties by candidate order.',
         "shape": shape,
         "shape_avg": round(sum(s["ca"] for s in shape if s["ca"]) /
                            max(1, sum(1 for s in shape if s["ca"])), 1),
@@ -955,16 +1219,22 @@ def analyse(rose, team_addr, game_year=2032, max_targets=3, tactic_index=None):
         "squad_value": sum(p.value or 0 for p in squad),
         "fee_cap": int(fee_cap), "wage_cap": int(wage_cap),
         "budget": budget, "club_reputation": our_rep,
+        "market": {"nation": our_nation,
+                   "nationalities": sorted(allowed) if allowed is not None else None},
         "human_clubs": human_clubs,
         "tactics": tactics,
-        "shape_source": "memory" if derived else "configuration",
-        "shape_name": (chosen or {}).get("name") if derived else None,
-        "tactic_index": (chosen or {}).get("index") if derived else None,
+        "shape_source": ("configured" if chosen.get("configured") else
+                         "rose" if chosen is rose_entry else
+                         "memory" if derived else "configuration"),
+        "tactic_document": chosen.get("document"),
+        "config_errors": config_errors,
+        "shape_name": chosen["name"] if (chosen is rose_entry or derived) else None,
+        "tactic_index": chosen["index"] if (chosen is rose_entry or derived) else None,
         "slots": slots, "buys": buys, "bargains": bargains,
         "reference_fee": int(reference_fee),
-        "sells": sells, "loans": loans, "cover": cover,
+        "sells": sells, "loans": loans, "cover": cover, "loans_in": loans_in,
         "sale_income": sale_income,
-        "depth": {"slots": len(SHAPE), "filled": filled, "covered": covered,
+        "depth": {"slots": len(analysis_shape), "filled": filled, "covered": covered,
                   "uncovered": [s["slot"] for s in slots if not s["cover_ok"]]},
         "wage_saved": sum(x["wage"] or 0 for x in sells + loans),
         "formation": formation,
@@ -1027,8 +1297,7 @@ def instructions(a):
             continue
         t = s["targets"][0]
         if s["need"] == "hole":
-            head = ("Nobody in your squad can play %s at all. That is a hole in the "
-                    "shape, not a weakness." % s["slot"])
+            head = ("No available player meets the attacking-position and data requirements for %s. Review the candidate explanations and your exclusions." % s["slot"])
         elif s["need"] == "no cover":
             head = ("%s is your only %s. One injury and the shape breaks — the "
                     "division carries a %.0f-ability backup there on average."
@@ -1043,14 +1312,9 @@ def instructions(a):
         else:
             head = ("Your %s is %.0f short of the divisional median."
                     % (s["slot"], -s["gap"]))
-        why = ("He scores %.0f out of 100 to the match engine in that position and is a "
-               "%d/20 there, so nothing is lost playing him out of position."
-               % (t["meta"], t["fam"]))
-        if t["fam"] < 20:
-            why = ("He scores %.0f out of 100 to the match engine there, though at %d/20 "
-                   "in the position he is not a natural — and dropping off Natural is "
-                   "charged twice in FM26, once in each phase."
-                   % (t["meta"], t["fam"]))
+        why = ("His tactical fit is %.1f, using Rosebot's familiarity adjustment in both phases. "
+               "His lower phase familiarity is %d/20; low defensive familiarity is a warning, not an exclusion."
+               % (t["fit"], t["fam"]))
         if t.get("resale", 100) < 100 and t.get("bid"):
             why += (" He is %d, so by the time you are done with him he is %d and worth "
                     "about %d%% of the fee — call %s of that %s gone for good."
@@ -1059,16 +1323,42 @@ def instructions(a):
         out.append({
             "kind": "depth" if s["depth_buy"] else "buy", "uid": t["uid"], "addr": t.get("addr"),
             "title": "%s %s (%s) — %s %s" % (
-                "Sign" if s["depth_buy"] else "Bid for", t["name"], t["club"],
+                "Sign" if (s["depth_buy"] or not t["club"]) else "Bid for", t["name"],
+                t["club"] or "free agent",
                 "cover at" if s["depth_buy"] else "to fix", s["slot"]),
             "body": "%s %s %s %s" % (head, why, _upgrade_line(t, s), _fee_hint(t)),
-            "metrics": {"Meta": t["meta"], "CA": t["ca"], "PA": t["pa"], "Age": t["age"],
+            "metrics": {"Meta": t["meta"], "Tactical fit": t["fit"], "CA": t["ca"], "PA": t["pa"], "Age": t["age"],
                         "Upgrade": ("+%d now" % t["improvement"]) if t["improvement"] >= 0
                                    else ("%d now" % t["improvement"]),
                         "Grows to": t["projected"],
-                        "Bid": _money(t.get("bid")),
+                        "Asking": _money(t.get("bid")) if t.get("club") else "free",
                         "Wage/wk": t.get("wage")},
             "alternatives": s["targets"][1:],
+        })
+
+    # Loans in: the best borrowable player for each weak slot.
+    room = (a.get("budget") or {}).get("wage_headroom")
+    for s in a["buys"]:
+        lt = s.get("loan_targets") or []
+        if not lt:
+            continue
+        t = lt[0]
+        out.append({
+            "kind": "loan-in", "uid": t["uid"], "addr": t.get("addr"),
+            "title": "Loan in %s (%s) — %s %s" % (
+                t["name"], t["club"], "cover at" if s["depth_buy"] else "to fix", s["slot"]),
+            "body": ("He is %s's %s-best player by ability, which suggests a possible loan opportunity, "
+                     "and at %d may benefit from games. Availability and any loan fee need checking in FM. "
+                     "%s pay him %s a week; an unknown share may be requested "
+                     "when you make the offer; Rose Bot assumes all of it%s. %s"
+                     % (t["club"], _ordinal(t["club_rank"]), t["age"], t["club"],
+                        _money(t["wage"]),
+                        (", which your %s a week of wage headroom covers" % _money(room))
+                        if room else "",
+                        _upgrade_line_loan(t, s))),
+            "metrics": {"Meta": t["meta"], "Tactical fit": t["fit"], "CA": t["ca"], "PA": t["pa"], "Age": t["age"],
+                        "Wage/wk": t.get("wage"), "His club's": _ordinal(t["club_rank"])},
+            "alternatives": lt[1:],
         })
 
     # No sell, loan or bargain cards: the clear-out and bargains tables carry all
@@ -1112,24 +1402,14 @@ def _upgrade_line(t, s):
     return line
 
 
-def _bid(value, years_left):
-    """What it should take to prise him away.
-
-    FM rarely sells at valuation. A player who is not listed usually costs
-    around 1.5x his value, more if he is central to his club, less as his
-    contract runs down.
-    """
-    if not value:
-        return None
-    mult = 1.5
-    if years_left is not None:
-        if years_left <= 1.0:
-            mult = 0.6
-        elif years_left <= 2.0:
-            mult = 1.1
-        elif years_left >= 4.0:
-            mult = 1.8
-    return int(round(value * mult / 100_000.0) * 100_000)
+def _upgrade_line_loan(t, s):
+    if s.get("need") == "hole":
+        return "No available player passes the selection requirements for %s; review the candidate explanations before recruiting." % s["slot"]
+    if s.get("depth_buy"):
+        return ("He is the cover behind %s that the squad does not have (%d ability)."
+                % (s.get("player") or "your first choice", t["ca"]))
+    return "He is %d better than %s today." % (t["ca"] - (s.get("ca") or 0),
+                                                s.get("player") or "what you have")
 
 
 def _money(n):
@@ -1137,21 +1417,23 @@ def _money(n):
         return "unknown"
     if n >= 1_000_000:
         return "£%.1fM" % (n / 1_000_000.0)
-    if n >= 1_000:
+    if n >= 100_000:
         return "£%.0fK" % (n / 1_000.0)
+    if n >= 1_000:
+        return "£%.1fK" % (n / 1_000.0)
     return "£%d" % n
 
 
 def _fee_hint(t):
-    v, b = t.get("value"), t.get("bid")
-    if not v:
-        return "FM has no valuation on him, so the fee is anyone's guess."
+    b = t.get("bid")
+    if not t.get("club"):
+        return "He has no club, so there is no fee - only his wages."
+    if not b:
+        return "FM puts no price on him."
     if t["years_left"] is not None and t["years_left"] <= 1.0:
-        return ("Valued at %s, but his deal expires in %.1f years — open around %s "
-                "and be ready to walk; he may be free next summer."
-                % (_money(v), t["years_left"], _money(b)))
-    return ("Valued at %s. Clubs rarely sell at valuation, so open around %s and "
-            "expect to settle near %s." % (_money(v), _money(b), _money(int(b * 1.15))))
+        return ("His club's asking price is %s, and his deal expires in %.1f years - "
+                "he may be free next summer." % (_money(b), t["years_left"]))
+    return "The stored price is %s. Treat it as a guide; acceptance and the negotiated fee are unverified." % _money(b)
 
 
 def _ordinal(n):

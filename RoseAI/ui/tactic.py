@@ -19,15 +19,12 @@ Chain, all found through RTTI (see agent/done/job80-82):
 
 What is proven: the club link, the number of saved tactics, and the grid.
 
-WHICH TACTIC IS ACTIVE - answered 10 September 2026, and the answer is that it
-is not in memory anywhere we can see. Tested directly rather than guessed:
-nothing in the array, in db::TEAM or in db::CLUB holds a pointer equal to any
-creator address, and a full-heap scan for the first creator's address finds it
-referenced exactly once, by the vector that owns it. No creator carries a name
-string either, so the saved tactics cannot even be labelled. The honest thing
-is therefore to read every saved tactic, pick the eleven-player one that best
-fits the squad, and let the user override it - not to take the first and call
-it the answer.
+ACTIVE TACTIC SELECTION IS NOT DECODED. Earlier FM26 pointer searches did not
+find a selector in the inspected arrays, team or club fields. That does not prove
+there is no selector elsewhere. FM27 also has TACTICS_MANAGER and edit-session
+objects; no reliable link from those to the current two-phase tactic has yet
+been established. Keep these saved candidates labelled as inferred. Explicit
+phase configurations are handled separately by tactic_config.py.
 
 WHICH LINE IS WHICH. The line mask is not a spatial ordering: the keeper is
 0x20, which sits between two outfield bits. Across every tactic at two human
@@ -100,7 +97,9 @@ def read_arrays(rose):
     key = (rose.pid, getattr(rose, "sweep_id", rose.loaded_at))
     if key in _ARRAY_CACHE:
         return _ARRAY_CACHE[key]
-    vt = base + VT_RVA
+    if not rose.build:
+        return {}
+    vt = base + rose.build.tactics_vtable
     hits = rose.scan(vt.to_bytes(8, "little"))
     out = {}
     for a in hits:
@@ -260,7 +259,7 @@ def _pair(cfg, mem):
             "a": mem["a"], "b": mem["b"], "c": mem["c"], "d": mem["d"]}
 
 
-def verify(rose, team_addr, shape):
+def verify(rose, team_addr, shape, tactic_addr=None):
     """What the game says the formation is, against what Rose Bot was told.
 
     Returns None when nothing readable was found, so the caller can fall back
@@ -268,6 +267,8 @@ def verify(rose, team_addr, shape):
     """
     tacs = for_team(rose, team_addr)
     real = [t for t in tacs if t["count"] == 11 and t["keepers"] == 1]
+    if tactic_addr is not None:
+        real = [t for t in real if t["addr"] == tactic_addr]
     if not real:
         return {"read": False, "saved": len(tacs),
                 "note": "no eleven-player tactic found in memory"}
