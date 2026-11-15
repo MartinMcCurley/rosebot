@@ -4,6 +4,27 @@ Guidance for Claude when working in this repository.
 
 ## What Rose-bot is
 
+### FM27 update (30 October 2026)
+
+Windows Steam FM27 `27.0.0+2486695` now has an experimental build profile in
+`RoseAI/src/rose_scanner/builds.py`. Read `docs/fm27_upgrade.md` before memory work.
+`fm26.py` remains the shared player parser; vtables and finance offsets now come
+from the detected profile, never the legacy constants below. Unknown builds are
+rejected. Run `python agent/probe_build.py` for read-only RTTI discovery after a
+patch, and `python agent/test_builds.py` for compatibility guard tests.
+
+Correction to the older date claims below: the modal player stamp is an estimate.
+FM27 uses the verified native calendar at profile RVA `0x56ad378`: year is the
+high 16 bits, day-of-year the LOW NINE bits; bits 9..15 are time state. Verified
+on 1 and 3 July. Do not use `decode_dob` for this field or add a day to stamps.
+The FM26 estimate remains labelled as such. Date-changing refreshes rescan players.
+
+The active FM27 tactic is still not decoded. `tactics/fm27_rangers.json` records
+the observed 3-2-5 DM 2AM Wide, including AML/WBL and AMR/WBR phase pairs. The
+UI supports editing these positions and labels; presets are scoped by game and
+club UID. This is explicit configuration, not live tactic detection. Use Match Lab 13b
+scoring with the documented phase-familiarity adjustments; role labels are descriptive.
+
 An AI manager for Football Manager 26. It reads the game's memory live, scores
 every player, and tells the user what to do. Windows x64. **No administrator
 rights needed** - `OpenProcess` with `PROCESS_VM_READ | PROCESS_QUERY_INFORMATION`
@@ -23,7 +44,8 @@ Read from live memory in ~15 seconds, for all 124,060 players:
 | **8 person attributes** | `+760`, 1..20 — Adaptability, Ambition, Loyalty, **Pressure**, **Professionalism**, Sportsmanship, Temperament, Controversy |
 | 15 position ratings | `+336`, 1..20 |
 | height / reputation / CA / PA | `+558` / `+606,608,610` / `+612` / `+614` |
-| **transfer value** | `+564` u32 |
+| **transfer value = asking price** | `+564` u32 |
+| **nationality** | `+752` -> `db::NATION`; name `+24`, code `+40` ("ENG"), nationality `+48`, each one pointer to u32 length + UTF-8 (`fm26.read_text`) |
 | unique ID | `+660` (repeated at `+664`) |
 | date of birth | `+784`, packed `(year << 16) \| day_of_year` |
 | first / surname / display name | `+728` / `+736` / `+744`, each a 2-hop pointer chain |
@@ -80,7 +102,7 @@ Start-Rose.bat                      # the app: local server + browser UI
 python -m rose_scanner.live         # CLI: summary, --uid N, --csv out.csv
 ```
 
-Rose-bot serves on 127.0.0.1:8765. Stdlib only - no Flask, no numpy, no pip
+Rose-bot serves on 127.0.0.1:8766 (8765 is reserved for FMSuperScout). Stdlib only - no Flask, no numpy, no pip
 install. `RoseAI/ui/engine.py` does the reading and scoring, `server.py` is the
 HTTP layer, `index.html` is the whole UI in one file.
 
@@ -104,22 +126,41 @@ Facts read from memory: attributes, CA, PA, reputation, age, wage, expiry, names
 Opinion, and open to argument: the squad-depth policy in `manager.py` and the
 bid multipliers in `manager.py:_bid`.
 
-**Ranking changed on 10 September 2026.** It used to be current ability times a
-role-profile nudge of at most ten per cent, where the role profiles in
-`engine.py:ROLES` were judgement - weighted means over Crossing, Marking,
-Decisions and the rest. FM-Arena's testing measures those at the noise floor, so
-Rose-bot was rating for the scout report rather than for the match engine. It now
-ranks on `engine.meta_score`, a CA-independent 0-100 score built from
-`ui/weights.py`, with CA added at a thousandth of a point purely as a tiebreak.
-`ROLES` and `role_score` survive only so the old numbers can be shown beside the
-new ones; nothing ranks on them.
+**Active policy, 15 November 2026:** use Match Lab Study 13b exclusively for
+Meta, selection, recommendation quality and natural/tactical ranks. Coefficients
+and provenance are in `weights/matchlab-13b.json`, implemented in `ui/matchlab.py`.
+The app ignores old model preferences. There is no GRF/role comparison UI.
+Legacy implementations and weight files are preserved for historical reproduction.
+Do not re-enable them without a new user instruction.
 
-`ui/weights.py` is GENERATED - rebuild it with `agent/gen/mkweights.py`, which
-reads `C:/projects/fm/FM26-attribute-weights.html` and applies the Knap floor.
-Edit the HTML or the generator, never the output.
-Transfer value IS stored (`+564`); the *sale* price is not - FM computes that, so
-any fee model has to be built, not read. The engine keeps these separate and
-Rose-bot's own caveat card says so.
+`engine.position_fit` applies actual-position familiarity/20. `manager.slot_fit`
+averages the IP and OOP fit. `slot_eligible` requires 15+ in each actual phase
+position; the first position in each phase list is authoritative. Other entries
+are legacy cover labels and do not waive familiarity. There is no unrestricted
+fallback. Missing weighted attributes exclude players. CA is a tuple tiebreak,
+not an additive bonus. The familiarity multiplier is a Rosebot heuristic, not
+a verified Genie Scout rule. Meta never includes it: `best_position` selects the
+highest attribute score among natural (20) positions, falling back to 15+ only
+when no natural position is scorable. `world.Rankings` keeps separate attribute
+boards (15+ at the compared position) and tactical boards (15+ in both phases).
+The default world rank is at the Meta position; the drawer exposes all natural
+positions and the tactic rankings. Ranking includes every scorable player in
+the loaded save, keys identities
+by record address (UIDs repeat), and caches only for the same players list/date.
+
+Match Lab scores are position-specific weighted means on a 0–100 scale.
+
+Transfer value IS stored (`+564`), **and it is the asking price.** Checked
+11 Sept 2026 against FM26's Hidden > Asking Price column for 14 players: all 14
+within 2% of +564, the gap being display rounding (500 under 100K, 5,000 to
+400K, 25,000 above). A forward search (record, contract, two pointer hops) and a
+reverse one (every heap object pointing at the player) found no other figure.
+`manager.asking_price` uses it directly. The old `_bid` multiplied value by
+0.6-1.8 and rounded to the nearest 100,000, which priced every non-league
+player at nothing - do not bring a multiplier back without new evidence.
+18% of players at a club have value 0 - mostly academy players at big clubs.
+That is an unknown price, not a free one: `asking_price` returns None and
+`signable` rejects them. Free agents (no team) cost no fee.
 
 Three findings worth preserving:
 - eight of FM's thirteen hidden attributes were missing until September 2026.
@@ -226,9 +267,22 @@ manager +80  first name       (same 2-hop chain as players)
         +168 -> db::FULL_CONTRACT; +16 -> db::TEAM = the club he manages
 ```
 
-`engine.py:_find_managers` and `manager_club` do this at attach, so Rose Bot
-finds the club run by the manager named "Rose Bot" with no configuration.
+`engine.py:_find_managers` and `manager_club` do this at attach.
+`server.find_user_manager` now looks for **Martin McCurley** by exact name
+(case-insensitive), configurable with `ROSE_MANAGER_NAME`. An employed
+"Rose Bot" is a fallback for older saves. Rose Bot is the assistant's name,
+not a required name for the user's manager.
 Verified: Martin McCurley -> RAN, Rose Bot -> Celtic.
+
+A save can hold **two humans with the same name**. To skip a season Martin
+added Rose Bot, retired him, then added a new Rose Bot who took Hornchurch. A
+retired manager's record stays in memory with +168 (contract) null, so the
+save (11 Sept 2026) has one "Rose Bot" with no club and one running HOR.
+Matching the first name picked the retired one and the UI said "no manager
+named Rose Bot found". `server.find_rose` now prefers the one with
+a club, and `server.club_rows` pins every human-managed club to the top of the
+dropdown - Hornchurch has 12 contracted players in pre-season and ranked ~997th,
+outside the 16-player / top-400 cut. Diagnosis: `agent/done/jobh1_rosediag.py`.
 
 ## The tactic (formation SOLVED, roles NOT)
 
@@ -258,6 +312,21 @@ save changed to Arsenal, so a squad was being picked against a shape its club
 does not play. `tactic.derive_shape` turns a memory-read eleven into the slot
 list instead, and `manager.use_shape` points the module at it per run.
 `DEFAULT_SHAPE` is the fallback for a club with no readable tactic.
+
+**Our human manager's club uses the screenshot-supplied tactic** (updated
+16 Oct 2026). `manager.ROSE_SHAPE` is declared, not read: **3-4-1-2** with
+BGK | BCB NCB BCB | AWB CHM CHM AWB | AP | CHF CHF in possession, and
+SK | WCB CB WCB | HWB DM DM HWB | SCM | SCF SCF out of possession.
+The old 3-4-3 preset is superseded. The memory reader currently returns saved
+formation candidates, not a verified active tactic or decoded phase roles.
+A slot tuple may carry a tenth element, the
+out-of-possession positions; `slot_fit` then charges the familiarity discount
+per phase (geometric mean) and `slot_covers` makes either phase's positions
+eligible. The server passes `own_club` when the team belongs to the detected
+user manager (Martin McCurley by default).
+It also replaces the fallback for clubs with no saved tactic (AI clubs have
+none). Every club's dropdown offers it first, then the saved tactics. If Martin
+changes his tactic in FM, ROSE_SHAPE has to be edited by hand.
 
 ### Which saved tactic is live: NOT IN MEMORY. Do not hunt this again.
 
@@ -295,6 +364,33 @@ the signature of individual **mentality** rather than of a role - but that is a
 reading, not a proof, so nothing is inferred from it. To crack them, change one
 role in-game and re-read the same slot: a two-minute experiment with the user at
 the keyboard beats any amount of inference.
+
+## Who can actually be signed (11 Sept 2026)
+
+`manager.signable` gates, hard ones first:
+
+- **Work permit.** For a club in England, Scotland, Wales, Northern Ireland or
+  Ireland whose squad reputation is at most `WORK_PERMIT_MAX_REP` (4200), only
+  ENG/SCO/WAL/NIR/IRL nationals are in the market - below the professional
+  leagues a club does not get a permit. 4200 is measured on this save: National
+  League median 3,919, League Two 4,564, Hornchurch 3,326. Elsewhere in the world
+  nationality is not gated. Only one nationality is stored at +752; a second
+  nationality is not read, so dual nationals can be wrongly excluded.
+- no asking price in the game (value 0 at a club)
+- asking price above the transfer budget; wage above the wage headroom
+- the reputation, ambition and loyalty gates (REP_STRETCH, REP_IMPOSSIBLE...)
+
+FM's own "player interest" (Very interested ... Doubtful ... Not interested) is
+worked out when you filter - `PERSON_INTERESTED_FILTER_RULE` is a filter rule
+class - and is not stored. The gates above approximate it; they have not yet
+been checked against FM's filter.
+
+**Loans in** (`analyse`, `loans_in`). Who a club would lend is inferred, not read
+(the loan-listed flag is not decoded): aged 18 to 23, outside his club's top 18 by
+ability across all its teams (`LOAN_SPARE_RANK`), from a club whose squad
+reputation is at least ours, same nationality rule. A loan has no fee; the cost
+is the wage share the parent club names when you ask, which is not in the save,
+so Rose Bot assumes the whole wage and requires it to fit the wage headroom.
 
 ## Human-managed clubs are not a market
 
@@ -348,10 +444,10 @@ sell   otherwise
   attributes for selected leagues, so everyone else scores about 2/20 in every
   role and Rose Bot cannot judge them
 
-**Team selection ranks on `slot_rating` (ability x positional familiarity x role
-suitability), not on role score alone.** Ranking on role score put Kieran
-Tierney at 135 behind Auston Trusty at 122. Ability is the measure; the role
-profile is the tiebreak.
+**Team selection ranks on `slot_rating`: tactical fit, then CA, then record
+address.** Tactical fit uses Match Lab 13b attribute scores and actual phase familiarity.
+Meta reports attribute quality separately. Legacy role scores are informational
+and are not a selection tiebreak.
 
 ## Player identity: use the record address, NEVER the uid
 
@@ -386,6 +482,8 @@ RoseAI/ui/
   server.py               stdlib HTTP server and JSON API
   index.html              the entire UI
   names.py                optional name override from FM exports (rarely needed)
+  weights.py              meta weights - the PL 2.1 formula, hand-maintained
+  grf.py                  Genie Scout rating file (.grf) reader and writer
 agent/                    job runner for memory work (see above)
 names/                    optional name overrides; folders.txt lists extra paths
 docs/                     memory_mapping_player_attributes.md is the real one;

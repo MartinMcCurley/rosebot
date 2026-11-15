@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const tools = require('../RoseAI/ui/shortlist.js');
+const p={key:'a'.repeat(24),uid:1,name:'Player',ca:120,pa:160,value:0,wage:1000,attributes:{Pace:15,InjuryProneness:5},raw:{Pace:75,Controversy:0},positions:{ST:20},meta:{ST:80}};
+const decoded=tools.decode(tools.encode([p],'career'));
+assert.equal(decoded[0].value,0);
+assert.equal(decoded[0].raw.Controversy,null);
+assert.equal(decoded[0].addr,undefined);
+assert.equal(tools.commitment(p),156000);
+assert.equal(tools.commitment({...p,wage:null}),null);
+assert.deepEqual(tools.delta({attributes:{Pace:17}},p,'Pace'),{difference:2,preferred:true});
+assert.deepEqual(tools.delta({attributes:{InjuryProneness:3}},p,'InjuryProneness'),{difference:-2,preferred:true});
+assert.equal(tools.delta({attributes:{}},p,'Pace'),null);
+for(const bad of ['bad','{}',JSON.stringify({format:'rosebot-shortlist',version:1,players:[p,p]}),JSON.stringify({format:'rosebot-shortlist',version:1,players:[{...p,wage:-1}]})])assert.throws(()=>tools.decode(bad));
+assert.throws(()=>tools.encode([{...p,uid:null}],'career'));
+console.log('Shortlist round-trip, validation, cost and comparison checks passed.');

@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+global.escapeText=String;
+const {matches}=require('../RoseAI/ui/filters.js');
+const row={name:'Nicolas Raskin',club:'Rangers',age:25,ca:140,pa:155,wage:12000,meta:{DM:85,MC:82},positions:{DM:20,MC:17},expiry:'2027-05-31',selection:['selected','xi']};
+assert(matches(row,{search:'rask',positions:['GK','DM'],age:{max:25},ca:{min:140},gap:{min:15},meta:{min:84},selection:'xi'},'2026-10-10'));
+assert(!matches(row,{positions:['GK','ST']},'2026-10-10'));
+assert(!matches({...row,age:null},{age:{max:30}},'2026-10-10'));
+assert(!matches({...row,wage:null},{wage:{min:0}},'2026-10-10'));
+assert(matches(row,{contract:'expiring'},'2026-10-10'));
+assert(!matches({...row,expiry:'2026-01-01'},{contract:'expiring'},'2026-10-10'));
+assert(!matches({...row,expiry:null},{contract:'expiring'},'2026-10-10'));
+assert(matches(row,{age:{},positions:[],search:''},'2026-10-10'));
+console.log('Filter matching: compound ranges, position OR, unknowns, dates and selection passed.');

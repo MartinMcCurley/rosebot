@@ -1,6 +1,6 @@
 """Rose-bot local server. Stdlib only - no Flask, no pip install.
 
-    python server.py            -> http://127.0.0.1:8765
+    python server.py            -> http://127.0.0.1:8766
 """
 
 from __future__ import annotations
@@ -18,13 +18,83 @@ import engine  # noqa: E402
 import fm26    # noqa: E402
 import names as namebook  # noqa: E402
 import manager  # noqa: E402
+import world  # noqa: E402
+import tactic_config  # noqa: E402
+import tactic  # noqa: E402
+import selection
+import matchlab
+import planning
+import history
+import scouting
+import staff
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PORT = int(os.environ.get("ROSE_PORT", "8765"))
+# FMSuperScout uses 8765; keep the apps on separate ports.
+PORT = int(os.environ.get("ROSE_PORT", "8766"))
+MANAGER_NAME = os.environ.get("ROSE_MANAGER_NAME", "Martin McCurley").strip()
 ROSE = engine.Rose()
-GAME_YEAR = 2032          # until the in-game clock is mapped
+SCOUTING = scouting.SearchIndex()
+GAME_YEAR = 2032          # legacy fallback when no save date is available
 NAMES_DIR = os.path.join(HERE, "..", "..", "names")
 BOOK = namebook.NameBook(os.path.abspath(NAMES_DIR))
+
+
+def find_user_manager(ms):
+    """Find our human manager, preferring an employed record over a retired one.
+
+    Rose Bot is the assistant's name; the user plays as Martin McCurley.
+    Keep exact-name Rose Bot matching as a fallback for older saves.
+    """
+    for name in (MANAGER_NAME, "Rose Bot"):
+        matches = [m for m in ms if m["name"].strip().casefold() == name.casefold()]
+        employed = next((m for m in matches if m["team"]), None)
+        if employed:
+            return employed
+    named = next((m for m in ms
+                  if m["name"].strip().casefold() == MANAGER_NAME.casefold()), None)
+    employed = [m for m in ms if m["team"]]
+    return named or (employed[0] if len(employed) == 1 else None)
+
+
+def club_rows(limit=400, min_players=16):
+    """The clubs the manager dropdown offers, strongest first.
+
+    The list is cut to clubs with 16+ players and the top 400 by best CA, which
+    is right for browsing but wrong for the clubs humans actually run: Rose
+    Bot's Hornchurch has 12 contracted players in pre-season and ranks about
+    997th, so it could never be selected. Every human-managed club is pinned to
+    the top of the list whatever its size.
+    """
+    seen = {}
+    for pl in ROSE.players:
+        if not pl.team_addr or not pl.club:
+            continue
+        e = seen.setdefault(pl.team_addr, {"club": pl.club, "n": 0, "ca": 0,
+                                           "team": "0x%x" % pl.team_addr,
+                                           "comp": "0x%x" % pl.comp_addr})
+        e["n"] += 1
+        e["ca"] = max(e["ca"], pl.ca)
+    rows = [e for e in seen.values() if e["n"] >= min_players]
+    rows.sort(key=lambda e: (-e["ca"], e["club"]))
+    rows = rows[:limit]
+
+    pinned = []
+    try:
+        ms = manager.managers(ROSE) if ROSE.pid else []
+    except Exception:
+        ms = []
+    for m in ms:
+        if not m["team"]:
+            continue
+        t = int(m["team"], 16)
+        e = seen.get(t) or {"club": m["club"] or "?", "n": 0, "ca": 0,
+                            "team": m["team"], "comp": None}
+        e["manager"] = m["name"]
+        if e in rows:
+            rows.remove(e)
+        if e not in pinned:
+            pinned.append(e)
+    return pinned + rows
 
 
 def who(r):
@@ -80,15 +150,15 @@ def advice():
     for r in now:
         out.append(card("sign now", r,
             "Sign now: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
-            "Ability %d, and %.0f out of 100 to the match engine as a %s. His "
-            "reputation of %s is what the game "
-            "gives a player of about %.0f ability, so on the game's own pricing you are "
-            "getting roughly %.0f points of player for free."
+            "Ability %d, and %.0f Meta as a %s. His "
+            "reputation of %s corresponds to about %.0f ability in Rosebot's "
+            "reputation model, a gap of %.0f points. This is a scouting signal; "
+            "it does not establish the transfer fee or availability."
             % (r["ca"], r["meta"], r["meta_pos"], f"{r['rep']:,}",
                r["market_ca"], r["surplus_now"])))
 
     # --- invest: already a real footballer, and years of growth still to come
-    inv = sorted([r for r in rows if r["age"] <= 22 and r["ca"] >= 120
+    inv = sorted([r for r in rows if r["market_known"] and r["age"] <= 22 and r["ca"] >= 120
                   and r["headroom"] >= 15],
                  key=lambda r: -r["surplus"])[:4]
     for r in inv:
@@ -96,8 +166,8 @@ def advice():
             "Invest: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
             "Already %d ability at %d years old, with %d points of headroom to %d. "
             "Discounting for age and for how rarely a gap that size fully closes, I "
-            "project him at about %.0f. The game prices him like a %.0f. That %.0f-point "
-            "gap is the buy."
+            "project him at about %.0f. Rosebot's reputation model suggests %.0f, "
+            "a %.0f-point gap to investigate alongside the actual fee."
             % (r["ca"], r["age"], r["headroom"], r["pa"], r["projected"],
                r["market_ca"], r["surplus"])))
 
@@ -107,9 +177,9 @@ def advice():
     for r in aca:
         out.append(card("academy", r,
             "Academy punt: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
-            "Only %d ability now, so he cannot help you this season - but a ceiling of "
-            "%d. At %d years old that is a lottery ticket worth owning; most will not "
-            "get there, and the ones who do cost 60 million later."
+            "Current ability %d and potential %d at age %d. Check his present "
+            "attributes against your squad before deciding whether he can contribute. "
+            "Potential is a ceiling, not a promise of development or resale value."
             % (r["ca"], r["pa"], r["age"])))
 
     # --- expiring: the cheapest way to sign a good player in FM
@@ -123,12 +193,12 @@ def advice():
     for r in exp:
         out.append(card("expiring", r,
             "Contract running down: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
-            "Ability %d, %.0f out of 100 to the match engine as a %s, on %s a week - "
+            "Ability %d, %.0f Meta as a %s, on %s a week - "
             "and his deal expires %s, "
             "about %.1f years away. That is %.1f points of ability per thousand a week, "
-            "against a median of %.1f for players of real squad quality. One this good "
-            "normally costs a fee; this one will not. Watching expiry dates needs no "
-            "scouting insight at all, which is exactly why it is the cheapest edge in the game."
+            "against a median of %.1f for players of real squad quality. Investigate "
+            "a deal near expiry in FM: renewal, compensation, signing fees and wage "
+            "demands can change the total cost."
             % (r["ca"], r["meta"], r["meta_pos"],
                ("%s" % f"{r['wage']:,}") if r["wage"] else "an unknown wage",
                r["expiry"], r["years_left"], r["per_1k"], NORM)))
@@ -139,14 +209,13 @@ def advice():
         "body": ("Fact, read from memory: ability, potential, reputation, age, wage, "
                  "contract expiry, transfer value, and all 54 visible attributes plus "
                  "all 13 hidden ones. Opinion, and worth arguing with: the meta weights. "
-                 "Those come from FM-Arena's testing rather than from me, but a weight "
-                 "table is still a model of the match engine, not the engine itself, and "
-                 "the goalkeeper column and the Knap floor are the parts I would question "
-                 "first. The other soft spot is price: reputation stands in for a transfer "
-                 "fee, and across the squad-quality range a player's reputation sits within "
-                 "about 5% of what his ability predicts, so it finds mild bargains rather "
-                 "than steals. The real mispricing in FM is age, and reputation barely "
-                 "charges for it."),
+                 "They come from FM Match Lab Study 13b. Meta is its position-specific "
+                 "weighted attribute index on a 0–100 scale. "
+                 "Tactical fit separately applies Rosebot's estimated familiarity penalty. "
+                 "It is a model, not an exact copy of Genie Scout or the match engine. "
+                 "World ranks cover eligible men's players with readable attributes in this "
+                 "loaded save. Each position uses its research profile; "
+                 "position familiarity is what prevents unsuitable assignments."),
     })
     return out
 
@@ -157,15 +226,17 @@ def density():
     if not rows:
         return {"bins": [], "curve": [], "max": 0}
     NX, NY = 40, 32
-    maxrep = 20000.0
+    maxrep = 10000.0
     grid = {}
     for r in rows:
+        if not 0 < r["rep"] <= 10000:
+            continue
         x = min(NX - 1, int(r["ca"] / 200.0 * NX))
         y = min(NY - 1, int(min(r["rep"], maxrep) / maxrep * NY))
         grid[(x, y)] = grid.get((x, y), 0) + 1
     bins = [{"x": x, "y": y, "n": n} for (x, y), n in grid.items()]
     curve = [{"ca": k, "rep": v} for k, v in sorted(ROSE.rep_curve.items())]
-    return {"bins": bins, "curve": curve, "max": max(grid.values()),
+    return {"bins": bins, "curve": curve, "max": max(grid.values(), default=0),
             "nx": NX, "ny": NY, "maxrep": maxrep}
 
 
@@ -182,6 +253,19 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if urlparse(self.path).path == "/api/tactic-config":
+            origin = self.headers.get("Origin")
+            if origin and origin != "http://" + self.headers.get("Host", ""):
+                return self._send({"error": "Same-origin request required."}, 403)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 32768:
+                    raise ValueError("Tactic configuration must be at most 32 KB.")
+                data = json.loads(self.rfile.read(length))
+                tactic_config.save(data)
+            except (ValueError, OSError) as exc:
+                return self._send({"error": str(exc)}, 400)
+            return self._send({"ok": True, "index": "config:" + data["id"]})
         if urlparse(self.path).path == "/api/names/reload":
             BOOK.rescan()
             return self._send({"ok": True, "count": len(BOOK.names),
@@ -206,19 +290,37 @@ class Handler(BaseHTTPRequestHandler):
         self._send({"error": "not found"}, 404)
 
     def do_GET(self):
+        try:
+            # Readers get one consistent population; status remains available during attach.
+            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico'):
+                return self._get()
+            with ROSE.lock:
+                return self._get()
+        except (ValueError, TypeError, KeyError) as error:
+            return self._send({'error': str(error)}, 400)
+        except (OSError, RuntimeError) as error:
+            return self._send({'error': 'Could not complete this request: ' + str(error)}, 500)
+
+    def _get(self):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         p = u.path
 
-        if p in ("/", "/index.html"):
-            path = os.path.join(HERE, "index.html")
+        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico"):
+            path = os.path.join(HERE, p.lstrip("/") if p.endswith(('.js', '.css', '.ico')) else "index.html")
             with open(path, "rb") as f:
                 body = f.read()
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", "image/x-icon" if p.endswith('.ico') else "text/javascript; charset=utf-8" if p.endswith(".js") else "text/css; charset=utf-8" if p.endswith(".css") else "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             return self.wfile.write(body)
+
+        if p == '/api/app':
+            return self._send({'app': 'rosebot', 'port': PORT})
+
+        if p == '/api/staff':
+            return self._send(staff.query(q, ROSE))
 
         if p == "/api/status":
             return self._send({
@@ -226,11 +328,17 @@ class Handler(BaseHTTPRequestHandler):
                 "names_dir": os.path.abspath(NAMES_DIR),
                 "attached": bool(ROSE.players), "pid": ROSE.pid, "exe": ROSE.exe,
                 "players": len(ROSE.players), "error": ROSE.error,
+                "player_scope": "men", "population": ROSE.population,
                 "module_base": "0x%x" % ROSE.module_base if ROSE.module_base else None,
                 "attributes": fm26.ATTRIBUTES, "positions": fm26.POSITIONS,
+                "person_attributes": fm26.PERSON_ATTRIBUTES, "hidden_attributes": sorted(fm26.HIDDEN),
+                "scout_profiles": scouting.recruitment.PROFILES,
                 "phase": ROSE.phase, "phase_pct": ROSE.phase_pct, "busy": ROSE.busy,
-                "game_year": GAME_YEAR,
+                "game_year": ROSE.game_date.year if ROSE.game_date else None,
                 "game_date": str(ROSE.game_date) if ROSE.game_date else None,
+                "date_source": ROSE.date_source,
+                "game_build": ROSE.build.name if ROSE.build else None,
+                "experimental": ROSE.build.experimental if ROSE.build else False,
                 "loaded_at": ROSE.loaded_at,
                 "attached_at": ROSE.attached_at,
                 "last_refresh": ROSE.last_refresh,
@@ -238,37 +346,61 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/managers":
             ms = manager.managers(ROSE)
-            rose = next((m for m in ms if "rose" in m["name"].lower()), None)
-            return self._send({"managers": ms, "rose": rose})
+            me = find_user_manager(ms)
+            return self._send({"managers": ms, "user_manager": me,
+                               "manager_name": MANAGER_NAME, "rose": me})
 
         if p == "/api/clubs":
-            seen = {}
-            for pl in ROSE.players:
-                if not pl.team_addr or not pl.club:
-                    continue
-                e = seen.setdefault(pl.team_addr, {"club": pl.club, "n": 0, "ca": 0,
-                                                   "team": "0x%x" % pl.team_addr,
-                                                   "comp": "0x%x" % pl.comp_addr})
-                e["n"] += 1
-                e["ca"] = max(e["ca"], pl.ca)
-            rows = [e for e in seen.values() if e["n"] >= 16]
-            rows.sort(key=lambda e: (-e["ca"], e["club"]))
-            return self._send({"count": len(rows), "clubs": rows[:400]})
+            rows = club_rows()
+            return self._send({"count": len(rows), "clubs": rows})
 
         if p == "/api/manager":
             t = (q.get("team") or [""])[0]
             if not t:
                 return self._send({"error": "team required"}, 400)
             addr = int(t, 16) if t.startswith("0x") else int(t)
-            # FM does not record which saved tactic is live, so the client can
-            # override the best-fitting guess.
+            # Active selection is not decoded; configured phases are explicit.
             ti = (q.get("tactic") or [""])[0]
+            # Our human manager's club uses the screenshot-supplied tactic.
+            try:
+                me = find_user_manager(manager.managers(ROSE))
+            except Exception:
+                me = None
+            own = bool(me and me["team"] and int(me["team"], 16) == addr)
             a = manager.analyse(ROSE, addr, GAME_YEAR,
-                                tactic_index=int(ti) if ti.isdigit() else None)
+                                tactic_index=(ti if ti == "rose" or ti.startswith("config:") else
+                                              int(ti) if ti.isdigit() else None),
+                                own_club=own, controls=json.loads(q.get("controls", ["{}"])[0]),
+                                model="matchlab")
             if a.get("error"):
                 return self._send(a, 404)
             a["instructions"] = manager.instructions(a)
+            ranks = world.for_rose(ROSE)
+            by_addr = {"0x%x" % x.address: x for x in ROSE.players}
+            for row in a["slots"] + a["shape"]:
+                pl = by_addr.get(row.get("addr"))
+                if pl:
+                    row["world"] = ranks.natural(pl)
+                    row["tactical_world"] = ranks.summary(pl, next(s for s in a["analysis_shape"] if s[0] == row["slot"]), model=a["model"])
+            club_addr = ROSE.u64(addr + 48)
+            club_uid = int.from_bytes(ROSE.read_at(club_addr + 12, 4), 'little') if club_addr else addr
+            career = q.get('career', ['Default career'])[0].strip()[:100] or 'Default career'
+            a['scope'] = f'{ROSE.build.name.split()[0]}:{club_uid}:{career}'
+            a['snapshot_stamp'] = ROSE.loaded_at
+            a['game_date'] = str(ROSE.today())
+            a['profiles'] = selection.PROFILES
+            a['research_profile'] = matchlab.PROFILE
+            a['history'] = history.record(a['scope'] + ':' + matchlab.PROFILE['id'], ROSE.loaded_at, a['game_date'], a['squad'],
+                                           [m['title'] for m in a['instructions']])
             return self._send(a)
+
+        if p == '/api/plan':
+            addr = int(q.get('team', ['0'])[0], 0)
+            if not any(p.team_addr == addr for p in ROSE.players):
+                raise ValueError('Select a loaded club before evaluating a plan.')
+            return self._send(planning.evaluate(json.loads(q.get('entries', ['[]'])[0]), ROSE.finance(addr),
+                                               q.get('include_sales', ['false'])[0] == 'true',
+                                               float(q.get('reserve', ['0'])[0])))
 
         if p == "/api/advice":
             return self._send(advice())
@@ -277,25 +409,25 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(density())
 
         if p == "/api/players":
-            rows = decorate(ROSE.scored(GAME_YEAR))
-            pos = (q.get("pos") or [""])[0]
-            if pos:
-                rows = [r for r in rows if pos in r["pos"].split("/")]
-            maxage = int((q.get("maxage") or [99])[0])
-            rows = [r for r in rows if r["age"] <= maxage]
-            minca = int((q.get("minca") or [0])[0])
-            rows = [r for r in rows if r["ca"] >= minca]
-            term = (q.get("uid") or [""])[0].strip()
-            if term:
-                low = term.lower()
-                rows = [r for r in rows
-                        if str(r["uid"]).startswith(term)
-                        or (r.get("name") and low in r["name"].lower())
-                        or (r.get("full_name") and low in r["full_name"].lower())]
-            sort = (q.get("sort") or ["rose"])[0]
-            rows.sort(key=lambda r: -r.get(sort, 0) if isinstance(r.get(sort), (int, float)) else 0)
-            limit = int((q.get("limit") or [80])[0])
-            return self._send({"total": len(rows), "rows": rows[:limit]})
+            result = SCOUTING.search(ROSE, {k: v[0] for k, v in q.items()}, BOOK.get)
+            ranks = world.for_rose(ROSE)
+            by_addr = {x.address: x for x in ROSE.players}
+            for row in result['rows']:
+                position = row["meta_pos"]
+                row["world"] = (ranks.summary(by_addr[row["address"]], world.position_slot(position), tactical=False)
+                                if position else None)
+                # Preserve the existing recruitment chart's highlighted picks.
+                player = by_addr[row['address']]
+                known = (all(row[k] is not None for k in ('ca', 'pa', 'age')) and
+                         0 < player.reputation_current <= 10000 and len(ROSE._inv) >= 2)
+                row['market_known'] = known
+                if known:
+                    market_ca = ROSE.expected_ca(player.reputation_current)
+                    projected = ROSE.project(player.ca, player.pa, row['age'])
+                    row.update(rep=player.reputation_current, market_ca=market_ca,
+                               projected=projected, surplus=projected-market_ca,
+                               role=engine.best_role(player)[0])
+            return self._send(result)
 
         if p.startswith("/api/player/"):
             # Accept a record address (0x...) or a uid. Prefer the address: FM
@@ -316,21 +448,45 @@ class Handler(BaseHTTPRequestHandler):
             if not pl:
                 return self._send({"error": "no such player"}, 404)
             role, rscore = engine.best_role(pl)
+            # Detail ratings must use the same phases as the selected analysis.
+            team_key = (q.get("team") or [""])[0]
+            selected = (q.get("tactic") or [""])[0]
+            detail_shape = manager.ROSE_SHAPE
+            if team_key:
+                try:
+                    detail_team = int(team_key, 16) if team_key.startswith("0x") else int(team_key)
+                    presets, _ = tactic_config.load_for(ROSE, detail_team)
+                    if selected.startswith("config:"):
+                        detail_shape = next((t["shape"] for t in presets if t["index"] == selected), [])
+                    elif selected.isdigit():
+                        saved = next((t for t in tactic.for_team(ROSE, detail_team)
+                                      if t["index"] == int(selected)), None)
+                        detail_shape = tactic.derive_shape(saved) if saved else []
+                    elif not selected and presets:
+                        detail_shape = presets[0]["shape"]
+                except ValueError:
+                    return self._send({"error": "bad team key"}, 400)
             return self._send({
-                "uid": pl.uid, "name": BOOK.get(pl.uid) or pl.name,
+                "uid": pl.uid, "key": selection.player_key(pl), "club": pl.club, "name": BOOK.get(pl.uid) or pl.name,
                 "full_name": pl.full_name, "common_name": pl.common_name,
                 "addr": "0x%x" % pl.address, "ca": pl.ca, "pa": pl.pa,
-                "dob": str(pl.dob), "age": GAME_YEAR - pl.dob.year if pl.dob else None,
+                "dob": str(pl.dob), "age": (ROSE.today().year - pl.dob.year -
+                    ((ROSE.today().month, ROSE.today().day) < (pl.dob.month, pl.dob.day))) if pl.dob else None,
                 "height": pl.height_cm, "rep_home": pl.reputation_home,
                 "rep_current": pl.reputation_current, "rep_world": pl.reputation_world,
                 "rep_expected": int(ROSE.expected_rep(pl.ca)),
-                "value": pl.value or None,
+                "value": (pl.value or None) if pl.team_addr else 0,
                 "wage": pl.wage, "expiry": str(pl.contract_expiry) if pl.contract_expiry else None,
                 "positions": pl.positions, "attributes": pl.attributes, "raw": pl.raw,
                 "role": role, "role_score": rscore,
                 "roles": {r: engine.role_score(pl, r) for r in engine.ROLES},
+                "natural_world": world.for_rose(ROSE).natural_positions(pl),
+                "tactical_world": [s for slot in (detail_shape or [])
+                                   if (s := world.for_rose(ROSE).summary(pl, slot, model="matchlab"))],
+                "slot_explanations": [{"slot": slot[0], **selection.explain(pl, slot, "matchlab")} for slot in (detail_shape or [])],
                 "meta": {pos: engine.meta_score(pl, pos)
-                         for pos in list(engine.weights.POSITION_WEIGHTS) + ["GK"]},
+                         for pos in engine.ratings.POSITION_WEIGHTS},
+                "research": matchlab.describe(pl.raw, pl.positions),
                 "person": {a: pl.attributes.get(a) for a in fm26.PERSON_ATTRIBUTES},
                 "flags": engine.filter_fails(pl),
                 "hidden": sorted(fm26.HIDDEN),
@@ -346,7 +502,8 @@ def main():
     print("  Rose-bot is running at %s" % url)
     print("  Leave this window open. Ctrl+C to stop.")
     print("=" * 58)
-    threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    if os.environ.get('ROSE_NO_BROWSER') != '1':
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
