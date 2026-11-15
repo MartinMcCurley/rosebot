@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Project Board"
+  short_description: "Manage MartinMcCurley's project board"
+  default_prompt: "Use $github-project-board to inspect our project board and make the requested item updates."

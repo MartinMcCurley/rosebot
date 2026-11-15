@@ -1,0 +1,4 @@
+interface:
+  display_name: "Commit and Sync Work"
+  short_description: "Preserve WIP, group commits, and sync main"
+  default_prompt: "Use $commit-and-sync-work to commit all intended work in logical groups and sync work and main without losing changes."
