@@ -117,11 +117,10 @@ const Workspace = window.Workspace = (() => {
   }
   function renderClubSquad(){
     const a=STATE.analysis;
-    $('#clubSquad').innerHTML=`<p class="muted">Players in the selected team and the club's other teams in the loaded save. Selection labels refer to Rosebot's recommendations.</p><div class="club-squad-controls"><label>Sort by<select id="clubSquadSort"><option value="meta">Match Lab: highest first</option><option value="name">Name: A to Z</option><option value="age">Age: youngest first</option><option value="ca">Current ability</option><option value="pa">Potential ability</option></select></label></div><p id="clubSquadCount" role="status" aria-live="polite"></p><div class="table-scroll club-squad-scroll" tabindex="0" role="region" aria-label="All club players"><table class="club-squad-table"><caption class="sr-only">Club players and Rosebot selection</caption><thead><tr><th scope="col">Player</th><th scope="col">Positions</th><th scope="col">Age</th><th scope="col">Match Lab</th><th scope="col">CA</th><th scope="col">PA</th><th scope="col">Selection fit</th><th scope="col">Wage / week</th><th scope="col">Selection</th></tr></thead><tbody id="clubSquadRows"></tbody></table></div>`;
+    $('#clubSquad').innerHTML=`<p class="muted">Players in the selected team and the club's other teams in the loaded save. Selection labels refer to Rosebot's recommendations.</p><div class="club-squad-controls"><p class="muted">Click a column heading to sort; click again to reverse.</p></div><p id="clubSquadCount" role="status" aria-live="polite"></p><div class="table-scroll club-squad-scroll" tabindex="0" role="region" aria-label="All club players"><table class="club-squad-table" data-sort-default="3"><caption class="sr-only">Club players and Rosebot selection</caption><thead><tr><th scope="col">Player</th><th scope="col">Positions</th><th scope="col">Age</th><th scope="col">Match Lab</th><th scope="col">CA</th><th scope="col">PA</th><th scope="col">Selection fit</th><th scope="col">Wage / week</th><th scope="col">Selection</th></tr></thead><tbody id="clubSquadRows"></tbody></table></div>`;
     const squadHost=$('#clubSquad'),sidebar=e('aside','table-sidebar','<h2>Players</h2>'),main=e('div','table-main'),desk=e('div','squad-desk');
     const intro=squadHost.querySelector('p');sidebar.append(squadHost.querySelector('.club-squad-controls'),intro);main.append($('#clubSquadCount'),squadHost.querySelector('.club-squad-scroll'));main.querySelector('#clubSquadCount').className='table-status';desk.append(sidebar,main);squadHost.replaceChildren(desk);
     const squadControls=sidebar.querySelector('.club-squad-controls');
-    $('#clubSquadSort').value=clubFilters.sort;
     const starters=new Map(a.shape.filter(s=>s.addr).map(s=>[s.addr,s.slot]));
     const backups=new Map(a.shape.filter(s=>s.backup_addr).map(s=>[s.backup_addr,s.slot]));
     const players=a.club_squad||a.squad.map(p=>({...p,selected_team:true}));
@@ -133,7 +132,7 @@ const Workspace = window.Workspace = (() => {
       $('#clubSquadRows').querySelectorAll('[data-club-player]').forEach(b=>b.onclick=()=>openPlayer(b.dataset.clubPlayer));
     }
     desks.squad=FilterDesk.mount(sidebar,{id:'squad',title:'Players',fields:[...FilterDesk.playerFields(),{key:'selection',label:'Selection',type:'select',group:'Availability',options:[['selected','Selected team'],['other','Other club teams'],['xi','Starting XI'],['outside','Outside starting XI']]}],quick:playerQuick(),onChange:draw}); sidebar.append(squadHost.querySelector('.club-squad-controls')||squadControls);
-    $('#clubSquadSort').onchange=event=>{clubFilters.sort=event.target.value;draw()};draw();
+    draw();
   }
   function setPin(sid,kind,key){const c=controls();for(const group of ['pins','backups'])for(const slot of Object.keys(c[group]))if(c[group][slot]===key&&key)delete c[group][slot];if(key){c[kind][sid]=key;c.excluded=c.excluded.filter(k=>k!==key)}else delete c[kind][sid];persist();$('#mgo').click()}
   function renderSquad(){const a=STATE.analysis,c=controls();const opts=(sid,kind)=>'<option value="">Automatic selection</option>'+a.candidates[sid].filter(r=>r.eligible||c[kind][sid]===r.key).map(r=>`<option value="${esc(r.key)}" ${c[kind][sid]===r.key?'selected':''}>${esc(r.name)} · ${r.fit.toFixed(2)}</option>`).join('');

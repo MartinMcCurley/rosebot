@@ -35,6 +35,19 @@ class SearchTests(unittest.TestCase):
     def search(self, players, **query):
         return scouting.search(players, TODAY, query)
 
+    def test_world_rank_and_position_sort_before_pagination(self):
+        ps=[player(1), player(2), player(3)]
+        ps[0].raw={a:80 for a in scouting.ATTRIBUTES}
+        ps[1].raw={a:70 for a in scouting.ATTRIBUTES}
+        ps[2].raw={a:60 for a in scouting.ATTRIBUTES}
+        result=self.search(ps,sort='world',direction='desc',limit='1')
+        self.assertEqual(result['rows'][0]['uid'],3)
+        result=self.search(ps,sort='world',direction='asc',limit='1',offset='1')
+        self.assertEqual(result['rows'][0]['uid'],2)
+        ps[2].positions={'GK':20}
+        result=self.search(ps,sort='pos',direction='asc',limit='1')
+        self.assertEqual(result['rows'][0]['uid'],3)
+
     def test_all_retained_records_including_unknowns_and_outside_recruitment_ages(self):
         ps = [player(1, dob=dt.date(2013, 1, 1)), player(2, dob=dt.date(1970, 1, 1)),
               player(3, dob=None, ca=0, pa=0, raw={})]
@@ -62,6 +75,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(self.search(ps,contract='expiring')['total'],1)
         self.assertEqual(self.search(ps,expiry_before='2027-01-01')['total'],2)
         self.assertEqual(self.search(ps,club='ran')['total'],3)
+        self.assertEqual(self.search([player(9,club='Ranger')],club='Rangers')['total'],1)
 
     def test_paging_sort_unknown_last_and_duplicate_uid(self):
         ps=[player(i,wage=i*10) for i in range(1,7)]

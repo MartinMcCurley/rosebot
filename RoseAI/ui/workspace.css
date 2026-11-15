@@ -50,3 +50,8 @@
 #clubRecruitment>.grp{margin-top:24px}#clubRecruitment:empty::before{content:'No recruitment tables for this analysis.';color:var(--muted)}
 @media(max-width:1050px){.workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-columns{grid-template-columns:1fr}}
 @media(max-width:700px){.workspace-card{padding:20px 16px}.workspace-card>h2{font-size:27px}.workspace-settings{padding:20px 16px 0}.workspace-settings label{width:100%}.workspace-settings input{width:100%}.workspace-view #mout .tactical-grid,.workspace-view #mout .division-grid{padding:20px 16px}.workspace-dialog{padding:20px 16px}.workspace-metrics .tile{padding:12px}.workspace-metrics .v{font-size:21px}.workspace-nav{margin-bottom:16px}.dialog-title h2{font-size:24px}.dismissed-row{align-items:start;flex-wrap:wrap}}
+/* Table headings are controls, including on dynamically rendered panels. */
+.table-sort-button{font:inherit;color:inherit;background:transparent;border:0;padding:8px 3px;cursor:pointer;text-align:inherit;white-space:nowrap}
+.table-sort-button:hover{color:var(--accent,#77aaff);text-decoration:underline}
+.table-sort-button:focus-visible{outline:2px solid var(--accent,#77aaff);outline-offset:2px}
+.club-picker{position:relative}.club-picker label{display:grid;gap:5px}.club-choices{max-height:260px;overflow:auto;border:1px solid var(--grid);background:var(--surface-2);padding:4px}.club-choices button{display:block;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:8px;cursor:pointer}.club-choices button:hover,.club-choices button:focus{background:var(--blue-bg);outline:1px solid var(--s1)}

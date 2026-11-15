@@ -20,11 +20,12 @@ const Staff = (() => {
       {key:'job',label:'Staff role',type:'select',group:'Staff role',options:[]},
       ...['age','ca','pa'].map(k=>FilterDesk.range(k,k==='age'?'Age':k.toUpperCase(),k==='age'?100:200)),
       FilterDesk.range('wage','Wage / week',100000000,'Financial'),
-      {key:'club',label:'Club',type:'select',group:'Origin & club',options:[['__mine__','My club'],['__free__','Unattached']]},
+      {key:'club',label:'Club',type:'club',group:'Origin & club',options:[['__mine__','My club'],['__free__','Unattached']]},
       {key:'nationality',label:'Nationality',type:'text',group:'Origin & club'},
       {key:'contract',label:'Contract',type:'select',group:'Availability',options:[['expiring','Ends within 12 months'],['contracted','Has contract']]},
       ...attrs.map(a=>FilterDesk.range('attr:'+a,a,20,'Staff attributes'))
-    ],quick:[{label:'My club',state:()=>({club:'__mine__'})},{label:'Unattached',state:()=>({club:'__free__'})},{label:'End of contract',state:()=>({contract:'expiring'})}],note:'Contract windows use the staff snapshot date. Unknown values do not pass active ranges.'});
+    ],quick:[{label:'Rangers',state:()=>({club:'__mine__'})},{label:'Celtic',state:()=>({club:payload?.clubs.find(c=>/^celtic(?: fc)?$/i.test(c))||'Celtic FC'})},{label:'Unattached',state:()=>({club:'__free__'})},{label:'End of contract',state:()=>({contract:'expiring'})}],note:'Contract windows use the staff snapshot date. Unknown values do not pass active ranges.'});
+    if(!Object.keys(desk.state).length)desk.set({club:'__mine__'},false);
     $('#staffView').onchange=()=>{sort=sets[$('#staffView').value][0];direction='desc';reset()};
     $('#staffReload').onclick=()=>load();
     $('#staffPrevious').onclick=()=>{page=Math.max(0,page-1);load()};
@@ -42,7 +43,7 @@ const Staff = (() => {
       if(!response.ok)throw Error(d.error||'Staff could not be loaded.');
       if(!d.available)throw Error(d.message);
       payload=d;page=d.page;loadedTeam=team;
-      desk.options('club',[['__mine__','My club'],['__free__','Unattached'],...d.clubs.map(c=>[c,c])]);
+      desk.options('club',[['__mine__','Rangers'],...d.clubs.filter(c=>/^celtic(?: fc)?$/i.test(c)).map(c=>[c,'Celtic']),['__free__','Unattached'],...d.clubs.filter(c=>!/^celtic(?: fc)?$/i.test(c)).map(c=>[c,c])]);
       desk.options('job',d.jobs.map(j=>[j,j]));
       $('#staffStatus').textContent=`${d.total.toLocaleString()} of ${d.population.toLocaleString()} staff`;
       $('#staffDate').textContent=`Staff snapshot: ${d.source.date||'date unknown'}${d.live_date?' · Live players: '+d.live_date:''}${d.date_mismatch?' · Different snapshot dates':''}`;

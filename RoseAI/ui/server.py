@@ -309,7 +309,7 @@ class Handler(BaseHTTPRequestHandler):
             if urlparse(self.path).path.startswith('/api/lab/'):
                 return self._send(experiment_api.get(urlparse(self.path).path, parse_qs(urlparse(self.path).query)))
             # Readers get one consistent population; status remains available during attach.
-            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico'):
+            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico', '/tables.js'):
                 return self._get()
             with ROSE.lock:
                 return self._get()
@@ -323,7 +323,7 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         p = u.path
 
-        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css"):
+        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css", "/tables.js"):
             path = os.path.join(HERE, p.lstrip("/") if p.endswith(('.js', '.css', '.ico')) else "index.html")
             with open(path, "rb") as f:
                 body = f.read()

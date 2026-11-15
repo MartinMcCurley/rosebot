@@ -13,7 +13,7 @@ import recruitment
 
 fm26 = engine.fm26
 ATTRIBUTES = tuple(fm26.ATTRIBUTES + fm26.PERSON_ATTRIBUTES)
-SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'value', 'wage',
+SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'value', 'wage', 'pos', 'world',
          'expiry', 'similarity', 'scout_rating', 'recruitment_score', 'commitment'} | set(ATTRIBUTES)
 SIMILARITY_NOTE = (
     'Rosebot similarity estimate, not Genie Scout\'s algorithm: 100 means matching '
@@ -88,10 +88,14 @@ class SearchIndex:
         if self.players is not rose.players or self.stamp != rose.loaded_at:
             self.players, self.stamp = rose.players, rose.loaded_at
             self.scores = {}
-        return search(rose.players, rose.today(), query, name_override, self.scores)
+        ranks = None
+        if query.get('sort') == 'world':
+            import world
+            ranks = world.for_rose(rose)
+        return search(rose.players, rose.today(), query, name_override, self.scores, ranks)
 
 
-def search(players, today, q, name_override=lambda uid: None, scores=None):
+def search(players, today, q, name_override=lambda uid: None, scores=None, ranks=None):
     """q contains scalar query-string values. Filter first, paginate last."""
     config = recruitment.settings(q)
     ranges = {field: bounds(q, lower, upper, maximum) for field, lower, upper, maximum in (
@@ -153,6 +157,9 @@ def search(players, today, q, name_override=lambda uid: None, scores=None):
     elif sort == 'similarity':
         raise ValueError('Choose a reference player before sorting by similarity.')
     term, club = q.get('uid', '').strip().casefold(), q.get('club', '').strip().casefold()
+    # The memory reader exposes the abbreviated "Ranger" label in this save.
+    if club in ('rangers', 'rangers fc'):
+        club = 'ranger'
     results = []
     for p in players:
         if reference is not None and p.address == reference.address:
@@ -193,6 +200,12 @@ def search(players, today, q, name_override=lambda uid: None, scores=None):
             if scores is not None:
                 scores[score_key] = (mp, score)
         row.update(meta_pos=mp, meta=score if mp else None)
+        if sort == 'world':
+            import world
+            if ranks is None:
+                ranks = world.Rankings(players, today)
+            rank = ranks.summary(p, world.position_slot(mp), tactical=False) if mp else None
+            row['world'] = rank['rank'] if rank else None
         if not in_range(row['meta'], ranges['meta']):
             continue
         row.update(recruitment.evaluate(p, row, config, explain=False))
