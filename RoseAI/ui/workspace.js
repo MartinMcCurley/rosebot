@@ -32,28 +32,30 @@ const Workspace = window.Workspace = (() => {
   function resetPending(){STATE.analysisRequest=(STATE.analysisRequest||0)+1;STATE.playerRequest=(STATE.playerRequest||0)+1;STATE.analysis=null;planRequest++;clubFilters={search:'',group:'all',sort:'meta'};$('#clubSquad').textContent='Analyse this club to see all its players.';$('#drawer').classList.remove('open');$('#candidateDialog').close();$('#dismissDialog').returnValue='cancel';$('#dismissDialog').close();$('#overviewContent').textContent='Analyse this club to see its squad and budget.';for(const id of ['clubRecruitment','targetCards','mout','squadTools','transferPlan','shortlistContent','comparisonContent','dismissedContent','historyContent'])$('#'+id).replaceChildren();notice('');renderSaved();}
   function analysisQuery(){savePreferences();return '&'+new URLSearchParams({controls:JSON.stringify(controls()),model:$('#ratingModel').value,career:$('#careerName').value.trim()||'Default career'})}
   function changeView(name){
-    const names=['squad','staff','search','overview','tactics','recruitment','shortlist','history'];currentView=names.includes(name)?name:'squad';
+    const names=['squad','staff','search','overview','tactics','recruitment','shortlist','history','experiments'];currentView=names.includes(name)?name:'squad';
     document.querySelectorAll('.workspace-view').forEach(n=>n.hidden=n.dataset.view!==currentView);
     document.querySelectorAll('[data-nav]').forEach(n=>{n.classList.toggle('on',n.dataset.nav===currentView);n.setAttribute('aria-current',n.dataset.nav===currentView?'page':'false')});
     if(STATE.status){
       $('.app-setup').hidden=!STATE.status.attached;
-      if(!STATE.status.attached){$('#dash').hidden=currentView!=='staff';$('#splash').hidden=currentView==='staff';}
+      if(!STATE.status.attached){$('#dash').hidden=!['staff','experiments'].includes(currentView);$('#splash').hidden=['staff','experiments'].includes(currentView);}
     }
     savePreferences();
     if(currentView==='shortlist')renderSaved();
     if(currentView==='staff')Staff.load();
+    if(currentView==='experiments')Experiments.show();
   }
   function card(title,content=''){return e('section','workspace-card',`<h2>${esc(title)}</h2>${content}`)}
   function init(){
     const dash=$('#dash'),tiles=$('#tiles'),mcard=$('#mcard'),market=$('#feed').closest('.card'),chart=$('#chart').closest('.card'),search=$('#rows').closest('.card'),oldGrid=dash.querySelector('.grid');
-    const nav=e('nav','workspace-nav');nav.setAttribute('aria-label','Workspace');nav.innerHTML=[['squad','Players'],['staff','Staff'],['search','Search'],['overview','Analysis'],['tactics','Tactics'],['recruitment','Recruitment'],['shortlist','Shortlist'],['history','Changes']].map(([key,label])=>`<button class="btn ghost" data-nav="${key}">${label}</button>`).join('');dash.prepend(nav);
+    const nav=e('nav','workspace-nav');nav.setAttribute('aria-label','Workspace');nav.innerHTML=[['squad','Players'],['staff','Staff'],['search','Search'],['overview','Analysis'],['tactics','Tactics'],['recruitment','Recruitment'],['shortlist','Shortlist'],['history','Changes'],['experiments','Experiments']].map(([key,label])=>`<button class="btn ghost" data-nav="${key}">${label}</button>`).join('');dash.prepend(nav);
     nav.querySelectorAll('button').forEach(b=>b.onclick=()=>changeView(b.dataset.nav));
     const notification=e('p','workspace-notice');notification.id='workspaceNotice';notification.hidden=true;notification.setAttribute('role','status');dash.prepend(notification);
     document.querySelector('.bar').insertBefore(nav,$('#attach'));
     const setupDetails=e('details','app-setup','<summary>Club, tactic & selection settings</summary>');mcard.before(setupDetails);setupDetails.append(mcard);
     const setup=e('div','workspace-settings',`<label>Career <input id="careerName" maxlength="100" value="${esc(saved.preferences.career||'Default career')}"></label><span>Selection: <strong>Match Lab 13b</strong></span><input id="ratingModel" type="hidden" value="matchlab"><span>Use a different career name for each save.</span>`);mcard.querySelector('.filters').before(setup);
     $('#ratingModel').value='matchlab';mcard.querySelector('h2').textContent='Club & analysis';mcard.querySelector('.sub').textContent='Choose a club, a configured tactic using Match Lab 13b. Your decisions are saved locally for this career.';
-    const views={};for(const name of ['squad','staff','search','overview','tactics','recruitment','shortlist','history']){views[name]=e('div','workspace-view');views[name].dataset.view=name;dash.append(views[name]);}
+    const views={};for(const name of ['squad','staff','search','overview','tactics','recruitment','shortlist','history','experiments']){views[name]=e('div','workspace-view');views[name].dataset.view=name;dash.append(views[name]);}
+    Experiments.init(views.experiments);
     views.overview.append(card('Your club','<div id="overviewContent">Attach to Football Manager and analyse your club to begin.</div>'));
     const diagnostics=e('details','workspace-card','<summary>Data source and diagnostics</summary>');diagnostics.append(tiles);views.overview.append(diagnostics);
     const decisions=e('details','workspace-card','<summary>Selection decisions: pin players, choose backups and mark unavailable</summary><div id="squadTools"></div>');decisions.id='selectionDecisions';views.squad.append(card('All club players','<div id="clubSquad">Analyse this club to see all its players.</div>'));views.tactics.append(decisions,$('#mout'));Staff.init(views.staff);
@@ -204,7 +206,7 @@ const Workspace = window.Workspace = (() => {
   }
   async function openSaved(p){try{const response=await fetch('/api/players?'+new URLSearchParams({uid:p.uid,limit:100})),result=await response.json();for(const row of result.rows||[]){const fresh=await fetchPlayer(row.addr);if(fresh.key===p.key){await openPlayer(row.addr);return}}notice('This saved player is not in the loaded population. His saved comparison remains available.')}catch(error){notice(error.message)}}
   function renderHistory(){const h=STATE.analysis.history;$('#historyContent').innerHTML=`<p>Career: ${esc($('#careerName').value)} · up to 30 snapshots stored on this computer. A new attach or update records the next snapshot. Changing a selection does not fabricate player development.</p><p>${h.baseline?'Baseline recorded. Update after the game advances to see changes.':'Compared with '+esc(h.previous_date)+'.'}</p>${h.changes.filter(p=>!desks.history||desks.history.test(p)).map(p=>`<details><summary>${esc(p.name)} · ${esc(p.kind)}</summary><ul>${Object.entries(p.changes).map(([k,v])=>`<li>${esc(k)}: ${esc(v.before??'Unknown')} → ${esc(v.after??'Unknown')}</li>`).join('')}${Object.entries(p.attributes||{}).map(([k,v])=>`<li>${esc(k)} (raw): ${esc(v.before??'Unknown')} → ${esc(v.after)}</li>`).join('')}</ul></details>`).join('')||(!h.baseline?'<p>No player changes match these filters.</p>':'')}<h3>New recommendations</h3><ul>${h.new_recommendations.map(n=>`<li>${esc(n)}</li>`).join('')||'<li>No new recommendations since the previous snapshot.</li>'}</ul><details><summary>Recorded snapshots (${h.snapshots.length})</summary><ul>${h.snapshots.map(s=>`<li>${esc(s.date)} · ${esc(new Date(s.captured*1000).toLocaleString())}</li>`).join('')}</ul></details>`}
-  return {showView:()=>changeView(currentView),refreshSaved:renderSaved,addFromSearch,scoutingScope:scope,init,render,savePreferences,restoreFilters,restoreTactic,analysisQuery,resetPending,notice,analysisError,showCandidates,playerActions};
+  return {experimentTargets:()=>data().shortlist,showView:()=>changeView(currentView),refreshSaved:renderSaved,addFromSearch,scoutingScope:scope,init,render,savePreferences,restoreFilters,restoreTactic,analysisQuery,resetPending,notice,analysisError,showCandidates,playerActions};
 })();
 Workspace.init();
 refresh().catch(error=>Workspace.notice('Could not load Rosebot: '+error.message));

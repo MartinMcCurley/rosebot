@@ -45,6 +45,13 @@ player unranked. Tactical selection, world ranks and recommendation quality use
 this model; there is no model switcher or legacy score comparison in the app.
 See [the model and its evidence](docs/matchlab_ratings.md).
 
+The **Experiments** workspace tests those recommendations with a local native
+FM Tactics Lab engine: two-phase tactic imports, paired XI comparisons,
+attribute and familiarity sweeps, and replacement-player trials. Inputs and
+seeds are frozen, results persist across interruptions, and evidence includes
+validation uncertainty. Research comparisons do not change the default ratings.
+See [setup, controls and current save-reader limitations](docs/experiments.md).
+
 The default Meta is the best attribute score among a player's natural positions
 (20 familiarity), with an established-position (15+) fallback if none are natural.
 Selecting a position in the player browser shows that position's attribute score.

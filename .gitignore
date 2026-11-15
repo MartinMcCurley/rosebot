@@ -32,3 +32,6 @@ desktop.ini
 
 # Local career snapshots
 /.rosebot/
+
+# Imported tactics can contain private career roster snapshots.
+/tactics/imported_*.json

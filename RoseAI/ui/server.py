@@ -27,6 +27,7 @@ import planning
 import history
 import scouting
 import staff
+import experiment_api
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # FMSuperScout uses 8765; keep the apps on separate ports.
@@ -253,6 +254,20 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if urlparse(self.path).path.startswith('/api/lab/'):
+            origin = self.headers.get('Origin')
+            if origin and origin != 'http://' + self.headers.get('Host', ''):
+                return self._send({'error': 'Same-origin request required.'}, 403)
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 32 * 1024 * 1024:
+                    raise ValueError('Experiment request must be 1 byte–32 MB.')
+                data = json.loads(self.rfile.read(length))
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a JSON object.')
+                return self._send(experiment_api.post(urlparse(self.path).path, data, ROSE))
+            except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError) as error:
+                return self._send({'error': str(error)}, 400)
         if urlparse(self.path).path == "/api/tactic-config":
             origin = self.headers.get("Origin")
             if origin and origin != "http://" + self.headers.get("Host", ""):
@@ -291,6 +306,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            if urlparse(self.path).path.startswith('/api/lab/'):
+                return self._send(experiment_api.get(urlparse(self.path).path, parse_qs(urlparse(self.path).query)))
             # Readers get one consistent population; status remains available during attach.
             if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico'):
                 return self._get()
@@ -306,7 +323,7 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         p = u.path
 
-        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico"):
+        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css"):
             path = os.path.join(HERE, p.lstrip("/") if p.endswith(('.js', '.css', '.ico')) else "index.html")
             with open(path, "rb") as f:
                 body = f.read()
