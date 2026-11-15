@@ -55,6 +55,13 @@ OFF_REP_WORLD = 610      # u16
 OFF_CA = 612             # u16, 0..200
 OFF_PA = 614             # u16, 0..200
 OFF_VALUE = 564          # u32, transfer value in the save's currency
+                         # ...and the ASKING PRICE: FM26's Hidden > Asking Price
+                         # column matched +564 within 2% for 14 of 14 players on
+                         # 11 Sept 2026 (the display rounds to 500 / 5,000 / 25,000)
+OFF_NATION = 752         # -> db::NATION, the player's nationality. 3,000 of 3,000
+                         # players point at an object with the same vtable as
+                         # CLUB+216. The only NATION pointer in the record, so a
+                         # second nationality is not stored here.
 OFF_UID = 660            # u32 unique id (repeated at 664)
 OFF_UID2 = 664
 OFF_FIRST_NAME = 728     # ptr -> obj; [obj+0] -> (string record + 12)
@@ -93,6 +100,13 @@ OFF_CL_CITY = 248        # -> db::CITY
 OFF_CL_NAME = 256        # FM's SHORT name, <= ~7 chars: RAN, MCI, ARS, Celtic
 OFF_CL_STADIUM = 320     # -> db::STADIUM
 OFF_CL_FINANCE = 336     # -> db::CLUB_FINANCE
+
+# db::NATION. Text fields are one pointer to a u32 length and UTF-8 bytes; read
+# them with read_text, not read_name (which follows one more hop). Found
+# 11 Sept 2026: England/ENG/English, Scotland/SCO/Scottish, Italy/ITA/Italian.
+OFF_N_NAME = 24          # "England"
+OFF_N_CODE = 40          # "ENG"
+OFF_N_NATIONALITY = 48   # "English"
 
 # db::CLUB_FINANCE. Decoded 2026-09-10 against Celtic's Recruitment Budgets
 # screen: transfer budget 5,000,000 (current and original, spent 0), wage
@@ -296,6 +310,24 @@ def decode_dob(packed: int):
         return None
 
 
+def read_text(read, address):
+    """Follow ONE pointer to a u32 length and UTF-8 text (db::NATION fields)."""
+    a = int.from_bytes(read(address, 8) or b"", "little")
+    if not (0x10000000000 < a < 0x7FF000000000):
+        return None
+    head = read(a, 4)
+    if len(head) < 4:
+        return None
+    n = int.from_bytes(head, "little")
+    if not (0 < n <= 60):
+        return None
+    raw = read(a + 4, n)
+    try:
+        return raw.decode("utf-8") if len(raw) == n else None
+    except UnicodeDecodeError:
+        return None
+
+
 def read_name(read, address):
     """Follow a name pointer to its text. `read(addr, n) -> bytes`.
 
@@ -359,9 +391,11 @@ class Player:
     wage: "int | None" = None
     contract_expiry: "dt.date | None" = None
     contract_addr: int = 0
+    nation_addr: int = 0                             # -> db::NATION
     positions: dict = field(default_factory=dict)   # name -> 1..20
     raw: dict = field(default_factory=dict)         # name -> 1..100
     attributes: dict = field(default_factory=dict)  # name -> 1..20
+    gender: "str | None" = None  # men / women; unknown is never assumed men
 
     def age(self, as_of: "dt.date | None" = None):
         """FM does not store age; it derives it from the DOB, so we do too.
@@ -399,7 +433,7 @@ class Player:
             "/".join(self.natural_positions) or "-")
 
 
-def parse_record(data: bytes, address: int = 0) -> Player:
+def parse_record(data: bytes, address: int = 0, gender_offset: int | None = None) -> Player:
     """Turn a 968-byte db::ACTUAL_PLAYER record into a Player."""
     if len(data) < RECORD_SIZE:
         raise ValueError("need %d bytes, got %d" % (RECORD_SIZE, len(data)))
@@ -423,6 +457,8 @@ def parse_record(data: bytes, address: int = 0) -> Player:
         raw[n] = v * 5        # put on the same 1..100 scale as everything else
     return Player(
         address=address,
+        gender=("women" if data[gender_offset] & 0x10 else "men")
+               if gender_offset is not None else None,
         uid=u32(OFF_UID),
         ca=u16(OFF_CA),
         pa=u16(OFF_PA),
@@ -434,6 +470,7 @@ def parse_record(data: bytes, address: int = 0) -> Player:
         value=u32(OFF_VALUE),
         team_addr=u64(OFF_TEAM_PTR),
         contract_addr=u64(OFF_CONTRACT_PTR),
+        nation_addr=u64(OFF_NATION),
         positions=dict(zip(POSITIONS, pos)),
         raw=raw,
         attributes=shown,

@@ -103,7 +103,8 @@ psapi.GetModuleInformation.argtypes = [
     wt.HANDLE, wt.HMODULE, POINTER(MODULEINFO), wt.DWORD
 ]
 
-FM_NAMES = {"fm.exe", "fm2026.exe", "fm26.exe", "footballmanager2026.exe"}
+FM_NAMES = {"fm.exe", "fm2026.exe", "fm26.exe", "footballmanager2026.exe",
+            "fm27.exe", "fm2027.exe", "footballmanager2027.exe"}
 
 
 # ---------------------------------------------------------------- processes

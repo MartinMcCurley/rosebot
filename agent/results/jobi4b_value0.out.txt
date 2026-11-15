@@ -1,0 +1,47 @@
+### job=jobi4b_value0 rc=0 elapsed=35.4s finished=2026-09-11 03:55:46
+players at a club: 37304, value 0: 6698 (18.0%)
+with attributes loaded: 37296, value 0: 6690
+value 0 by age: [(15, 1337), (16, 156), (17, 340), (18, 882), (19, 658), (20, 353), (21, 284), (22, 245), (23, 166), (24, 189), (25, 151), (26, 156), (27, 158), (28, 130), (29, 143), (30, 1342)]
+value 0 by CA band: [(0, 266), (20, 1220), (40, 2274), (60, 1905), (80, 873), (100, 134), (120, 18)]
+value 0, top clubs: [(None, 961), ('SAL', 30), ('SAFC', 26), ('MON', 25), ('EFFC', 25), ('EDI', 24), ('BRE', 24), ('WEL', 23), ('NEW', 22), ('PDera', 22), ('BarHon', 21), ('SOMMAR', 21), ('Cray V', 21), ('SOU', 21), ('AVL', 19)]
+CA 130+ at a club with value 0: [('Toma Bašić', 'SCO', 29), ('Dan Neil', 'SUN', 24), ('Riccardo Sottil', 'USL', 26), ('Tyrell Malacia', 'MID', 26), ('Giovanni Simeone', 'Torino', 30)]
+
+examples:
+   Max Thompson       NEW   age 21 CA 96 value 0 wage 1000 expiry 2026-06-30 rep 4491
+   Lakyle Samuel      MCI   age 19 CA 103 value 0 wage 3000 expiry 2026-06-30 rep 4480
+   Jaydan Kamason     MUN   age 19 CA 100 value 0 wage 1000 expiry 2026-06-30 rep 4689
+   Tyler Fredricson   SWA   age 20 CA 102 value 0 wage 1000 expiry 2026-06-30 rep 5028
+   Prince Cissé       LIV   age 17 CA 84 value 0 wage 305 expiry 2026-06-30 rep 3622
+   Lewis Dobbie       EKI   age 20 CA 88 value 0 wage 300 expiry 1900-01-02 rep 3885
+
+=== Rose Bot's recommendations for HOR ===  market {'nation': 'ENG', 'nationalities': ['ENG', 'IRL', 'NIR', 'SCO', 'WAL']}
+  GK (no cover):
+     Harry Stone              free      SCO  age 23 CA  96 PA 114 asking 0       wage None  rep 4267
+     Nathan Shepperd          free      WAL  age 24 CA  94 PA 110 asking 0       wage None  rep 4537
+     Cameron Plain            free      ENG  age 23 CA  85 PA 120 asking 0       wage None  rep 4240
+  DC (hole):
+     Leon King                free      SCO  age 21 CA 101 PA 118 asking 0       wage None  rep 4423
+     Liam Gordon              free      SCO  age 29 CA 103 PA 120 asking 0       wage None  rep 4461
+     Luke Kenny               free      SCO  age 21 CA  85 PA 117 asking 0       wage None  rep 4100
+  DCR (hole):
+     Shadrach Ogie            free      IRL  age 23 CA  86 PA 120 asking 0       wage None  rep 4338
+     Connor McAvoy            free      SCO  age 23 CA  84 PA 107 asking 0       wage None  rep 3735
+     Daniel Finlayson         free      NIR  age 24 CA  90 PA  96 asking 0       wage None  rep 4166
+  WBL (no cover):
+     Charlie Reilly           free      SCO  age 23 CA 102 PA 120 asking 0       wage None  rep 4941
+     Lewis Stewart            free      SCO  age 18 CA  83 PA 100 asking 0       wage None  rep 3631
+     Lewis Smith              free      SCO  age 25 CA  94 PA 102 asking 0       wage None  rep 4363
+  bargains:
+     Leon King                free      SCO  age 21 CA 101 PA 118 asking 0
+     Charlie Reilly           free      SCO  age 23 CA 102 PA 120 asking 0
+     Jay Henderson            free      SCO  age 23 CA  98 PA 115 asking 0
+     Ryan Duncan              free      SCO  age 21 CA  91 PA 115 asking 0
+     Harry Stone              free      SCO  age 23 CA  96 PA 114 asking 0
+     Roddy MacGregor          free      SCO  age 23 CA  91 PA 115 asking 0
+     Luke Kenny               free      SCO  age 21 CA  85 PA 117 asking 0
+     Lewis Stewart            free      SCO  age 18 CA  83 PA 100 asking 0
+  - Rose Bot has taken over HOR.
+  - Sign Harry Stone (None) — cover at GK
+  - Bid for Leon King (None) — to fix DC
+  - Bid for Shadrach Ogie (None) — to fix DCR
+  - Sign Charlie Reilly (None) — cover at WBL

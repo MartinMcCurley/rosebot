@@ -1,0 +1,37 @@
+### job=jobi5_loans rc=0 elapsed=35.4s finished=2026-09-11 03:59:19
+analyse 13.5s  squad rep 3326  wage headroom 5308
+
+=== loans in ===
+  GK   Joe Whitworth            CRY     ENG  age 21 CA 106 PA 125 meta  57.5 wage 2500  rank  30 club rep 7169
+  GK   Spike Brits              MCI     ENG  age 18 CA 103 PA 135 meta  56.0 wage 3000  rank  40 club rep 8480
+  GK   Max Thompson             NEW     ENG  age 20 CA  96 PA 114 meta  55.0 wage 1000  rank  32 club rep 7933
+  DC   Jun'ai Byfield           Spurs   ENG  age 16 CA 103 PA 168 meta  61.8 wage 3000  rank  47 club rep 7491
+  DC   Tayo Subuloye            CHE     ENG  age 17 CA  97 PA 130 meta  61.6 wage 3500  rank  43 club rep 7849
+  DC   Saheed Olagunju          Wolves  ENG  age 18 CA  93 PA 118 meta  61.1 wage 2653  rank  39 club rep 6769
+  DCR  Gavin Molloy             ABD     IRL  age 23 CA  97 PA 115 meta  60.2 wage 1200  rank  24 club rep 5438
+  DCR  Tom Atcheson             BLA     NIR  age 18 CA 110 PA 135 meta  59.3 wage 3238  rank  22 club rep 5897
+  DCR  Matthew Litherland       BLA     ENG  age 19 CA 109 PA 130 meta  59.3 wage 3326  rank  23 club rep 5897
+  WBL  Lucien Mahovo            NOR     ENG  age 20 CA 114 PA 140 meta  61.2 wage 1500  rank  25 club rep 5794
+  WBL  Somto Boniface           IPS     ENG  age 19 CA 104 PA 143 meta  61.0 wage 3992  rank  31 club rep 6656
+  WBL  Tayo Adaramola           CRY     IRL  age 21 CA  98 PA 132 meta  59.7 wage 5000  rank  33 club rep 7169
+
+=== buys ===
+  GK (no cover): [('Harry Stone', 'free', 96), ('Nathan Shepperd', 'free', 94), ('Cameron Plain', 'free', 85)]
+  DC (hole): [('Leon King', 'free', 101), ('Liam Gordon', 'free', 103), ('Luke Kenny', 'free', 85)]
+  DCR (hole): [('Shadrach Ogie', 'free', 86), ('Connor McAvoy', 'free', 84), ('Daniel Finlayson', 'free', 90)]
+  WBL (no cover): [('Charlie Reilly', 'free', 102), ('Lewis Stewart', 'free', 83), ('Lewis Smith', 'free', 94)]
+
+=== cards ===
+  [briefing] Rose Bot has taken over HOR.
+  [depth] Sign Harry Stone (free agent) — cover at GK
+  [buy] Sign Leon King (free agent) — to fix DC
+  [buy] Sign Shadrach Ogie (free agent) — to fix DCR
+  [depth] Sign Charlie Reilly (free agent) — cover at WBL
+  [loan-in] Loan in Joe Whitworth (CRY) — cover at GK
+         He is CRY's 30th-best player by ability, so he is not in their plans, and at 21 he needs games. A loan costs no fee - the cost is his wage. CRY pay him £2.5K a week and will ask you to cover some or all of it when you make the offer; Rose Bot assumes all of it, which your £5.3K a week of wage headroom covers. He is the cover behind Torin Baker-Boaitey that the squad does not have (106 ability).
+  [loan-in] Loan in Jun'ai Byfield (Spurs) — to fix DC
+         He is Spurs's 47th-best player by ability, so he is not in their plans, and at 16 he needs games. A loan costs no fee - the cost is his wage. Spurs pay him £3.0K a week and will ask you to cover some or all of it when you make the offer; Rose Bot assumes all of it, which your £5.3K a week of wage headroom covers. Nobody in the squad plays DC at all, so he fills a hole.
+  [loan-in] Loan in Gavin Molloy (ABD) — to fix DCR
+         He is ABD's 24th-best player by ability, so he is not in their plans, and at 23 he needs games. A loan costs no fee - the cost is his wage. ABD pay him £1.2K a week and will ask you to cover some or all of it when you make the offer; Rose Bot assumes all of it, which your £5.3K a week of wage headroom covers. Nobody in the squad plays DCR at all, so he fills a hole.
+  [loan-in] Loan in Lucien Mahovo (NOR) — cover at WBL
+         He is NOR's 25th-best player by ability, so he is not in their plans, and at 20 he needs games. A loan costs no fee - the cost is his wage. NOR pay him £1.5K a week and will ask you to cover some or all of it when you make the offer; Rose Bot assumes all of it, which your £5.3K a week of wage headroom covers. He is the cover behind Myles Weston that the squad does not have (114 ability).

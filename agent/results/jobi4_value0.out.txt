@@ -1,0 +1,47 @@
+### job=jobi4_value0 rc=0 elapsed=35.6s finished=2026-09-11 03:53:00
+players at a club: 37304, value 0: 6698 (18.0%)
+with attributes loaded: 37296, value 0: 6690
+value 0 by age: [(15, 1337), (16, 156), (17, 340), (18, 882), (19, 658), (20, 353), (21, 284), (22, 245), (23, 166), (24, 189), (25, 151), (26, 156), (27, 158), (28, 130), (29, 143), (30, 1342)]
+value 0 by CA band: [(0, 266), (20, 1220), (40, 2274), (60, 1905), (80, 873), (100, 134), (120, 18)]
+value 0, top clubs: [(None, 961), ('SAL', 30), ('SAFC', 26), ('MON', 25), ('EFFC', 25), ('EDI', 24), ('BRE', 24), ('WEL', 23), ('NEW', 22), ('PDera', 22), ('BarHon', 21), ('SOMMAR', 21), ('Cray V', 21), ('SOU', 21), ('AVL', 19)]
+CA 130+ at a club with value 0: [('Toma Bašić', 'SCO', 29), ('Dan Neil', 'SUN', 24), ('Riccardo Sottil', 'USL', 26), ('Tyrell Malacia', 'MID', 26), ('Giovanni Simeone', 'Torino', 30)]
+
+examples:
+   Max Thompson       NEW   age 21 CA 96 value 0 wage 1000 expiry 2026-06-30 rep 4491
+   Lakyle Samuel      MCI   age 19 CA 103 value 0 wage 3000 expiry 2026-06-30 rep 4480
+   Jaydan Kamason     MUN   age 19 CA 100 value 0 wage 1000 expiry 2026-06-30 rep 4689
+   Tyler Fredricson   SWA   age 20 CA 102 value 0 wage 1000 expiry 2026-06-30 rep 5028
+   Prince Cissé       LIV   age 17 CA 84 value 0 wage 305 expiry 2026-06-30 rep 3622
+   Lewis Dobbie       EKI   age 20 CA 88 value 0 wage 300 expiry 1900-01-02 rep 3885
+
+=== Rose Bot's recommendations for HOR ===  market {'nation': 'ENG', 'nationalities': ['ENG', 'IRL', 'NIR', 'SCO', 'WAL']}
+  GK (no cover):
+     Max Thompson             NEW       ENG  age 20 CA  96 PA 114 asking 0       wage 1000  rep 4491
+     Ollie Wright             SOU       ENG  age 22 CA  96 PA 116 asking 0       wage 500   rep 4163
+     Ronnie Hollingshead      AVL       WAL  age 20 CA  88 PA 127 asking 0       wage 1000  rep 4319
+  DC (hole):
+     Tyler Fredricson         SWA       ENG  age 20 CA 102 PA 121 asking 0       wage 1000  rep 5028
+     Leon King                free      SCO  age 21 CA 101 PA 118 asking 0       wage None  rep 4423
+     Lakyle Samuel            MCI       ENG  age 19 CA 103 PA 132 asking 0       wage 3000  rep 4480
+  DCR (hole):
+     Prince Cissé             LIV       WAL  age 16 CA  84 PA 118 asking 0       wage 305   rep 3622
+     TJ Carroll               AVL       ENG  age 18 CA  90 PA 110 asking 0       wage 800   rep 3960
+     Albert Mills             MUN       ENG  age 17 CA  81 PA 118 asking 0       wage 305   rep 3685
+  WBL (no cover):
+     Lewis Dobbie             EKI       SCO  age 19 CA  88 PA 129 asking 0       wage 300   rep 3885
+     Charlie Reilly           free      SCO  age 23 CA 102 PA 120 asking 0       wage None  rep 4941
+     Dante Plunkett           MUN       ENG  age 17 CA  81 PA 114 asking 0       wage 305   rep 3573
+  bargains:
+     Jaydan Kamason           MUN       ENG  age 18 CA 100 PA 139 asking 0
+     Lakyle Samuel            MCI       ENG  age 19 CA 103 PA 132 asking 0
+     Jaden Heskey             MCI       ENG  age 19 CA 100 PA 131 asking 0
+     Frankie Runham           CHE       ENG  age 18 CA  93 PA 134 asking 0
+     Ethan Brierley           BRE       ENG  age 21 CA 105 PA 122 asking 0
+     Tyler Fredricson         SWA       ENG  age 20 CA 102 PA 121 asking 0
+     Michael Mellon           BUR       SCO  age 21 CA 101 PA 123 asking 0
+     Kai Yearn                COV       ENG  age 20 CA  95 PA 130 asking 0
+  - Rose Bot has taken over HOR.
+  - Sign Max Thompson (NEW) — cover at GK
+  - Bid for Tyler Fredricson (SWA) — to fix DC
+  - Bid for Prince Cissé (LIV) — to fix DCR
+  - Sign Lewis Dobbie (EKI) — cover at WBL

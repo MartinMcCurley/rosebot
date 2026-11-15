@@ -1,0 +1,103 @@
+### job=jobi3b_market rc=0 elapsed=35.2s finished=2026-09-11 03:49:35
+HOR squad rep 3326  budget {'transfer_budget': 1000, 'transfer_budget_original': 1000, 'wage_ceiling': 10926, 'wage_committed': 5618, 'wage_headroom': 5308}
+market_nations -> ('ENG', {'IRL', 'ENG', 'SCO', 'NIR', 'WAL'})
+
+=== nationality codes (top 30) ===
+   ENG  England                   10147
+   ESP  Spain                      7245
+   ITA  Italy                      6025
+   SCO  Scotland                   3577
+   WAL  Wales                       751
+   BRA  Brazil                      662
+   IRL  The Republic of Ireland     630
+   ARG  Argentina                   598
+   FRA  France                      538
+   GER  Germany                     356
+   NIR  Northern Ireland            345
+   CHI  Chile                       342
+   MAR  Morocco                     318
+   NED  The Netherlands             318
+   AUT  Austria                     317
+   POR  Portugal                    310
+   NGA  Nigeria                     303
+   JPN  Japan                       299
+   COL  Colombia                    282
+   SEN  Senegal                     281
+   MEX  Mexico                      266
+   URU  Uruguay                     265
+   USA  The United States of America    262
+   GHA  Ghana                       248
+   CRO  Croatia                     230
+   CAN  Canada                      230
+   BEL  Belgium                     211
+   ALB  Albania                     202
+   ECU  Ecuador                     200
+   ROU  Romania                     200
+
+=== English clubs: squad reputation by competition ===
+   median  7227  range  6565- 8480  teams 20  e.g. ['NEW', 'ARS', 'LIV', 'MCI']
+   median  6015  range  5135- 6656  teams 24  e.g. ['BRC', 'SOU', 'COV', 'IPS']
+   median  5122  range  4637- 5970  teams 24  e.g. ['WYC', 'Bolton', 'CAR', 'Luton']
+   median  4564  range  3915- 5461  teams 24  e.g. ['GRI', 'CHF', 'BRR', 'MKD']
+   median  4289  range  3490- 5472  teams 29  e.g. ['MUN', 'CHE', 'Spurs', 'MCI']
+   median  3919  range  3365- 4383  teams 23  e.g. ['FGR', 'ROC', 'York', 'SOU']
+   median  3505  range  2826- 4912  teams 20  e.g. ['BOU', 'MIL', 'BRC', 'BRE']
+   median  3496  range  2623- 3928  teams 14  e.g. ['NEW', 'EVE', 'MCI', 'MUN']
+   median  3389  range  2966- 4098  teams 24  e.g. ['TEL', 'STFC', 'FYL', 'SSFC']
+   median  3376  range  2870- 4064  teams 21  e.g. ['EAB', 'TOR', 'DOR', 'D&R']
+   median  3272  range  2565- 3861  teams 15  e.g. ['CRY', 'AVL', 'Spurs', 'CHE']
+   median  2975  range  2128- 3411  teams 10  e.g. ['CAR', 'BRE', 'CHA', 'BRC']
+   median  2938  range  2500- 3193  teams 21  e.g. ['Chathm', 'SAC', None, 'Whiteh']
+   median  2800  range  2426- 3081  teams 15  e.g. ['WEY', 'Poole', 'Dorch', 'Glos C']
+   HOR's own competition: [(2870, 'BATH'), (3127, 'ENF'), (3173, 'HHT'), (3209, 'Slough'), (3213, 'CHU'), (3284, 'CHI'), (3291, 'Totton'), (3311, 'HRS'), (3326, 'HOR'), (3335, 'WSM'), (3376, 'FAR'), (3395, 'MHU'), (3520, 'CHC'), (3559, 'WOR'), (3561, 'MSU'), (3576, 'EBB'), (3615, 'Dover'), (3657, 'EAB'), (3783, 'TOR'), (3978, 'DOR'), (4064, 'D&R')]
+
+=== named players ===
+   Tommaso Del Lungo    ENT     ITA  asking 44587    -> ITA national - he would need a work permit, and a club at this level does not get one
+   Jonathan Lawson      WAT     ENG  asking 147086   -> costs about £147K against a £1.0K transfer budget
+   Dan Carter           LEY     ENG  asking 102700   -> costs about £103K against a £1.0K transfer budget
+   Cole Fleming         CHI     WAL  asking 20703    -> costs about £20.7K against a £1.0K transfer budget
+   Kai Torres           CHC     ENG  asking 23780    -> costs about £23.8K against a £1.0K transfer budget
+
+=== the market funnel (attributes loaded, age <= 30, not ours) ===
+   signable: 5394 (of which free agents 2857)
+   rejected work permit    22774
+   rejected £1.8K          133
+   rejected £1.6K          127
+   rejected £1.7K          118
+   rejected £1.4K          91
+   rejected £1.3K          81
+   rejected £2.4K          76
+   rejected £1.9K          76
+
+=== Rose Bot's recommendations for HOR ===
+market: {'nation': 'ENG', 'nationalities': ['ENG', 'IRL', 'NIR', 'SCO', 'WAL']}
+  GK (no cover):
+     Max Thompson             NEW       ENG  age 20 CA  96 PA 114 asking 0 wage 1000
+     Ollie Wright             SOU       ENG  age 22 CA  96 PA 116 asking 0 wage 500
+     Ronnie Hollingshead      AVL       WAL  age 20 CA  88 PA 127 asking 0 wage 1000
+  DC (hole):
+     Tyler Fredricson         SWA       ENG  age 20 CA 102 PA 121 asking 0 wage 1000
+     Leon King                free      SCO  age 21 CA 101 PA 118 asking 0 wage None
+     Lakyle Samuel            MCI       ENG  age 19 CA 103 PA 132 asking 0 wage 3000
+  DCR (hole):
+     Prince Cissé             LIV       WAL  age 16 CA  84 PA 118 asking 0 wage 305
+     TJ Carroll               AVL       ENG  age 18 CA  90 PA 110 asking 0 wage 800
+     Albert Mills             MUN       ENG  age 17 CA  81 PA 118 asking 0 wage 305
+  WBL (no cover):
+     Lewis Dobbie             EKI       SCO  age 19 CA  88 PA 129 asking 0 wage 300
+     Charlie Reilly           free      SCO  age 23 CA 102 PA 120 asking 0 wage None
+     Dante Plunkett           MUN       ENG  age 17 CA  81 PA 114 asking 0 wage 305
+  bargains:
+     Jaydan Kamason           MUN       ENG  age 18 CA 100 PA 139 asking 0
+     Lakyle Samuel            MCI       ENG  age 19 CA 103 PA 132 asking 0
+     Jaden Heskey             MCI       ENG  age 19 CA 100 PA 131 asking 0
+     Frankie Runham           CHE       ENG  age 18 CA  93 PA 134 asking 0
+     Ethan Brierley           BRE       ENG  age 21 CA 105 PA 122 asking 0
+     Tyler Fredricson         SWA       ENG  age 20 CA 102 PA 121 asking 0
+     Michael Mellon           BUR       SCO  age 21 CA 101 PA 123 asking 0
+     Kai Yearn                COV       ENG  age 20 CA  95 PA 130 asking 0
+  - Rose Bot has taken over HOR.
+  - Sign Max Thompson (NEW) — cover at GK
+  - Bid for Tyler Fredricson (SWA) — to fix DC
+  - Bid for Prince Cissé (LIV) — to fix DCR
+  - Sign Lewis Dobbie (EKI) — cover at WBL

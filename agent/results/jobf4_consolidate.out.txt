@@ -1,0 +1,225 @@
+### job=jobf4_consolidate rc=0 elapsed=4.6s finished=2026-09-10 14:13:22
+repo: C:\projects\rose-bot
+
+=== 1. drop the broken RoseAI gitlink ===
+  before: 160000 73630e7468b3ee88bc34afe591046c702e1a3991 0	RoseAI
+  $ git rm --cached RoseAI   -> rc=0
+      rm 'RoseAI'
+
+=== 2. rewrite path literals for the rename ===
+  64 files rewritten
+     agent\done\job14_verify.py
+     agent\done\job16_final.py
+     agent\done\job17_ui_smoke.py
+     agent\done\job18_diag.py
+     agent\done\job19_resmoke.py
+     agent\done\job20_resmoke.py
+     agent\done\job21_curve.py
+     agent\done\job22_server.py
+     agent\done\job33_smoke.py
+     agent\done\job34_final.py
+     agent\done\job35_verify.py
+     agent\done\job36_server.py
+     agent\done\job37_names.py
+     agent\done\job38_names2.py
+     agent\done\job39_folders.py
+     agent\done\job42_final.py
+     agent\done\job44_verify.py
+     agent\done\job45_docs_check.py
+     agent\done\job53_clubcheck.py
+     agent\done\job54_manager.py
+     agent\done\job58_manager2.py
+     agent\done\job59_date2.py
+     agent\done\job60_full.py
+     agent\done\job61_verify.py
+     agent\done\job66_validate.py
+     agent\done\job67_validate.py
+     agent\done\job68_asking.py
+     agent\done\job69_final.py
+     agent\done\job70_palmer.py
+     agent\done\job71_final.py
+     agent\done\job72_humans.py
+     agent\done\job73_final.py
+     agent\done\job74_rosebot.py
+     agent\done\job75_managerclub.py
+     agent\done\job76_widescan.py
+     agent\done\job77_mgrcontract.py
+     agent\done\job78_auto.py
+     agent\done\job79_verify.py
+     agent\done\job82_slots.py
+     agent\done\job83_tacticapi.py
+     agent\done\job84_verify.py
+     agent\done\job85_verify.py
+     agent\done\job86_verify.py
+     agent\done\job87_prose.py
+     agent\done\job88_prose.py
+     agent\done\job89_final.py
+     agent\done\job90_final.py
+     agent\done\job91_diag.py
+     agent\done\job93_timing.py
+     agent\done\job94_speed.py
+     agent\done\job95_phases.py
+     agent\done\job96_noscan.py
+     agent\done\job97_vtcount.py
+     agent\done\job98_speed2.py
+     agent\done\job99_final.py
+     agent\done\joba1_diag.py
+     agent\done\joba2_value.py
+     agent\done\joba3_value.py
+     agent\done\joba4_uid.py
+     agent\done\joba5_value.py
+     agent\done\joba6_serve.py
+     agent\done\joba7_serve.py
+     agent\jobs\jobf4_consolidate.py
+     RoseAI\ui\index.html
+
+=== 3. remotes ===
+  before: ['origin']
+  $ git remote rename origin fmopp   -> rc=0
+  $ git remote add origin https://github.com/MartinMcCurley/rosebot.git   -> rc=0
+  $ git remote -v   -> rc=0
+      fmopp	git@github.com:MartinMcCurley/FMopp.git (fetch)
+      fmopp	git@github.com:MartinMcCurley/FMopp.git (push)
+      origin	https://github.com/MartinMcCurley/rosebot.git (fetch)
+      origin	https://github.com/MartinMcCurley/rosebot.git (push)
+  $ git branch -M main   -> rc=0
+
+=== 4. stage everything the .gitignore allows ===
+  $ git add -A   -> rc=0
+      warning: in the working copy of 'docs/roadmap_index.md', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/src/rose_scanner/fm26.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/src/rose_scanner/live.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/engine.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/manager.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/names.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/server.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/tactic.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'RoseAI/ui/weights.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job01_survey.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job02_attrblocks.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job03_rtti_and_anchor.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job03b_dob.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job04_attrscan_fast.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job05_vtables.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job06_findmills.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job07_layout.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job08_attrmap.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job09_mills_by_id.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job10_dump_and_fields.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job11_positions.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job12_knownfields.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job13_two_players.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job15_five_players.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job23_contracts.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job24_link.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job25_contract_decode.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job26_names.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job27_nametable.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job28_nameids.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job29_nameptr.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job30_namemap.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job31_solvebase.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job32_recptr.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job40_walk.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job41_readnames.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job43_allnames.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job46_clubs.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job47_clubname.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job48_findclub.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job49_shared.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job50_team.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job51_clubfull.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job52_league.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job55_gamedate.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job56_gamedate_fast.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job57_dateoff.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job62_value.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job63_valueoffset.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job64_value564.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job65_saleprice.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job80_tactic_hunt.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job81_creator.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/job92_live.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb1_hidden.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb2_names.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb3_famous.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb4_money.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb5_budget.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb6_clubrep.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb7_rep2.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb8_repfinal.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobb9_verify.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobc1_data.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobc2_data.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobd1_tactic.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobd2_active.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobd3_verify.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobd4_verify.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobe1_verify.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobe2_diag.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobe3_verify.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobf1_gitstate.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobf2_survey.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/done/jobf3_why.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/gen/mkweights.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/job_agent.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'agent/memkit.py', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'docs/SESSION_HANDOVER.md', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'docs/memory_mapping_player_attributes.md', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'names/README.txt', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'names/folders.txt', LF will be replaced by CRLF the next time Git touches it
+      warning: in the working copy of 'names/known-from-screenshots.csv', LF will be replaced by CRLF the next time Git touches it
+  299 files staged
+     agent                        263
+     RoseAI                       20
+     (root)                       6
+     docs                         6
+     names                        4
+  total staged: 2.2 MB
+
+=== guards ===
+  RoseAI files staged: 20
+  gsg files staged:    0
+  files over 50 MB:    0
+  all clear
+
+=== 5. commit ===
+  rc=0
+     [main 7610133] Consolidate the project into one repo and rate for the match engine
+      299 files changed, 40370 insertions(+), 29 deletions(-)
+      create mode 100644 .gitignore
+      create mode 100644 CLAUDE.md
+      create mode 100644 README.md
+      delete mode 160000 RoseAI
+      create mode 100644 RoseAI/pyproject.toml
+      create mode 100644 RoseAI/src/rose_scanner/__init__.py
+      create mode 100644 RoseAI/src/rose_scanner/__main__.py
+      create mode 100644 RoseAI/src/rose_scanner/cli.py
+      create mode 100644 RoseAI/src/rose_scanner/fm26.py
+      create mode 100644 RoseAI/src/rose_scanner/html_parser.py
+      create mode 100644 RoseAI/src/rose_scanner/live.py
+      create mode 100644 RoseAI/src/rose_scanner/offsets.py
+      create mode 100644 RoseAI/src/rose_scanner/process.py
+      create mode 100644 RoseAI/src/rose_scanner/regions.py
+      create mode 100644 RoseAI/src/rose_scanner/scanner.py
+      create mode 100644 RoseAI/src/rose_scanner/types.py
+      create mode 100644 RoseAI/src/rose_scanner/winapi.py
+      create mode 100644 RoseAI/ui/engine.py
+  $ git log --oneline -5   -> rc=0
+      7610133 Consolidate the project into one repo and rate for the match engine
+      c445c26 agent testing
+      9515dd5 Initial commit: Gary AI project setup with custom memory discovery
+
+=== 6. push ===
+  $ git push -u origin main   -> rc=0
+      branch 'main' set up to track 'origin/main'.
+      To https://github.com/MartinMcCurley/rosebot.git
+       * [new branch]      main -> main
+
+  pushed to https://github.com/MartinMcCurley/rosebot.git
+  $ git status --short   -> rc=0
+
+done

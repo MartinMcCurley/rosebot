@@ -1,0 +1,52 @@
+### job=jobi1_asking_nation rc=0 elapsed=133.2s finished=2026-09-11 03:38:38
+attach 20s, 43891 players, date 2025-07-07
+found 14 of 14
+
+=== B. asking price against what we already read ===
+player             club      asking     value  ratio    wage   yrs    age   rep
+Jonathan Lawson    WAT      145,000   147,086   0.99     600   2.0     20  3000
+Bentley Assiedou   WAT      140,000   140,685   1.00     486   2.0     19  2332
+Dan Carter         LEY      105,000   102,700   1.02     500   2.0     18  2981
+Alfie Perry        Boston    95,000    95,000   1.00     428   2.0     19  2722
+Toby Nelson        ALD       82,000    81,750   1.00     370   2.0     17  2568
+Josh Bishop        KID       36,500    36,275   1.01     444   2.0     20  2700
+Lewis Hayes        CHC       35,500    35,540   1.00     109   2.0     17  1950
+Henry Obeng        CHC       35,500    35,540   1.00     100   2.0     18  1250
+Rex Porter         BRO       34,000    34,000   1.00      50   2.0     17  2250
+Ben Nightingale    D&R       32,500    32,600   1.00     450   2.0     19  2850
+Samson Hewett      KID       27,000    26,825   1.01     480   2.0     20  2600
+Jett Murphy        CHC       25,500    25,600   1.00     400   2.0     17  2550
+Kai Torres         CHC       24,000    23,780   1.01     160   3.0     17  1716
+Cole Fleming       CHI       20,500    20,703   0.99     298   2.0     19  3094
+
+=== A. forward search: record, contract, 1 and 2 hops ===
+paths matching 3+ players: 1
+   12/14  rec+564:u32                  {'Bentley Assiedou': 140685, 'Alfie Perry': 95000, 'Toby Nelson': 81750, 'Josh Bishop': 36275}
+
+=== A2. reverse search: heap objects that point AT these players ===
+sweep 111s
+   Jonathan Lawson    referenced from 3 places
+   Bentley Assiedou   referenced from 4 places
+   Dan Carter         referenced from 3 places
+   Alfie Perry        referenced from 4 places
+   Toby Nelson        referenced from 3 places
+   Josh Bishop        referenced from 4 places
+   Lewis Hayes        referenced from 3 places
+   Henry Obeng        referenced from 4 places
+   Rex Porter         referenced from 4 places
+   Ben Nightingale    referenced from 4 places
+   Samson Hewett      referenced from 4 places
+   Jett Murphy        referenced from 4 places
+   Kai Torres         referenced from 3 places
+   Cole Fleming       referenced from 3 places
+reverse offsets matching 3+ players: 0
+
+=== C. nationality ===
+db::NATION vtable (from CLUB+216): 0x7ff9dcfdf9b8  seen [(140711131216312, 2942)]
+record offsets pointing at a NATION (of 3000 players): [(752, 3000)]
+   nation object 0x10a421fd850 name probe: []
+   Jonathan Lawson          WAT     [(752, [])]
+   Bentley Assiedou         WAT     [(752, [])]
+   Dan Carter               LEY     [(752, [])]
+   nation object 0x10a421fee50 name probe: []
+   Tommaso Del Lungo        ENT     [(752, [])]

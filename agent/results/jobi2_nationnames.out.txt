@@ -1,0 +1,242 @@
+### job=jobi2_nationnames rc=0 elapsed=22.2s finished=2026-09-11 03:42:06
+
+--- Hornchurch club nation (England?)  nation 0x10a421fd850 ---
+   inline ascii@217 'I.B'
+   inline ascii@965 'SnB'
+   +24 -> len@0 'England'
+   +24 -> len@32 'Goddard'
+   +24 -> ascii@4 'England'
+   +24 -> ascii@36 'Goddard'
+   +24 -> ascii@68 'Erion'
+   +32 -> len@0 'England'
+   +32 -> len@32 'Goddard'
+   +32 -> ascii@4 'England'
+   +32 -> ascii@36 'Goddard'
+   +32 -> ascii@68 'Erion'
+   +40 -> len@0 'ENG'
+   +40 -> len@32 'Vantaa'
+   +40 -> ascii@4 'ENG'
+   +40 -> ascii@8 'and'
+   +40 -> ascii@12 'ity'
+   +40 -> ascii@36 'Vantaa'
+   +40 -> ascii@43 'Uusimaa'
+   +40 -> ascii@68 'Espoo'
+   +40 -> ascii@75 'Uusimaa'
+   +48 -> len@0 'English'
+   +48 -> len@32 'Estonia'
+   +48 -> ascii@4 'English'
+   +48 -> ascii@36 'Estonia'
+   +48 -> ascii@44 'ity'
+   +48 -> ascii@68 'Keski-Uusimaa'
+   +56 -> len@0 'ENG'
+   +56 -> len@32 'cash-longcents'
+   +56 -> ascii@4 'ENG'
+   +56 -> ascii@8 'ber'
+   +56 -> ascii@36 'cash-longcents'
+   +56 -> ascii@68 'cash-numberonly'
+   +72 -> +0 -> ascii@20 'Data'
+   +72 -> +0 -> ascii@85 'str'
+   +80 -> +48 -> ascii@20 'datel'
+   +80 -> +48 -> ascii@61 'n i'
+   +88 -> +48 -> ascii@20 'datel'
+   +88 -> +48 -> ascii@61 'n i'
+   +144 -> +32 -> ascii@20 'datel'
+   +144 -> +32 -> ascii@61 'n i'
+   +144 -> +48 -> ascii@20 'alue'
+   +144 -> +48 -> ascii@61 'the'
+   +144 -> +48 -> ascii@85 'num'
+   +152 -> +16 -> ascii@20 'datel'
+   +152 -> +16 -> ascii@61 'n i'
+   +152 -> +32 -> ascii@20 'alue'
+   +152 -> +32 -> ascii@61 'the'
+   +152 -> +32 -> ascii@85 'num'
+   +152 -> +48 -> ascii@20 'he ml'
+   +152 -> +48 -> ascii@61 'o r'
+   +152 -> +48 -> ascii@85 'a c'
+   +160 -> +16 -> ascii@20 'datel'
+   +160 -> +16 -> ascii@61 'n i'
+   +160 -> +32 -> ascii@20 'alue'
+   +160 -> +32 -> ascii@61 'the'
+   +160 -> +32 -> ascii@85 'num'
+   +160 -> +48 -> ascii@20 'he ml'
+   +160 -> +48 -> ascii@61 'o r'
+   +160 -> +48 -> ascii@85 'a c'
+   +168 -> +48 -> ascii@20 'datel'
+   +168 -> +48 -> ascii@61 'n i'
+
+--- Celtic club nation (Scotland?)  nation 0x10a42201050 ---
+   inline ascii@289 'IMB'
+   +24 -> len@0 'Scotland'
+   +24 -> len@32 'North East'
+   +24 -> ascii@4 'Scotland'
+   +24 -> ascii@36 'North East'
+   +24 -> ascii@68 'Bono-East'
+   +32 -> len@0 'Scotland'
+   +32 -> len@32 'North East'
+   +32 -> ascii@4 'Scotland'
+   +32 -> ascii@36 'North East'
+   +32 -> ascii@68 'Bono-East'
+   +40 -> len@0 'SCO'
+   +40 -> len@32 'Scottish'
+   +40 -> ascii@4 'SCO'
+   +40 -> ascii@36 'Scottish'
+   +40 -> ascii@68 'Slovakia'
+   +48 -> len@0 'Scottish'
+   +48 -> len@32 'Slovakia'
+   +48 -> ascii@4 'Scottish'
+   +48 -> ascii@36 'Slovakia'
+   +48 -> ascii@68 'Western North'
+   +56 -> len@0 'SCO'
+   +56 -> len@32 'Chibati'
+   +56 -> ascii@4 'SCO'
+   +56 -> ascii@8 'ber'
+   +56 -> ascii@14 'ault'
+   +56 -> ascii@36 'Chibati'
+   +56 -> ascii@68 'svn'
+   +56 -> ascii@72 'RULES'
+   +72 -> +0 -> ascii@20 'Data'
+   +72 -> +0 -> ascii@85 'str'
+   +216 -> ascii@1 'NIS'
+   +216 -> ascii@52 'Sarah'
+   +216 -> ascii@61 'McShane'
+   +232 -> +24 -> len@0 'Edinburgh'
+   +232 -> +24 -> len@32 'Layton'
+   +232 -> +24 -> ascii@4 'Edinburgh'
+   +232 -> +24 -> ascii@36 'Layton'
+   +232 -> +24 -> ascii@68 'Satriano'
+   +240 -> +24 -> len@0 'Europe'
+   +240 -> +24 -> len@32 'Rask Mølle'
+   +240 -> +24 -> ascii@4 'Europe'
+   +240 -> +24 -> ascii@11 'Update'
+   +240 -> +24 -> ascii@36 'Rask M'
+   +240 -> +24 -> ascii@44 'lle'
+   +240 -> +24 -> ascii@68 'London'
+   +240 -> +24 -> ascii@75 'est'
+   +240 -> +32 -> len@0 'EUR'
+   +240 -> +32 -> len@32 'CONCACAF'
+   +240 -> +32 -> ascii@4 'EUR'
+   +240 -> +32 -> ascii@36 'CONCACAF'
+   +240 -> +32 -> ascii@68 'North American'
+   +240 -> +40 -> len@0 'European'
+   +240 -> +40 -> len@32 'EUR'
+   +240 -> +40 -> ascii@4 'European'
+   +240 -> +40 -> ascii@36 'EUR'
+   +240 -> +40 -> ascii@68 'CONCACAF'
+   +240 -> +48 -> len@0 'Union of European Football Associations'
+   +240 -> +48 -> ascii@4 'Union of European Football Asso'
+   +240 -> +48 -> ascii@35 'ciations'
+   +240 -> +48 -> ascii@68 'Campionatul Na'
+   +240 -> +48 -> ascii@84 'ional U'
+   +240 -> +56 -> len@0 'EUR_C'
+   +240 -> +56 -> len@32 'asi_c'
+   +240 -> +56 -> ascii@4 'EUR'
+   +240 -> +56 -> ascii@10 'van'
+   +240 -> +56 -> ascii@36 'asi'
+   +240 -> +56 -> ascii@68 'EGY'
+   +240 -> +56 -> ascii@78 'ngs'
+
+--- Del Lungo nationality (Italy?)  nation 0x10a421fee50 ---
+   inline ascii@273 'kTB'
+   inline ascii@321 'ymW'
+   inline ascii@329 'onW'
+   inline ascii@337 'vnW'
+   inline ascii@785 'tTB'
+   inline ascii@801 'MMB'
+   inline ascii@964 'UUgB'
+   +24 -> len@0 'Italy'
+   +24 -> len@32 'Jõgeva'
+   +24 -> ascii@4 'Italy'
+   +24 -> ascii@12 'ity'
+   +24 -> ascii@39 'geva'
+   +24 -> ascii@44 'Viru'
+   +24 -> ascii@68 'Ida-Viru'
+   +24 -> ascii@77 'dden'
+   +32 -> len@0 'Italy'
+   +32 -> len@32 'Jõgeva'
+   +32 -> ascii@4 'Italy'
+   +32 -> ascii@12 'ity'
+   +32 -> ascii@39 'geva'
+   +32 -> ascii@44 'Viru'
+   +32 -> ascii@68 'Ida-Viru'
+   +32 -> ascii@77 'dden'
+   +40 -> len@0 'ITA'
+   +40 -> len@32 'Italian'
+   +40 -> ascii@4 'ITA'
+   +40 -> ascii@36 'Italian'
+   +40 -> ascii@68 'Latvia'
+   +40 -> ascii@76 'ity'
+   +48 -> len@0 'Italian'
+   +48 -> len@32 'Latvia'
+   +48 -> ascii@4 'Italian'
+   +48 -> ascii@36 'Latvia'
+   +48 -> ascii@44 'ity'
+   +48 -> ascii@76 'Viru'
+   +56 -> len@0 'ITA'
+   +56 -> len@32 'ned'
+   +56 -> ascii@4 'ITA'
+   +56 -> ascii@8 'ber'
+   +56 -> ascii@14 'ault'
+   +56 -> ascii@36 'ned'
+   +56 -> ascii@40 'RULES'
+   +56 -> ascii@68 'SWE'
+   +56 -> ascii@72 'ber'
+   +56 -> ascii@78 'ault'
+   +72 -> +0 -> ascii@21 'a c'
+   +72 -> +0 -> ascii@61 'ing'
+   +72 -> +16 -> ascii@20 'Data'
+   +72 -> +16 -> ascii@85 'str'
+   +80 -> +0 -> ascii@20 'Data'
+   +80 -> +0 -> ascii@85 'str'
+   +88 -> +0 -> ascii@20 'Data'
+   +88 -> +0 -> ascii@85 'str'
+   +168 -> +56 -> ascii@64 'pmoc'
+   +168 -> +56 -> ascii@80 'DIBD'
+   +176 -> ascii@60 'Millie'
+   +176 -> ascii@70 'Galton'
+   +176 -> +16 -> ascii@64 'pmoc'
+   +176 -> +16 -> ascii@80 'DIBD'
+   +176 -> +24 -> ascii@48 'asnP'
+   +176 -> +24 -> ascii@64 'olaS'
+   +176 -> +24 -> ascii@80 'pRoS'
+
+=== nationalities in the save, most common, with an example player and club ===
+   0x10a421fd850   10147  e.g. ('Joe Dunton', 'Totton')
+   0x10a42201650    7245  e.g. ('Gregorio Sastre', 'Tenisc')
+   0x10a421fee50    6025  e.g. ('Paolo Panariello', 'JUV')
+   0x10a42201050    3577  e.g. ('Dom Stirrup', 'MCI')
+   0x10a42202050     751  e.g. ('Daniel Meek', 'MCI')
+   0x10a42203c50     662  e.g. ('Nélson', 'NOR')
+   0x10a42200850     630  e.g. ('Simon Wood', 'TNS')
+   0x10a42203850     598  e.g. ('Rodrigo Ávalos', 'AMD')
+   0x10a421fe050     538  e.g. ('Thomas Polomat', 'PSG')
+   0x10a421fe450     356  e.g. ('Anton Irlen', 'FCB')
+   0x10a42200050     345  e.g. ("Johnny O'Neill", 'LIN')
+   0x10a42203e50     342  e.g. ('Gianfranco Quiróz', 'Trapan')
+   0x10a421efc50     318  e.g. ('Ayoub Senhaji', 'Rennes')
+   0x10a421ffe50     318  e.g. ('Rik Schipper', 'BLU')
+   0x10a421fc450     317  e.g. ('Paul Böhm', 'RBS')
+   0x10a42200650     310  e.g. ('Gavin Cahill', 'MID')
+   0x10a421f0450     303  e.g. ('Kehinde George', 'Spurs')
+   0x10a421f3c50     299  e.g. ('Kenichiro Minami', 'Kobe')
+   0x10a42204050     282  e.g. ('Jharold Terranova', 'ATLNAL')
+   0x10a421f0a50     281  e.g. ('Micheal Bisogno', 'JUV')
+   0x10a421f9c50     266  e.g. ('Rubén Francisco Avilés', 'Amrica')
+   0x10a42204850     265  e.g. ('Nicolás Sanguinetti', 'CNdeF')
+   0x10a421fb250     262  e.g. ('Ryan Gillingham', 'LA')
+   0x10a421ee250     248  e.g. ('Ibrahim Mustapha', 'SMC')
+   0x10a421fd050     230  e.g. ('Valentin Jagacic', 'Sturm')
+   0x10a421f8450     230  e.g. ('Kingsley Ibrahim', 'COV')
+   0x10a421fc850     211  e.g. ('Ludovicus Bogaert', 'ASM')
+   0x10a421fbe50     202  e.g. ('Luciano Ragazzoni', 'BLU')
+   0x10a42204250     200  e.g. ('Jostin Mendoza', 'Elche')
+   0x10a42200a50     200  e.g. ("Daniele Dall'Asta", 'JUV')
+   0x10a42201c50     195  e.g. ('Mehmet Ali Yağmur', 'Sturm')
+   0x10a421f1250     191  e.g. ('James Pienaar', 'MSFC')
+   0x10a421f3850     182  e.g. ('Rouhollah Hatami', 'Perspl')
+   0x10a42201850     181  e.g. ('Martin Johansson', 'CHE')
+   0x10a421f5c50     181  e.g. ('Rashid Al-Ansari', 'AlSadd')
+   0x10a42204450     179  e.g. ('Julio Soler', 'WRE')
+   0x10a421ee850     178  e.g. ('Christian Coulibaly', 'OL')
+   0x10a42200250     175  e.g. ('Geir Fylling', 'Mjølnr')
+   0x10a421ec250     171  e.g. ('Ali Hamdi', 'OM')
+   0x10a421f9a50     170  e.g. ('Donovan Swaby', 'STFC')

@@ -1,0 +1,46 @@
+### job=jobh2_hornchurch rc=0 elapsed=29.6s finished=2026-09-11 03:14:50
+attach 18s  date 2025-07-07  players 43894
+find_rose -> {'addr': '0x10b437b9370', 'name': 'Rose Bot', 'team': '0x10a46c98198', 'club': 'HOR'}
+club_rows: 401 rows; first 4:
+    {'club': 'HOR', 'n': 12, 'ca': 78, 'team': '0x10a46c98198', 'comp': '0x10a41eb25e0', 'manager': 'Rose Bot'}
+    {'club': 'RM', 'n': 24, 'ca': 196, 'team': '0x10a464e9838', 'comp': '0x10a41e1d600'}
+    {'club': 'MCI', 'n': 38, 'ca': 194, 'team': '0x10a464c40c8', 'comp': '0x10a41e18bc0'}
+    {'club': 'PSG', 'n': 22, 'ca': 188, 'team': '0x10a464c9930', 'comp': '0x10a41e19280'}
+
+squad read from memory: 12
+   Junior Morias              CA  78 PA 108  attr-sum  542  loaded=True  pos=AMC,ST
+   Byron Webster              CA  75 PA 120  attr-sum  519  loaded=True  pos=DC
+   Jack James                 CA  74 PA 103  attr-sum  513  loaded=True  pos=DM,MC
+   Henry Hearn                CA  73 PA 102  attr-sum  500  loaded=True  pos=ST
+   Harry Brooke               CA  72 PA 104  attr-sum  510  loaded=True  pos=DM,MC
+   Charlie Pegrum             CA  69 PA  80  attr-sum  472  loaded=True  pos=MR,AML,AMC,AMR,WBR
+   Henry Sandat               CA  66 PA  81  attr-sum  516  loaded=True  pos=ST
+   Brandon Harriman-Annous    CA  64 PA  92  attr-sum  422  loaded=True  pos=MC,AMC
+   Myles Weston               CA  60 PA 115  attr-sum  482  loaded=True  pos=ML,MR,AML,AMR,WBL,WBR
+   Dominic Poleon             CA  59 PA 115  attr-sum  482  loaded=True  pos=AML,AMR,ST
+   Martial Wokoma             CA  57 PA  61  attr-sum  463  loaded=True  pos=MC,AMC
+   Torin Baker-Boaitey        CA   6 PA  30  attr-sum  394  loaded=True  pos=GK
+
+finance: {'transfer_budget': 1000, 'transfer_budget_original': 1000, 'wage_ceiling': 10926, 'wage_committed': 5618, 'wage_headroom': 5308}
+
+=== manager.analyse ===
+took 12s
+HOR squad 12  shape avg 60.1  XI avg 60.1
+   GK    Torin Baker-Boaitey        CA 6  role 6.6
+   DC    Byron Webster              CA 75  role 10.6
+   DC2   —                          CA 0  role 0
+   DC3   —                          CA 0  role 0
+   ML    Myles Weston               CA 60  role 9.5
+   MC    Junior Morias              CA 78  role 11.1
+   MC2   Brandon Harriman-Annous    CA 64  role 8.8
+   MR    Charlie Pegrum             CA 69  role 9.2
+   AML   Dominic Poleon             CA 59  role 9.7
+   ST    Henry Hearn                CA 73  role 10.0
+   AMR   Martial Wokoma             CA 57  role 8.3
+
+instructions: 5
+   - Rose Bot has taken over HOR.
+   - Sign Carlos Guirao (GrandB) — cover at GK
+   - Bid for Hugo Caroz (Espa B) — to fix DC2
+   - Bid for Luis Jimeno (MóURJC) — to fix DC3
+   - Sign Ismeal Kabia (ARS) — cover at AMR

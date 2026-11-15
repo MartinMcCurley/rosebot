@@ -1,0 +1,61 @@
+### job=jobh3_rosetactic rc=0 elapsed=37.3s finished=2026-09-11 03:26:49
+attach 20s  date 2025-07-07  players 43893
+Rose Bot: {'addr': '0x10b437b9370', 'name': 'Rose Bot', 'team': '0x10a46c98198', 'club': 'HOR'}
+
+=== 1. saved tactics at HOR, as memory reads them ===
+   #0 3-4-3      count 11 keepers 1  -> ['GK', 'DC', 'DC2', 'DC3', 'ML', 'MC', 'MC2', 'MR', 'AML', 'ST', 'AMR']
+   #1 3-4-3      count 11 keepers 1  -> ['GK', 'DC', 'DC2', 'DC3', 'ML', 'MC', 'MC2', 'MR', 'AML', 'ST', 'AMR']
+   #2 3-4-6      count 14 keepers 1  -> not a full eleven
+   #3 5-1-3      count 9 keepers 0  -> not a full eleven
+   #4 1-1-3      count 6 keepers 1  -> not a full eleven
+   #5 5-1-3      count 10 keepers 1  -> not a full eleven
+   #6 5-5-3      count 14 keepers 1  -> not a full eleven
+   #7 3-5-5      count 14 keepers 1  -> not a full eleven
+
+=== 2. HOR with Rose Bot's tactic (default) ===
+source rose | Rose Bot 3-4-3 (3-4-2-1 out of possession) | index 'rose'
+formation note: formation read from memory and it matches your shape
+dropdown: [('rose', 'Rose Bot 3-4-3 (3-4-2-1 out of possession)', 35.8, True), (0, '3-4-3', 35.6, False), (1, '3-4-3', 35.6, False)]
+slot IP   OOP  first choice                 CA  meta   backup
+GK   BGK  SK   Torin Baker-Boaitey           6  26.9   -
+DCL  OCB  CB   Byron Webster                75  45.2   -
+DC   NCB  CB   -                             0  0      -
+DCR  OCB  CB   -                             0  0      -
+WBL  AWB  WB   Myles Weston                 60  44.4   -
+MCL  CHM  DM   Harry Brooke                 72  46.2   Martial Wokoma
+MCR  CHM  DM   Jack James                   74  45.7   -
+WBR  AWB  WB   Charlie Pegrum               69  38.2   -
+STL  DLF  W    Brandon Harriman-Annous      64  46.3   Henry Sandat
+ST   CFD  TCF  Junior Morias                78  51.9   Henry Hearn
+STR  DLF  W    Dominic Poleon               59  45.2   -
+instructions:
+   - Rose Bot has taken over HOR.
+   - Sign Carlos Guirao (GrandB) — cover at GK
+   - Bid for Hugo Caroz (Espa B) — to fix DC
+   - Bid for Luis Jimeno (MóURJC) — to fix DCR
+   - Sign Neo Rapoo (SIW) — cover at WBL
+
+=== 3. HOR against saved tactic #0 ===
+source memory | 3-4-3 | index 0
+formation note: formation read from memory and it matches your shape
+dropdown: [('rose', 'Rose Bot 3-4-3 (3-4-2-1 out of possession)', 35.8, False), (0, '3-4-3', 35.6, True), (1, '3-4-3', 35.6, False)]
+slot IP   OOP  first choice                 CA  meta   backup
+GK   GK   GK   Torin Baker-Boaitey           6  26.9   -
+DC   CB   CB   Byron Webster                75  45.2   -
+DC2  CB   CB   -                             0  0      -
+DC3  CB   CB   -                             0  0      -
+ML   W    W    Myles Weston                 60  44.4   Jack James
+MC   CM   CM   Junior Morias                78  49.8   Harry Brooke
+MC2  CM   CM   Brandon Harriman-Annous      64  46.3   -
+MR   W    W    Charlie Pegrum               69  42.9   -
+AML  IF   IF   Dominic Poleon               59  42.7   -
+ST   ST   ST   Henry Hearn                  73  50.5   Henry Sandat
+AMR  IF   IF   Martial Wokoma               57  32.6   -
+instructions:
+   - Rose Bot has taken over HOR.
+   - Sign Carlos Guirao (GrandB) — cover at GK
+   - Bid for Hugo Caroz (Espa B) — to fix DC2
+   - Bid for Luis Jimeno (MóURJC) — to fix DC3
+   - Sign Ismeal Kabia (ARS) — cover at AMR
+
+=== 4. RM (not Rose Bot's): source rose, Rose Bot 3-4-3 (3-4-2-1 out of possession) ===

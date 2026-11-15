@@ -1,0 +1,50 @@
+### job=jobh1_rosediag rc=0 elapsed=47.5s finished=2026-09-11 03:11:48
+=== 1. the RUNNING app ===
+   attached     True
+   pid          1760
+   game_date    2025-07-07
+   attached_at  2026-09-11 03:08:06 (1789092486.9442818)
+   loaded_at    2026-09-11 03:08:12 (1789092492.9530208)
+   busy         False
+   phase        Ready
+   /api/managers -> {"managers": [{"addr": "0x10ad7132820", "name": "(martin.mccurley)", "team": null, "club": null}, {"addr": "0x10ad7132df0", "name": "Rose Bot", "team": null, "club": null}, {"addr": "0x10b437b9370", "name": "Rose Bot", "team": "0x10a46c98198", "club": "HOR"}], "rose": {"addr": "0x10ad7132df0", "name": "Rose Bot", "team": null, "club": null}}
+
+=== 2. fresh attach in this job: ok=True 18s ===
+   error: None  pid: 1760  date: 2025-07-07  players: 43894
+   primary-vtable manager instances: ['0x10ad7132820', '0x10ad7132df0', '0x10b437b9370']
+   (martin.mccurley)        team=None club=None
+   Rose Bot                 team=None club=None
+   Rose Bot                 team=0x10a46c98198 club=HOR
+   UI would pick: {'addr': '0x10ad7132df0', 'name': 'Rose Bot', 'team': None, 'club': None}
+
+=== 3. every HUMAN_NON_PLAYER instance across all four vtables ===
+   vt 0x44a5238  inst 0x10ad7132820  names {88: '(martin.mccurley)'}  contract 0x0 team 0x0 club None
+   vt 0x44a5238  inst 0x10ad7132df0  names {80: 'Rose', 88: 'Bot'}  contract 0x0 team 0x0 club None
+   vt 0x44a5238  inst 0x10b437b9370  names {80: 'Rose', 88: 'Bot'}  contract 0x10ba2c19508 team 0x10a46c98198 club HOR
+   vt 0x4485dd8  inst 0x10aa3d57630  names {}  contract 0x7ff9dcfa7fc8 team 0x0 club None
+   vt 0x4486038  inst 0x10aa3d57638  names {}  contract 0x10aa3d4edf0 team 0x4300500052004c club None
+   vt 0x44a51e8  inst 0x10ad7132848  names {48: '(martin.mccurley)'}  contract 0x10a48fbec0c team 0x101010101010101 club None
+   vt 0x44a51e8  inst 0x10ad7132e18  names {40: 'Rose', 48: 'Bot'}  contract 0x10a48fbec1b team 0x1010101090a0c0c club None
+   vt 0x44a51e8  inst 0x10b437b9398  names {40: 'Rose', 48: 'Bot'}  contract 0x10a48fbef0a team 0x9a0000010a48fbef club None
+
+   name hits for 'rose'/'bot' at any offset:
+     vt 0x44a5238 inst 0x10ad7132df0 +80 = 'Rose'
+     vt 0x44a5238 inst 0x10ad7132df0 +88 = 'Bot'
+     vt 0x44a5238 inst 0x10b437b9370 +80 = 'Rose'
+     vt 0x44a5238 inst 0x10b437b9370 +88 = 'Bot'
+     vt 0x44a51e8 inst 0x10ad7132e18 +40 = 'Rose'
+     vt 0x44a51e8 inst 0x10ad7132e18 +48 = 'Bot'
+     vt 0x44a51e8 inst 0x10b437b9398 +40 = 'Rose'
+     vt 0x44a51e8 inst 0x10b437b9398 +48 = 'Bot'
+
+=== 4. Hornchurch ===
+   clubs with >=16 players: 999 (UI shows the top 400)
+   rank 997: {'club': 'HOR', 'n': 16, 'ca': 19, 'team': '0x10a475f96c8'}
+   any-size match: {'club': 'HOR', 'n': 12, 'ca': 78, 'team': '0x10a46c98198'}
+   any-size match: {'club': 'HOR', 'n': 5, 'ca': 29, 'team': '0x10a475f9780'}
+   any-size match: {'club': 'HOR', 'n': 16, 'ca': 19, 'team': '0x10a475f96c8'}
+   any-size match: {'club': 'Thorn', 'n': 1, 'ca': 21, 'team': '0x10a47286ef8'}
+   any-size match: {'club': 'Thorny', 'n': 1, 'ca': 11, 'team': '0x10a477029f0'}
+   any-size match: {'club': 'Thorny', 'n': 3, 'ca': 48, 'team': '0x10a467fa2e0'}
+   any-size match: {'club': 'Thornt', 'n': 1, 'ca': 48, 'team': '0x10a467fa398'}
+   any-size match: {'club': 'SVHorn', 'n': 1, 'ca': 81, 'team': '0x10a46855dc8'}

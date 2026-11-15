@@ -1,0 +1,44 @@
+### job=jobi3_market rc=1 elapsed=21.9s finished=2026-09-11 03:47:05
+HOR squad rep 3326  budget {'transfer_budget': 1000, 'transfer_budget_original': 1000, 'wage_ceiling': 10926, 'wage_committed': 5618, 'wage_headroom': 5308}
+market_nations -> ('ENG', {'IRL', 'ENG', 'SCO', 'NIR', 'WAL'})
+
+=== nationality codes (top 30) ===
+   ENG  England                   10147
+   ESP  Spain                      7245
+   ITA  Italy                      6025
+   SCO  Scotland                   3577
+   WAL  Wales                       751
+   BRA  Brazil                      662
+   IRL  The Republic of Ireland     630
+   ARG  Argentina                   598
+   FRA  France                      538
+   GER  Germany                     356
+   NIR  Northern Ireland            345
+   CHI  Chile                       342
+   MAR  Morocco                     318
+   NED  The Netherlands             318
+   AUT  Austria                     317
+   POR  Portugal                    310
+   NGA  Nigeria                     303
+   JPN  Japan                       299
+   COL  Colombia                    282
+   SEN  Senegal                     281
+   MEX  Mexico                      266
+   URU  Uruguay                     265
+   USA  The United States of America    262
+   GHA  Ghana                       248
+   CRO  Croatia                     230
+   CAN  Canada                      230
+   BEL  Belgium                     211
+   ALB  Albania                     202
+   ECU  Ecuador                     200
+   ROU  Romania                     200
+
+=== English clubs: squad reputation by competition ===
+
+### STDERR ###
+Traceback (most recent call last):
+  File "C:\projects\rosebot\agent\jobs\jobi3_market.py", line 37, in <module>
+    rows.append((statistics.median(reps), min(reps), max(reps), len(lst), [x[1] for x in sorted(lst)[-4:]]))
+                                                                                         ^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'str' and 'NoneType'

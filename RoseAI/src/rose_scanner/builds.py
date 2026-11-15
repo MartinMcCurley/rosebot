@@ -1,0 +1,131 @@
+"""Build-specific addresses, checked before interpreting any live records.
+
+The shared player layout remains in fm26.py. FM27 evidence and limitations:
+docs/fm27_upgrade.md. All addresses here are relative to game_plugin.dll.
+"""
+from dataclasses import dataclass, replace
+import struct
+import datetime as dt
+
+
+FM_NAMES = {"fm.exe", "fm26.exe", "fm2026.exe", "footballmanager2026.exe",
+            "fm27.exe", "fm2027.exe", "footballmanager2027.exe"}
+
+
+class UnsupportedBuild(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Build:
+    name: str
+    player_vtable: int
+    manager_vtable: int
+    tactics_vtable: int
+    finance_offsets: tuple
+    experimental: bool = False
+    clock_rva: int | None = None
+    player_gender_offset: int | None = None
+    club_gender_offset: int = 0x161
+
+
+FM26 = Build("FM26 legacy layout", 0x4509828, 0x44a5238, 0x4590e48,
+             (1996, 2000, 2064, 2076))
+FM27 = Build("FM27 27.0.0+2486695", 0x4d27228, 0x4cc08d8, 0x4db8cc8,
+             (1988, 1992, 2056, 2068), True, 0x56ad378,
+             club_gender_offset=0xb9)
+FM27_FINGERPRINT = (0x6adfb11c, 0x19e69000)
+# RTTI rediscovered and player/finance fields checked against the live UI on
+# 11 November 2026. The clock is in writable, non-executable .xpdata; its
+# 2026-09-07 value agrees with the displayed save date. See fm27_upgrade.md.
+FM27_2701 = Build("FM27 27.0.1+2494687", 0x4e2b4e8, 0x4dc4938, 0x4ebd5f8,
+                  (1988, 1992, 2056, 2068), True, 0x57ca3b8,
+                  player_gender_offset=0x2a1, club_gender_offset=0xb9)
+FM27_2701_FINGERPRINT = (0x6ae8b5a4, 0x17cb9000)
+# 12 November repack: rediscovered RTTI and the native clock retain their RVAs.
+# Player fields and finances checked against the live save; see fm27_upgrade.md.
+FM27_2503222 = replace(FM27_2701, name="FM27 27.0.1+2503222")
+FM27_2503222_FINGERPRINT = (0x6af38e5c, 0x185fa000)
+FINGERPRINT_PROFILES = {FM27_FINGERPRINT: FM27,
+                        FM27_2701_FINGERPRINT: FM27_2701,
+                        FM27_2503222_FINGERPRINT: FM27_2503222}
+
+
+def read_game_date(read, base, build):
+    """Native calendar: year in the high word, day in the low nine bits.
+
+    Bits 9..15 contain time-of-day state, so this is NOT decode_dob's format.
+    The FM27 global was verified on 1 and 3 July as the live save advanced.
+    A known clock becoming unreadable must not silently become an estimate.
+    """
+    if build.clock_rva is None:
+        return None
+    data = read(base + build.clock_rva, 4)
+    if len(data) == 4:
+        raw = int.from_bytes(data, "little")
+        year, day = raw >> 16, raw & 0x1ff
+        if 1900 <= year <= 2400 and 1 <= day <= 366:
+            date = dt.date(year, 1, 1) + dt.timedelta(days=day - 1)
+            if date.year == year:
+                return date
+    raise UnsupportedBuild("The live game clock is unavailable or invalid. Load a save and attach again.")
+
+
+def fingerprint(read, base):
+    header = read(base, 4096)
+    if len(header) < 64 or header[:2] != b"MZ":
+        raise UnsupportedBuild("Cannot read game_plugin.dll's PE header.")
+    pe = struct.unpack_from("<I", header, 60)[0]
+    if pe + 84 > len(header) or header[pe:pe + 4] != b"PE\0\0":
+        raise UnsupportedBuild("Invalid game_plugin.dll PE header.")
+    if struct.unpack_from("<H", header, pe + 24)[0] != 0x20b:
+        raise UnsupportedBuild("Rosebot requires a 64-bit Football Manager build.")
+    return (struct.unpack_from("<I", header, pe + 8)[0],
+            struct.unpack_from("<I", header, pe + 80)[0])
+
+
+def rtti_matches(read, base, image_size, rva, name, offset):
+    """Check the x64 complete-object locator, including subobject displacement."""
+    if not 8 <= rva < image_size:
+        return False
+    data = read(base + rva - 8, 8)
+    if len(data) != 8:
+        return False
+    col = int.from_bytes(data, "little")
+    if not base <= col <= base + image_size - 24:
+        return False
+    data = read(col, 24)
+    if len(data) != 24:
+        return False
+    sig, displacement, _, td, _, self_rva = struct.unpack("<6I", data)
+    if (sig != 1 or displacement != offset or self_rva != col - base
+            or not 0 < td < image_size - 16 - len(name)):
+        return False
+    return read(base + td + 16, len(name) + 1) == name + b"\0"
+
+
+def detect_build(read, base):
+    stamp, size = fingerprint(read, base)
+    build = FINGERPRINT_PROFILES.get((stamp, size), FM26)
+    checks = (
+        (build.player_vtable, b".?AVACTUAL_PLAYER@db@@", 0),
+        (build.manager_vtable, b".?AVHUMAN_NON_PLAYER@db@@", 1088),
+        (build.tactics_vtable, b".?AVTACTICS_CREATOR_ARRAY@simatch@@", 0),
+    )
+    if not all(rtti_matches(read, base, size, *check) for check in checks):
+        raise UnsupportedBuild(
+            "Unsupported Football Manager build (PE %08x, image %08x). "
+            "No player data was decoded. Run python agent/probe_build.py "
+            "to collect the new build's addresses." % (stamp, size))
+    return build
+
+
+def validate_players(players):
+    """Reject a shifted layout even if a class still has the same address."""
+    if not players:
+        raise UnsupportedBuild("No player records found. Load a save and attach again.")
+    valid = sum(0 <= p.ca <= 200 and 0 <= p.pa <= 200 and p.dob is not None
+                and all(0 <= v <= 20 for v in p.positions.values())
+                and all(0 <= v <= 100 for v in p.raw.values()) for p in players)
+    if valid / len(players) < 0.98:
+        raise UnsupportedBuild("Player layout validation failed; refusing to show unreliable data.")

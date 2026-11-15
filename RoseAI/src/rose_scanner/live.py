@@ -16,6 +16,7 @@ import csv
 import sys
 
 from . import fm26
+from .builds import detect_build, validate_players, UnsupportedBuild
 from .process import find_fm_process, get_module_base, open_process
 from .regions import enumerate_regions, read_region
 from .winapi import MEM_COMMIT
@@ -68,7 +69,7 @@ def _read(handle, address, size):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Read FM26 players from memory")
+    ap = argparse.ArgumentParser(description="Read FM26 / FM27 players from memory")
     ap.add_argument("--uid", type=int, help="show one player in full")
     ap.add_argument("--csv", help="write every player to this CSV")
     ap.add_argument("--top", type=int, default=20, help="how many to list by CA")
@@ -80,9 +81,20 @@ def main(argv=None):
         if not base:
             print("game_plugin.dll not found", file=sys.stderr)
             return 1
-        vtable = base + VTABLE_RVA
+        try:
+            build = detect_build(lambda a, n: _read(handle, a, n), base)
+        except UnsupportedBuild as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        vtable = base + build.player_vtable
+        print(build.name)
         print("%s @ 0x%x   vtable 0x%x" % (fm26.MODULE, base, vtable))
         players = find_players(handle, vtable)
+        try:
+            validate_players(players)
+        except UnsupportedBuild as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
         print("found %d %s records\n" % (len(players), fm26.CLASS))
         if not players:
             print("No records. The vtable RVA is per-build - re-run "

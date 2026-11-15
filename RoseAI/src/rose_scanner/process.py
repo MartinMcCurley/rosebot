@@ -20,7 +20,7 @@ from .winapi import (
 
 log = logging.getLogger(__name__)
 
-FM_PROCESS_NAMES = {"fm.exe", "fm2026.exe", "footballmanager2026.exe"}
+from .builds import FM_NAMES as FM_PROCESS_NAMES
 
 
 def find_fm_process() -> int:

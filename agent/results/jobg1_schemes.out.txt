@@ -1,0 +1,136 @@
+### job=jobg1_schemes rc=0 elapsed=19.3s finished=2026-09-11 03:08:47
+attach 18.1s, 43894 players, 2025-07-07
+players with attributes loaded: 42684; Rose Bot runs HOR
+
+=== DC  n=9291  rank corr before/after 0.973  CA corr 0.910 -> 0.913  top-50 kept 36
+  top 10 after            club   age  CA   after  (rank before)
+  William Saliba         ARS     24  182   75.3  (1)
+  Aurélien Tchouaméni    RM      25  167   74.3  (5)
+  Micky van de Ven       Spurs   24  157   74.0  (2)
+  Joško Gvardiol         MCI     23  170   73.7  (3)
+  Rodri                  MCI     29  179   73.4  (8)
+  Illia Zabarnyi         PSG     22  151   72.9  (29)
+  Trevoh Chalobah        CHE     26  151   72.3  (25)
+  Marquinhos             PSG     31  166   71.7  (38)
+  Alessandro Bastoni     BLU     26  165   71.6  (4)
+  Castello Lukeba        RBL     22  159   71.1  (20)
+  HOR players here:
+    Byron Webster           rank 7341 -> 5784   meta 42.3 -> 45.2
+
+=== FB  n=9220  rank corr before/after 0.969  CA corr 0.919 -> 0.920  top-50 kept 35
+  top 10 after            club   age  CA   after  (rank before)
+  Achraf Hakimi          PSG     26  176   75.8  (1)
+  Nuno Mendes            PSG     23  171   74.1  (2)
+  Micky van de Ven       Spurs   24  157   74.0  (6)
+  Joško Gvardiol         MCI     23  170   73.7  (7)
+  Alphonso Davies        FCB     24  161   73.4  (3)
+  Eduardo Camavinga      RM      22  165   73.0  (5)
+  Destiny Udogie         Spurs   22  156   72.6  (9)
+  Trevoh Chalobah        CHE     26  151   72.3  (28)
+  Tino Livramento        NEW     22  160   72.0  (13)
+  Marquinhos             PSG     31  166   71.7  (43)
+
+=== WB  n=5808  rank corr before/after 0.966  CA corr 0.934 -> 0.915  top-50 kept 36
+  top 10 after            club   age  CA   after  (rank before)
+  Achraf Hakimi          PSG     26  176   75.8  (1)
+  Nuno Mendes            PSG     23  171   74.1  (2)
+  Micky van de Ven       Spurs   24  157   74.0  (6)
+  Joško Gvardiol         MCI     23  170   73.7  (5)
+  Alphonso Davies        FCB     24  161   73.4  (4)
+  Destiny Udogie         Spurs   22  156   72.6  (7)
+  Tino Livramento        NEW     22  160   72.0  (11)
+  Antonee Robinson       Fulham  27  149   71.4  (14)
+  Conor Bradley          LIV     21  156   71.0  (12)
+  Jules Koundé           FCB     26  165   70.7  (9)
+  HOR players here:
+    Myles Weston            rank 5137 -> 4913   meta 44.1 -> 44.4
+    Charlie Pegrum          rank 4952 -> 5144   meta 45.3 -> 42.9
+
+=== DM  n=7633  rank corr before/after 0.971  CA corr 0.910 -> 0.910  top-50 kept 39
+  top 10 after            club   age  CA   after  (rank before)
+  Federico Valverde      RM      26  176   76.7  (1)
+  Khéphren Thuram        JUV     24  159   74.9  (3)
+  Victor Froholdt        FCP     19  158   74.8  (9)
+  Aurélien Tchouaméni    RM      25  167   74.3  (4)
+  Moisés Caicedo         CHE     23  178   74.2  (8)
+  Matvey Kislyak         CSKA M  19  148   73.9  (21)
+  Rodri                  MCI     29  179   73.4  (10)
+  Eduardo Camavinga      RM      22  165   73.0  (2)
+  Vitinha                PSG     25  179   72.9  (15)
+  Declan Rice            ARS     26  183   72.6  (14)
+  HOR players here:
+    Harry Brooke            rank 5803 -> 5114   meta 44.9 -> 46.2
+    Jack James              rank 5206 -> 5269   meta 47.0 -> 45.7
+
+=== MC  n=10857  rank corr before/after 0.963  CA corr 0.927 -> 0.907  top-50 kept 34
+  top 10 after            club   age  CA   after  (rank before)
+  Federico Valverde      RM      26  176   76.7  (2)
+  Khéphren Thuram        JUV     24  159   74.9  (5)
+  Victor Froholdt        FCP     19  158   74.8  (14)
+  Florian Wirtz          LIV     22  181   74.6  (3)
+  Aurélien Tchouaméni    RM      25  167   74.3  (9)
+  Moisés Caicedo         CHE     23  178   74.2  (12)
+  Matvey Kislyak         CSKA M  19  148   73.9  (29)
+  Eduardo Camavinga      RM      22  165   73.0  (6)
+  Vitinha                PSG     25  179   72.9  (13)
+  Declan Rice            ARS     26  183   72.6  (21)
+  HOR players here:
+    Brandon Harriman-Annou  rank 6488 -> 7062   meta 48.5 -> 46.3
+    Harry Brooke            rank 8140 -> 7111   meta 44.6 -> 46.2
+    Jack James              rank 7268 -> 7346   meta 46.7 -> 45.7
+    Martial Wokoma          rank 9686 -> 10121   meta 39.2 -> 36.6
+
+=== W  n=13029  rank corr before/after 0.954  CA corr 0.960 -> 0.923  top-50 kept 33
+  top 10 after            club   age  CA   after  (rank before)
+  Kylian Mbappé          RM      26  196   80.1  (1)
+  Bukayo Saka            ARS     23  187   76.9  (2)
+  Federico Valverde      RM      26  176   76.7  (8)
+  Achraf Hakimi          PSG     26  176   75.8  (5)
+  Florian Wirtz          LIV     22  181   74.6  (10)
+  Mohamed Salah          LIV     33  174   74.5  (19)
+  Franculino             FCM     21  155   74.4  (13)
+  Anthony Gordon         NEW     24  170   74.4  (18)
+  Maximilian Beier       BVB     22  154   74.3  (28)
+  Alexander Isak         LIV     25  172   73.9  (6)
+  HOR players here:
+    Dominic Poleon          rank 7614 -> 7765   meta 49.6 -> 48.0
+    Myles Weston            rank 10331 -> 9583   meta 43.7 -> 44.4
+    Charlie Pegrum          rank 10169 -> 10263   meta 44.1 -> 42.9
+
+=== AMC  n=7767  rank corr before/after 0.951  CA corr 0.956 -> 0.911  top-50 kept 32
+  top 10 after            club   age  CA   after  (rank before)
+  Victor Froholdt        FCP     19  158   74.8  (28)
+  Florian Wirtz          LIV     22  181   74.6  (2)
+  Maximilian Beier       BVB     22  154   74.3  (14)
+  Raphinha               FCB     28  176   73.2  (6)
+  Pedri                  FCB     22  185   72.2  (20)
+  Omar Marmoush          MCI     26  165   71.9  (5)
+  Scott McTominay        PAR     28  165   71.9  (8)
+  Jamal Musiala          FCB     22  167   71.8  (4)
+  Jude Bellingham        RM      22  178   71.8  (1)
+  Yehor Yarmoliuk        BRE     21  152   71.6  (155)
+  HOR players here:
+    Junior Morias           rank 2983 -> 3362   meta 54.7 -> 51.9
+    Brandon Harriman-Annou  rank 5247 -> 5301   meta 48.0 -> 46.3
+    Charlie Pegrum          rank 6266 -> 6202   meta 44.0 -> 42.9
+    Martial Wokoma          rank 7131 -> 7311   meta 38.8 -> 36.6
+
+=== ST  n=8806  rank corr before/after 0.952  CA corr 0.953 -> 0.915  top-50 kept 34
+  top 10 after            club   age  CA   after  (rank before)
+  Erling Haaland         MCI     24  194   81.7  (1)
+  Kylian Mbappé          RM      26  196   80.1  (2)
+  Mohamed Salah          LIV     33  174   74.5  (14)
+  Franculino             FCM     21  155   74.4  (5)
+  Maximilian Beier       BVB     22  154   74.3  (18)
+  Alexander Isak         LIV     25  172   73.9  (3)
+  Ollie Watkins          AVL     29  149   73.0  (49)
+  Lautaro Martínez       BLU     27  174   73.0  (7)
+  Victor Osimhen         GLTSRY  26  161   72.7  (8)
+  Ferran Torres          FCB     25  159   72.4  (41)
+  HOR players here:
+    Junior Morias           rank 3480 -> 3450   meta 53.7 -> 51.9
+    Henry Hearn             rank 5166 -> 3975   meta 49.6 -> 50.5
+    Dominic Poleon          rank 5225 -> 4985   meta 49.4 -> 48.0
+    Henry Sandat            rank 5609 -> 5012   meta 48.4 -> 47.9
+
+wrote results/g1_schemes.json in 19.2s
