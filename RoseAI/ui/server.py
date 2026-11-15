@@ -25,6 +25,9 @@ import selection
 import matchlab
 import planning
 import history
+import career
+import sessions
+import growth
 import scouting
 import staff
 import experiment_api
@@ -32,7 +35,7 @@ import experiment_api
 HERE = os.path.dirname(os.path.abspath(__file__))
 # FMSuperScout uses 8765; keep the apps on separate ports.
 PORT = int(os.environ.get("ROSE_PORT", "8766"))
-MANAGER_NAME = os.environ.get("ROSE_MANAGER_NAME", "Martin McCurley").strip()
+MANAGER_NAME = career.NAME
 ROSE = engine.Rose()
 SCOUTING = scouting.SearchIndex()
 GAME_YEAR = 2032          # legacy fallback when no save date is available
@@ -41,20 +44,28 @@ BOOK = namebook.NameBook(os.path.abspath(NAMES_DIR))
 
 
 def find_user_manager(ms):
-    """Find our human manager, preferring an employed record over a retired one.
+    """Only Martin's No Marty No Party manager is eligible."""
+    return career.manager_for(ms)
 
-    Rose Bot is the assistant's name; the user plays as Martin McCurley.
-    Keep exact-name Rose Bot matching as a fallback for older saves.
-    """
-    for name in (MANAGER_NAME, "Rose Bot"):
-        matches = [m for m in ms if m["name"].strip().casefold() == name.casefold()]
-        employed = next((m for m in matches if m["team"]), None)
-        if employed:
-            return employed
-    named = next((m for m in ms
-                  if m["name"].strip().casefold() == MANAGER_NAME.casefold()), None)
-    employed = [m for m in ms if m["team"]]
-    return named or (employed[0] if len(employed) == 1 else None)
+
+def own_team(requested=None):
+    return career.team_for(ROSE, manager.managers(ROSE), requested)
+
+
+def followed_players(club_uid):
+    teams = set()
+    for team in {p.team_addr for p in ROSE.players if p.team_addr}:
+        club = ROSE.u64(team + 48)
+        if club and int.from_bytes(ROSE.read_at(club + 12, 4), 'little') == club_uid:
+            teams.add(team)
+    today = ROSE.today()
+    return [{'key': selection.player_key(p), 'uid': p.uid, 'addr': hex(p.address),
+             'name': who({'uid': p.uid, 'name': p.name}), 'club': 'Rangers' if club_uid == 1570 else 'Celtic',
+             'age': today.year-p.dob.year-((today.month,today.day)<(p.dob.month,p.dob.day)) if p.dob else None,
+             'ca': p.ca, 'pa': p.pa, 'positions': p.positions, 'attributes': p.raw,
+             'wage': p.wage, 'value': p.value,
+             'expiry': str(p.contract_expiry) if p.contract_expiry else None}
+            for p in ROSE.players if p.team_addr in teams]
 
 
 def club_rows(limit=400, min_players=16):
@@ -254,6 +265,53 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if urlparse(self.path).path == '/api/sessions':
+            origin = self.headers.get('Origin')
+            if origin and origin != 'http://' + self.headers.get('Host', ''):
+                return self._send({'error': 'Same-origin request required.'}, 403)
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 8192:
+                    raise ValueError('Invalid session request size.')
+                data = json.loads(self.rfile.read(length))
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a session request object.')
+                with ROSE.lock:
+                    own_team()
+                    if data.get('action') == 'start':
+                        return self._send(sessions.start(data.get('played_on'), data.get('notes', '')))
+                    if data.get('action') not in ('capture', 'finish'):
+                        raise ValueError('Unknown session action.')
+                    if not ROSE.refresh():
+                        raise ValueError(ROSE.error or 'Game refresh failed; the session remains open.')
+                    own_team()
+                    rangers, celtic = followed_players(1570), followed_players(1569)
+                    if not celtic:
+                        raise ValueError('No Celtic squad found. Both followed clubs are required to save the session.')
+                    tracked = growth.tracked_keys()
+                    world_players=[]
+                    for player in ROSE.players:
+                        key=selection.player_key(player)
+                        if player.pa>=145 or key in tracked:
+                            world_players.append({'key':key,'uid':player.uid,'name':player.name or str(player.uid),
+                                'club':player.club or '', 'ca':player.ca,'pa':player.pa,'attributes':player.raw,
+                                'positions':player.positions,'wage':player.wage,'expiry':str(player.contract_expiry) if player.contract_expiry else None})
+                    world_data={'date':str(ROSE.game_date),'captured':ROSE.loaded_at,'players':world_players,
+                                'tracked_keys':list(tracked | {p['key'] for p in world_players}),
+                                'source':'Live world read — PA 145+ and previously tracked players', 'coverage':'PA 145+ world pool'}
+                    staff_warning=None
+                    try:
+                        staff_data=growth.staff_payload(staff.snapshot(), ROSE.loaded_at, growth.tracked_keys('staff'))
+                    except (OSError,ValueError,KeyError,TypeError) as error:
+                        staff_data=None
+                        staff_warning='Staff were not captured: '+str(error)
+                    result=sessions.capture(int(data['number']), ROSE.loaded_at,
+                        str(ROSE.game_date) if ROSE.game_date else None, rangers,
+                        finish=data['action'] == 'finish', notes=data.get('notes'), celtic=celtic, world=world_data, staff=staff_data)
+                    result['staff_warning']=staff_warning
+                    return self._send(result)
+            except (ValueError, TypeError, KeyError, OSError, RuntimeError) as error:
+                return self._send({'error': str(error)}, 400)
         if urlparse(self.path).path.startswith('/api/lab/'):
             origin = self.headers.get('Origin')
             if origin and origin != 'http://' + self.headers.get('Host', ''):
@@ -309,7 +367,7 @@ class Handler(BaseHTTPRequestHandler):
             if urlparse(self.path).path.startswith('/api/lab/'):
                 return self._send(experiment_api.get(urlparse(self.path).path, parse_qs(urlparse(self.path).query)))
             # Readers get one consistent population; status remains available during attach.
-            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico', '/tables.js'):
+            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico', '/sessions.js', '/rival.js', '/tables.js', '/api/sessions'):
                 return self._get()
             with ROSE.lock:
                 return self._get()
@@ -323,7 +381,7 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         p = u.path
 
-        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css", "/tables.js"):
+        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css", "/tables.js", "/sessions.js", "/rival.js"):
             path = os.path.join(HERE, p.lstrip("/") if p.endswith(('.js', '.css', '.ico')) else "index.html")
             with open(path, "rb") as f:
                 body = f.read()
@@ -332,6 +390,25 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             return self.wfile.write(body)
+
+        if p == '/api/rival':
+            own_team()
+            rows = [sessions.normalise(p) for p in followed_players(1569)]
+            own = [sessions.normalise(p) for p in followed_players(1570)]
+            def summary(players):
+                scores = sorted((p['meta'] for p in players if p['meta'] is not None), reverse=True)[:11]
+                return {'players': len(players), 'top11_meta': sum(scores)/len(scores) if scores else None,
+                        'high_potential': sum(p['pa'] is not None and p['pa'] >= 140 for p in players)}
+            return self._send({'club': 'Celtic', 'manager': 'Gary', 'game_date': str(ROSE.today()),
+                               'captured': ROSE.loaded_at, 'rows': rows, 'celtic': summary(rows), 'rangers': summary(own)})
+
+        if p == '/api/sessions':
+            population=q.get('club', ['rangers'])[0]
+            if population in ('world','staff'):
+                return self._send(growth.report(population,q.get('selected',[None])[0],q.get('baseline',[None])[0],
+                    search=q.get('search',[''])[0],staff_club=q.get('staff_club',[''])[0],
+                    sort=q.get('sort',['name'])[0],direction=q.get('direction',['asc'])[0],offset=q.get('offset',[0])[0],change_kind=q.get('kind',[''])[0]))
+            return self._send(sessions.report(q.get('selected', [None])[0], q.get('baseline', [None])[0], club=q.get('club', ['rangers'])[0]))
 
         if p == '/api/app':
             return self._send({'app': 'rosebot', 'port': PORT})
@@ -368,7 +445,12 @@ class Handler(BaseHTTPRequestHandler):
                                "manager_name": MANAGER_NAME, "rose": me})
 
         if p == "/api/clubs":
-            rows = club_rows()
+            try:
+                team = own_team()
+            except ValueError as error:
+                return self._send({'count': 0, 'clubs': [], 'message': str(error)})
+            rows = [{'team': hex(team), 'club': 'Rangers', 'manager': career.NAME,
+                     'n': sum(p.team_addr == team for p in ROSE.players)}]
             return self._send({"count": len(rows), "clubs": rows})
 
         if p == "/api/manager":
@@ -376,6 +458,7 @@ class Handler(BaseHTTPRequestHandler):
             if not t:
                 return self._send({"error": "team required"}, 400)
             addr = int(t, 16) if t.startswith("0x") else int(t)
+            own_team(addr)
             # Active selection is not decoded; configured phases are explicit.
             ti = (q.get("tactic") or [""])[0]
             # Our human manager's club uses the screenshot-supplied tactic.
@@ -399,20 +482,17 @@ class Handler(BaseHTTPRequestHandler):
                 if pl:
                     row["world"] = ranks.natural(pl)
                     row["tactical_world"] = ranks.summary(pl, next(s for s in a["analysis_shape"] if s[0] == row["slot"]), model=a["model"])
-            club_addr = ROSE.u64(addr + 48)
-            club_uid = int.from_bytes(ROSE.read_at(club_addr + 12, 4), 'little') if club_addr else addr
-            career = q.get('career', ['Default career'])[0].strip()[:100] or 'Default career'
-            a['scope'] = f'{ROSE.build.name.split()[0]}:{club_uid}:{career}'
+            a['scope'] = career.SCOPE
             a['snapshot_stamp'] = ROSE.loaded_at
             a['game_date'] = str(ROSE.today())
             a['profiles'] = selection.PROFILES
             a['research_profile'] = matchlab.PROFILE
-            a['history'] = history.record(a['scope'] + ':' + matchlab.PROFILE['id'], ROSE.loaded_at, a['game_date'], a['squad'],
-                                           [m['title'] for m in a['instructions']])
+            a['club'] = 'Rangers'
             return self._send(a)
 
         if p == '/api/plan':
             addr = int(q.get('team', ['0'])[0], 0)
+            own_team(addr)
             if not any(p.team_addr == addr for p in ROSE.players):
                 raise ValueError('Select a loaded club before evaluating a plan.')
             return self._send(planning.evaluate(json.loads(q.get('entries', ['[]'])[0]), ROSE.finance(addr),

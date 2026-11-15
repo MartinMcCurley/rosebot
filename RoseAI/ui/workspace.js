@@ -12,7 +12,12 @@ const Workspace = window.Workspace = (() => {
   const cash=n=>n==null?'Unknown':new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n);
   const e=(tag,cls,html)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n};
   function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(saved))}catch{notice('Workspace changes could not be saved. Free browser storage before closing this page.')}}
-  function scope(){return [$('#careerName').value.trim()||'Default career',STATE.status?.game_build?.split(' ')[0]||'FM',$('#mteam').selectedOptions[0]?.dataset.club||'club'].join(':')}
+  function scope(){return 'No Marty No Party:FM27:Rangers'}
+  // Copy Martin's existing Rangers decisions once; retain the legacy storage untouched.
+  if(!saved.careers[scope()]){
+    const legacy=['No Marty No Party:FM27:Ranger','Default career:FM27:Ranger','Default career:FM27:Rangers'].find(k=>saved.careers[k]);
+    if(legacy)saved.careers[scope()]=JSON.parse(JSON.stringify(saved.careers[legacy]));
+  }
   function data(){return saved.careers[scope()] ||= {tactics:{},shortlist:[],dismissed:{},compare:[],plan:[],reserve:0,includeSales:false}}
   function tacticKey(){return $('#mtac').value||data().tactic||'default'}
   function controls(){return data().tactics[tacticKey()] ||= {pins:{},backups:{},excluded:[]}}
@@ -20,52 +25,56 @@ const Workspace = window.Workspace = (() => {
   function analysisError(message){notice(message);const c=controls();if(Object.keys(c.pins).length||Object.keys(c.backups).length||c.excluded.length){const reset=e('button','btn ghost','Clear saved selection decisions and retry');reset.onclick=()=>{data().tactics[tacticKey()]={pins:{},backups:{},excluded:[]};persist();$('#mgo').click()};$('#workspaceNotice').append(document.createTextNode(' '),reset)}}
   function savePreferences(){
     saved.preferences={...saved.preferences,theme:document.documentElement.dataset.theme,view:currentView,
-      career:$('#careerName').value,model:$('#ratingModel').value,club:$('#mteam').selectedOptions[0]?.dataset.club||saved.preferences.club,
+      career:'No Marty No Party',model:$('#ratingModel').value,club:$('#mteam').selectedOptions[0]?.dataset.club||saved.preferences.club,
       filters:STATE.rows ? {position:$('#fpos').value,age:$('#fage').value,ability:$('#fca').value,search:$('#fuid').value,details:$('#moreColumns').checked,sort:STATE.sort} : (saved.preferences.filters||{})};
     persist();
   }
   function restoreFilters(){const f=saved.preferences.filters||{};for(const [id,value] of [['fpos',f.position],['fage',f.age],['fca',f.ability],['fuid',f.search]])if(value!=null)$('#'+id).value=value;$('#moreColumns').checked=!!f.details;STATE.sort=f.sort||'meta'}
   function restoreTactic(){
-    const option=[...$('#mteam').options].find(o=>o.dataset.club===saved.preferences.club);if(option)$('#mteam').value=option.value;
     const t=data().tactic;if(t)$('#mtac').replaceChildren(new Option(data().tacticName||t,t));
   }
   function resetPending(){STATE.analysisRequest=(STATE.analysisRequest||0)+1;STATE.playerRequest=(STATE.playerRequest||0)+1;STATE.analysis=null;planRequest++;clubFilters={search:'',group:'all',sort:'meta'};$('#clubSquad').textContent='Analyse this club to see all its players.';$('#drawer').classList.remove('open');$('#candidateDialog').close();$('#dismissDialog').returnValue='cancel';$('#dismissDialog').close();$('#overviewContent').textContent='Analyse this club to see its squad and budget.';for(const id of ['clubRecruitment','targetCards','mout','squadTools','transferPlan','shortlistContent','comparisonContent','dismissedContent','historyContent'])$('#'+id).replaceChildren();notice('');renderSaved();}
-  function analysisQuery(){savePreferences();return '&'+new URLSearchParams({controls:JSON.stringify(controls()),model:$('#ratingModel').value,career:$('#careerName').value.trim()||'Default career'})}
+  function analysisQuery(){savePreferences();return '&'+new URLSearchParams({controls:JSON.stringify(controls()),model:$('#ratingModel').value,career:'No Marty No Party'})}
   function changeView(name){
-    const names=['squad','staff','search','overview','tactics','recruitment','shortlist','history','experiments'];currentView=names.includes(name)?name:'squad';
+    const previousView=currentView;
+    const names=['squad','staff','search','overview','tactics','recruitment','shortlist','history','celtic','experiments'];currentView=names.includes(name)?name:'squad';
+    if(previousView!==currentView)window.scrollTo(0,0);
     document.querySelectorAll('.workspace-view').forEach(n=>n.hidden=n.dataset.view!==currentView);
     document.querySelectorAll('[data-nav]').forEach(n=>{n.classList.toggle('on',n.dataset.nav===currentView);n.setAttribute('aria-current',n.dataset.nav===currentView?'page':'false')});
     if(STATE.status){
       $('.app-setup').hidden=!STATE.status.attached;
-      if(!STATE.status.attached){$('#dash').hidden=!['staff','experiments'].includes(currentView);$('#splash').hidden=['staff','experiments'].includes(currentView);}
+      if(!STATE.status.attached){$('#dash').hidden=!['staff','history','celtic','experiments'].includes(currentView);$('#splash').hidden=['staff','history','celtic','experiments'].includes(currentView);}
     }
     savePreferences();
     if(currentView==='shortlist')renderSaved();
     if(currentView==='staff')Staff.load();
+    if(currentView==='history')Sessions.load();
+    if(currentView==='celtic')Rival.load();
     if(currentView==='experiments')Experiments.show();
   }
   function card(title,content=''){return e('section','workspace-card',`<h2>${esc(title)}</h2>${content}`)}
   function init(){
     const dash=$('#dash'),tiles=$('#tiles'),mcard=$('#mcard'),market=$('#feed').closest('.card'),chart=$('#chart').closest('.card'),search=$('#rows').closest('.card'),oldGrid=dash.querySelector('.grid');
-    const nav=e('nav','workspace-nav');nav.setAttribute('aria-label','Workspace');nav.innerHTML=[['squad','Players'],['staff','Staff'],['search','Search'],['overview','Analysis'],['tactics','Tactics'],['recruitment','Recruitment'],['shortlist','Shortlist'],['history','Changes'],['experiments','Experiments']].map(([key,label])=>`<button class="btn ghost" data-nav="${key}">${label}</button>`).join('');dash.prepend(nav);
+    const nav=e('nav','workspace-nav');nav.setAttribute('aria-label','Workspace');nav.innerHTML=[['squad','Rangers'],['staff','Staff'],['search','Search'],['overview','Analysis'],['tactics','Tactics'],['recruitment','Recruitment'],['shortlist','Shortlist'],['history','Sessions'],['celtic','Celtic'],['experiments','Experiments']].map(([key,label])=>`<button class="btn ghost" data-nav="${key}">${label}</button>`).join('');dash.prepend(nav);
     nav.querySelectorAll('button').forEach(b=>b.onclick=()=>changeView(b.dataset.nav));
     const notification=e('p','workspace-notice');notification.id='workspaceNotice';notification.hidden=true;notification.setAttribute('role','status');dash.prepend(notification);
     document.querySelector('.bar').insertBefore(nav,$('#attach'));
     const setupDetails=e('details','app-setup','<summary>Club, tactic & selection settings</summary>');mcard.before(setupDetails);setupDetails.append(mcard);
-    const setup=e('div','workspace-settings',`<label>Career <input id="careerName" maxlength="100" value="${esc(saved.preferences.career||'Default career')}"></label><span>Selection: <strong>Match Lab 13b</strong></span><input id="ratingModel" type="hidden" value="matchlab"><span>Use a different career name for each save.</span>`);mcard.querySelector('.filters').before(setup);
-    $('#ratingModel').value='matchlab';mcard.querySelector('h2').textContent='Club & analysis';mcard.querySelector('.sub').textContent='Choose a club, a configured tactic using Match Lab 13b. Your decisions are saved locally for this career.';
-    const views={};for(const name of ['squad','staff','search','overview','tactics','recruitment','shortlist','history','experiments']){views[name]=e('div','workspace-view');views[name].dataset.view=name;dash.append(views[name]);}
+    const setup=e('div','workspace-settings','<strong>No Marty No Party · Rangers</strong><span>Martin’s FM27 workspace · Gary manages Celtic</span><input id="ratingModel" type="hidden" value="matchlab">');mcard.querySelector('.filters').before(setup);
+    $('#mteam').hidden=true;$('#mteam').disabled=true;
+    $('#ratingModel').value='matchlab';mcard.querySelector('h2').textContent='Rangers tactics & analysis';mcard.querySelector('.sub').textContent='Your configured tactic and selection decisions for No Marty No Party. Match Lab 13b ratings.';
+    const views={};for(const name of ['squad','staff','search','overview','tactics','recruitment','shortlist','history','celtic','experiments']){views[name]=e('div','workspace-view');views[name].dataset.view=name;dash.append(views[name]);}
     Experiments.init(views.experiments);
     views.overview.append(card('Your club','<div id="overviewContent">Attach to Football Manager and analyse your club to begin.</div>'));
     const diagnostics=e('details','workspace-card','<summary>Data source and diagnostics</summary>');diagnostics.append(tiles);views.overview.append(diagnostics);
-    const decisions=e('details','workspace-card','<summary>Selection decisions: pin players, choose backups and mark unavailable</summary><div id="squadTools"></div>');decisions.id='selectionDecisions';views.squad.append(card('All club players','<div id="clubSquad">Analyse this club to see all its players.</div>'));views.tactics.append(decisions,$('#mout'));Staff.init(views.staff);
+    const decisions=e('details','workspace-card','<summary>Selection decisions: pin players, choose backups and mark unavailable</summary><div id="squadTools"></div>');decisions.id='selectionDecisions';views.squad.append(card('All club players','<div id="clubSquad">Analyse this club to see all its players.</div>'));views.tactics.append(decisions,$('#mout'));Staff.init(views.staff);Rival.init(views.celtic);
     views.recruitment.append(card('Recommended moves','<p class="muted">Estimates to investigate in FM. Saving a target or planning a move never changes your game.</p><div id="targetCards"></div>'),card('Transfer-window plan','<div id="transferPlan"></div>'),card('Squad and recruitment tables','<div id="clubRecruitment"></div>'),market,chart);
     views.shortlist.append(card('Saved targets','<div id="shortlistContent"></div>'),card('Compare players','<div id="comparisonContent"></div>'),card('Dismissed recommendations','<div id="dismissedContent"></div>'));
-    views.search.append(search);views.history.append(card('Changes since the previous snapshot','<div id="historyContent">Your first club analysis establishes a baseline.</div>'));oldGrid.remove();
+    views.search.append(search);views.history.append(card('Sessions & player development','<div id="historyContent">Loading saved sessions…</div>'));oldGrid.remove();
     const candidate=e('dialog','workspace-dialog','<div class="dialog-title"><h2 id="candidateTitle">Position candidates</h2><button class="btn ghost" data-close>Close</button></div><div id="candidateContent"></div>');candidate.id='candidateDialog';candidate.setAttribute('aria-labelledby','candidateTitle');document.body.append(candidate);candidate.querySelector('[data-close]').onclick=()=>candidate.close();
     const dismiss=e('dialog','workspace-dialog','<form method="dialog"><h2>Dismiss recommendation</h2><p id="dismissName"></p><label>Reason <textarea id="dismissReason" maxlength="500" required placeholder="For example: wage demands too high"></textarea></label><div class="action-row"><button class="btn" value="save">Save reason</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div></form>');dismiss.id='dismissDialog';document.body.append(dismiss);
     dismiss.addEventListener('close',()=>{if(dismiss.returnValue==='save'){data().dismissed[dismiss.dataset.key]={name:dismiss.dataset.name,reason:$('#dismissReason').value.trim()};persist();renderRecommendations();renderSaved();}});
-    $('#ratingModel').onchange=()=>{savePreferences();$('#mgo').click()};$('#careerName').onchange=()=>{resetPending();savePreferences();restoreTactic();$('#mgo').click()};
+    $('#ratingModel').onchange=()=>{savePreferences();$('#mgo').click()};
     document.documentElement.dataset.theme=saved.preferences.theme||'dark';const label='Switch to '+(document.documentElement.dataset.theme==='dark'?'light':'dark')+' theme';$('#theme').title=label;$('#theme').setAttribute('aria-label',label);
     window.addEventListener('unhandledrejection',event=>notice('The request could not be completed. '+(event.reason?.message||'Please retry.')));
     initFilterViews();restoreFilters();changeView(currentView);
@@ -79,7 +88,7 @@ const Workspace = window.Workspace = (() => {
       tactics:{title:'Find candidates',fields:[...FilterDesk.playerFields(),range('fit','Selection fit',1000,'Tactical fit'),{key:'slot',label:'Tactical slot',type:'select',group:'Tactical fit',options:[]}],quick:playerQuick(),onChange:renderTacticCandidates,note:'Filters narrow the candidate table. Your complete formation stays visible below.'},
       recruitment:{title:'Recommendations',fields:[{key:'search',label:'Name or club',type:'text'},{key:'slot',label:'Tactical slot',type:'select',group:'Position',options:[]},{key:'kind',label:'Move',type:'select',group:'Availability',options:[['buy','Transfer'],['loan-in','Loan']]},range('fit','Selection fit',1000),range('value','Stored fee (£)',1e12,'Financial'),range('wage','Wage / week (£)',1e9,'Financial')],onChange:renderRecommendations,note:'Filters apply to recommended moves. The transfer plan and budget totals include every planned move.'},
       shortlist:{title:'Saved targets',fields:[...FilterDesk.playerFields(),range('value','Stored fee (£)',1e12,'Financial')],quick:playerQuick(),onChange:renderSaved,note:'Filters use saved player snapshots. Open a profile to refresh it. Comparisons and exports include your full selection.'},
-      history:{title:'Player changes',fields:[{key:'search',label:'Player name',type:'text'},{key:'kind',label:'Change',type:'select',group:'Change type',options:[['updated','Updated'],['joined squad','Joined squad'],['left squad','Left squad']]}],onChange:()=>{if(STATE.analysis)renderHistory()},note:'Filters apply to player changes between the two most recent snapshots.'}
+      history:{title:'Player changes',fields:[{key:'search',label:'Name or club',type:'text'},{key:'kind',label:'Change',type:'select',group:'Change type',options:[['updated','Tracked'],['joined squad','Newly tracked'],['left squad','No longer tracked'],['baseline','Baseline']]}],onChange:()=>Sessions.filter(),note:'Compare saved session endpoints. PA is ability headroom, not a prediction of future Meta.'}
     };
     for(const [id,config] of Object.entries(definitions)){
       const view=$(`[data-view="${id}"]`),main=e('div','filter-results'),aside=e('aside','table-sidebar');
@@ -113,7 +122,7 @@ const Workspace = window.Workspace = (() => {
     const warnings=a.shape.filter(s=>s.explanation?.warnings?.length),expiring=a.squad.filter(p=>p.expiry&&(Date.parse(p.expiry)-Date.parse(a.game_date))/86400000<=180);
     $('#overviewContent').innerHTML=`<p class="club-title">${esc(a.club)} <span class="muted">${esc(a.game_date)} · ${esc(a.shape_name)}</span></p><div class="workspace-metrics">${metric('Transfer budget',cash(a.budget?.transfer_budget),'Read from the game')}${metric('Weekly wage room',cash(a.budget?.wage_headroom),'Before planned moves')}${metric('XI selected',`${a.depth.filled} / ${a.depth.slots}`,`${a.depth.covered} positions have cover`)}${metric('Phase warnings',warnings.length,'Review defensive suitability')}</div><div class="overview-columns"><div><h3>Priority decisions</h3><ul>${a.depth.uncovered.map(s=>`<li>Review depth at <button class="text-button" data-slot="${esc(s)}">${esc(s)}</button>.</li>`).join('')||'<li>Every position has cover.</li>'}${warnings.map(s=>`<li>${esc(s.name)} at ${esc(s.slot)}: ${esc(s.explanation.warnings[0])}</li>`).join('')}</ul></div><div><h3>Contracts within six months</h3><ul>${expiring.map(p=>`<li><button class="text-button" data-player="${esc(p.addr)}">${esc(p.name)}</button> · ${esc(p.expiry)}</li>`).join('')||'<li>No squad contracts in this window.</li>'}</ul></div></div><details><summary>How these scores are calculated</summary><p>Meta uses Match Lab 13b on a 0–100 scale. Selection fit uses those same position weights: 50% attacking score × familiarity/20 and 50% defensive score. For a different defensive position its multiplier is 0.75 + 0.25 × familiarity/20; for the same position it remains familiarity/20. This is a Rosebot estimate, not a measured FM penalty.</p><p>Players need 15/20 attacking familiarity and complete attributes. The full XI is optimised together, followed by backups. Defensive familiarity below 15 is flagged. Pins can reduce overall fit.</p><p>Match Lab 13b uses position-specific goal-difference weights for outfield players and goals-prevented weights for keepers. Its attribute score is a weighted mean on a 0–100 scale; selection fit then applies the same phase adjustments. Work Rate below 9 is flagged without inventing a penalty. The research weights do not guarantee results in every tactic.</p><details><summary>Match Lab source, weights and limitations</summary><p><a href="${esc(a.research_profile?.source||'')}" target="_blank" rel="noopener">Study 13b source</a></p><p>${esc(a.research_profile?.method||'')}</p><p>${esc(a.research_profile?.limitations||'')}</p>${Object.entries(a.research_profile?.profiles||{}).map(([n,w])=>`<p><b>${esc(n)}</b>: ${Object.entries(w).map(([k,v])=>`${esc(k)} ${v}`).join(' · ')}</p>`).join('')}</details></details>`;
     $('#overviewContent').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>showCandidates(b.dataset.slot));$('#overviewContent').querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>openPlayer(b.dataset.player));
-    renderClubSquad();renderFilteredAnalysis();renderTacticCandidates();renderSquad();renderRecommendations();renderPlan();renderSaved();renderHistory();savePreferences();changeView(currentView);
+    renderClubSquad();renderFilteredAnalysis();renderTacticCandidates();renderSquad();renderRecommendations();renderPlan();renderSaved();savePreferences();changeView(currentView);
   }
   function renderClubSquad(){
     const a=STATE.analysis;
@@ -204,8 +213,7 @@ const Workspace = window.Workspace = (() => {
     }catch(error){notice(error.message)}};
   }
   async function openSaved(p){try{const response=await fetch('/api/players?'+new URLSearchParams({uid:p.uid,limit:100})),result=await response.json();for(const row of result.rows||[]){const fresh=await fetchPlayer(row.addr);if(fresh.key===p.key){await openPlayer(row.addr);return}}notice('This saved player is not in the loaded population. His saved comparison remains available.')}catch(error){notice(error.message)}}
-  function renderHistory(){const h=STATE.analysis.history;$('#historyContent').innerHTML=`<p>Career: ${esc($('#careerName').value)} · up to 30 snapshots stored on this computer. A new attach or update records the next snapshot. Changing a selection does not fabricate player development.</p><p>${h.baseline?'Baseline recorded. Update after the game advances to see changes.':'Compared with '+esc(h.previous_date)+'.'}</p>${h.changes.filter(p=>!desks.history||desks.history.test(p)).map(p=>`<details><summary>${esc(p.name)} · ${esc(p.kind)}</summary><ul>${Object.entries(p.changes).map(([k,v])=>`<li>${esc(k)}: ${esc(v.before??'Unknown')} → ${esc(v.after??'Unknown')}</li>`).join('')}${Object.entries(p.attributes||{}).map(([k,v])=>`<li>${esc(k)} (raw): ${esc(v.before??'Unknown')} → ${esc(v.after)}</li>`).join('')}</ul></details>`).join('')||(!h.baseline?'<p>No player changes match these filters.</p>':'')}<h3>New recommendations</h3><ul>${h.new_recommendations.map(n=>`<li>${esc(n)}</li>`).join('')||'<li>No new recommendations since the previous snapshot.</li>'}</ul><details><summary>Recorded snapshots (${h.snapshots.length})</summary><ul>${h.snapshots.map(s=>`<li>${esc(s.date)} · ${esc(new Date(s.captured*1000).toLocaleString())}</li>`).join('')}</ul></details>`}
-  return {experimentTargets:()=>data().shortlist,showView:()=>changeView(currentView),refreshSaved:renderSaved,addFromSearch,scoutingScope:scope,init,render,savePreferences,restoreFilters,restoreTactic,analysisQuery,resetPending,notice,analysisError,showCandidates,playerActions};
+  return {experimentTargets:()=>data().shortlist,historyFilters:()=>desks.history?.state||{},historyTest:p=>!desks.history||desks.history.test(p),showView:()=>changeView(currentView),refreshSaved:renderSaved,addFromSearch,scoutingScope:scope,init,render,savePreferences,restoreFilters,restoreTactic,analysisQuery,resetPending,notice,analysisError,showCandidates,playerActions};
 })();
 Workspace.init();
 refresh().catch(error=>Workspace.notice('Could not load Rosebot: '+error.message));

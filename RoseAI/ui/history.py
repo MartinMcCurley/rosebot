@@ -1,4 +1,4 @@
-"""Local, bounded snapshot history. Career namespaces are explicitly user selectable."""
+"""Legacy bounded refresh history, retained as evidence for session-baseline migration."""
 import json
 import sqlite3
 from pathlib import Path

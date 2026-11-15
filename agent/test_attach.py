@@ -84,11 +84,13 @@ class AttachTests(unittest.TestCase):
             self.assertEqual(called, [True])
             close.assert_called_once_with(100)
 
-    def test_single_employed_manager_fallback_and_multiplayer_ambiguity(self):
+    def test_only_no_marty_no_party_manager_is_selected(self):
         manager = {"name": "New Career Name", "team": "0x123", "club": "RAN"}
-        self.assertEqual(server.find_user_manager([manager]), manager)
+        self.assertIsNone(server.find_user_manager([manager]))
         self.assertIsNone(server.find_user_manager(
             [manager, {"name": "Another Human", "team": "0x456", "club": "Other"}]))
+        martin = {"name": "No Marty No Party McCurley", "team": "0x789", "club": "Ranger"}
+        self.assertEqual(server.find_user_manager([manager, martin]), martin)
 
 
 if __name__ == "__main__":

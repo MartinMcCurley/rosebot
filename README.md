@@ -74,7 +74,7 @@ Restart Rosebot after changing the research weights. Run `python agent/test_rati
 scoring and eligibility regression tests.
 
 The workspace provides an overview, squad decisions, recruitment, saved targets
-and comparisons, player search, and snapshot changes. All planned moves share one
+and comparisons, player search, and real-world session development for Rangers and Celtic. All planned moves share one
 fee and wage budget; unknown costs remain unknown and projected departures are
 conditional. Match Lab 13b drives every tactical selection. Career decisions and preferences persist
 locally. See [workspace models and storage](docs/workspace.md).
@@ -101,14 +101,17 @@ docs/                      how each offset was derived, and the roadmap
 Start Football Manager, load a save, then run `Start-Rose.bat`. The UI opens in
 its own desktop app window. Press **Read game**, then **Update** whenever the game moves on.
 
-The manager view recognises **Martin McCurley** and loads the club's configured
-two-phase shape (currently **3-2-1-3-1**, three central AMs, for FM27 Rangers). This is a configured tactic;
-the reader cannot identify the active saved tactic or decode its phase roles.
-Saved formations remain available in the tactic dropdown for comparison.
-For a different manager name, set `ROSE_MANAGER_NAME` before launching. When no
-configured name matches and exactly one human manager is employed, that manager
-is selected automatically. The configured shape is still a Rosebot configuration,
-not a reading of your active FM27 tactic.
+The app is Martin's **No Marty No Party** workspace, locked to **Rangers in FM27**.
+Gary's Celtic has a separate watch view. There is no career or managed-club switcher.
+Configured two-phase tactics remain editable; they are not decoded from the active FM tactic.
+
+**Sessions** preserves real snapshots for both clubs across your weekly play nights.
+Session 1 is **11 November 2026**; start Session 2 when you next play, save snapshots
+as needed, and use **Save & finish session** at the end. Track CA, PA headroom,
+Match Lab Meta growth, attributes and individual player trajectories. Worldwide players with PA 145+ and staff with PA 170+
+are also tracked, with every Rangers/Celtic player and staff member included regardless
+of PA. Staff growth requires a newer dated FMSuperScout export. Club filters are searchable. Refreshing
+never creates a session. See [session provenance and storage](docs/workspace.md).
 
 Nothing is ever written to the game. Every tool here reads.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rosebot</title>
+<title>No Marty No Party · Rangers | Rosebot</title>
 <link rel="icon" href="/rosebot.ico">
 <style>
 /* Warm monochrome, editorial type, and semantic pastel accents. */
@@ -704,28 +704,10 @@ function drawPitch(shape, phase){
 /* ---------------- manager mode ---------------- */
 async function loadClubs(){
   const d = await (await fetch('/api/clubs')).json();
-  // clubs run by a human manager come first and say who runs them
-  $('#mteam').innerHTML = d.clubs.map(c=>
-    `<option data-club="${escapeText(c.club)}" value="${c.team}">${c.manager ? 'Your club: ' : ''}${c.club} — ${c.n} players${c.manager ? ' · ' + c.manager : ''}</option>`).join('');
-  // Auto-detect our human manager, whose name differs from the assistant's.
-  try {
-    const m = await (await fetch('/api/managers')).json();
-    const me = m.user_manager;
-    if (me && me.team) {
-      // never let a club missing from the list silently blank the dropdown
-      if (![...$('#mteam').options].some(o => o.value === me.team))
-        $('#mteam').insertAdjacentHTML('afterbegin',
-          `<option value="${me.team}">${me.club} · ${me.name}</option>`);
-      $('#mteam').value = me.team;
-      $('#mauto').textContent = `auto-detected ${me.name} at ${me.club}`;
-      if(window.Workspace) Workspace.restoreTactic();
-      $('#mgo').click();
-    } else if (me) {
-      $('#mauto').textContent = 'found "' + me.name + '" but he has no club yet — pick one';
-    } else {
-      $('#mauto').textContent = 'no manager named "' + m.manager_name + '" found — pick a club';
-    }
-  } catch (e) { /* leave the dropdown as-is */ }
+  $('#mteam').replaceChildren(...d.clubs.map(c=>{const o=new Option('Rangers',c.team);o.dataset.club='Rangers';return o}));
+  $('#mauto').textContent=d.clubs.length?'Martin · No Marty No Party · Rangers':d.message||'Load No Marty No Party at Rangers in FM27.';
+  if(d.clubs.length){if(window.Workspace)Workspace.restoreTactic();$('#mgo').click();}
+  else if(window.Workspace)Workspace.resetPending();
 }
 // A new club starts from its own default tactic, not the last club's choice.
 on('#mteam', () => { if(window.Workspace) Workspace.resetPending(); const s = $('#mtac'); if (s) s.innerHTML = ''; STATE.tacticDocument = null; $('#editTactic').disabled = true; }, 'change');
@@ -1118,6 +1100,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('#drawer').classLis
 <script src="/scouting.js"></script>
 <script src="/shortlist.js"></script>
 <script src="/staff.js"></script>
+<script src="/sessions.js"></script>
+<script src="/rival.js"></script>
 <script src="/experiments.js"></script>
 <script src="/workspace.js"></script>
 <script src="/tables.js"></script>
