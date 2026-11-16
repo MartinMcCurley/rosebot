@@ -63,3 +63,8 @@
 #sessionActionStatus:empty{display:none}.session-form .action-row{min-height:0}
 
 .club-picker{position:relative}.club-picker label{display:grid;gap:5px}.club-choices{max-height:260px;overflow:auto;border:1px solid var(--grid);background:var(--surface-2);padding:4px}.club-choices button{display:block;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:8px;cursor:pointer}.club-choices button:hover,.club-choices button:focus{background:var(--blue-bg);outline:1px solid var(--s1)}
+
+.comparison-table th [data-profile]{font:inherit;margin:0;text-align:left}
+.availability-list>div{display:flex;align-items:center;gap:6px;font-size:13px}
+text[data-profile]:hover{text-decoration:underline}
+text[data-profile]:focus{outline:2px solid var(--s1)}

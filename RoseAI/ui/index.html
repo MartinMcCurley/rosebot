@@ -621,15 +621,29 @@ const COLS = [['name','Name'],['age','Age'],['ca','CA'],['pa','PA'],
 function escapeText(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// One accessible profile link for live records and persistent saved identities.
+function playerLink(p, saved=false){
+  const key = saved && p.key ? 'key:'+p.key : p.addr || (p.key ? 'key:'+p.key : p.uid);
+  return `<button type="button" class="text-button" data-profile="${escapeText(key ?? '')}" aria-label="Open profile for ${escapeText(p.name)}">${escapeText(p.name||'Unknown player')}</button>`;
+}
+document.addEventListener('click', event => {
+  const link=event.target.closest('[data-profile]');
+  if(!link)return;
+  event.preventDefault();event.stopPropagation();
+  link.closest('dialog[open]')?.close();
+  if(!link.dataset.profile){Workspace.notice('This player has no identity in the loaded save.');return;}
+  openPlayer(link.dataset.profile).catch(error=>Workspace.notice('Could not open player: '+error.message));
+},true);
+document.addEventListener('keydown',event=>{const link=event.target.closest('[data-profile]');if(link?.tagName.toLowerCase()==='text'&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();link.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
 function worldCell(w, tactical){
   if (!w) return '<td>Unranked</td>';
   const c = w.comparison;
-  const comparison = c ? ` · #${c.rank}: ${escapeText(c.name)}` : '';
+  const comparison = c ? ` · #${c.rank}: ${playerLink(c)}` : '';
   return `<td style="text-align:left;min-width:260px;white-space:normal">
     <div title="${escapeText(w.metric)} ${w.score?.toFixed(2) ?? ''}">#${w.rank} ${escapeText(w.position)}${comparison}</div>
     <details onclick="event.stopPropagation()"><summary>See top 10</summary>
       <small>Your score: ${w.score?.toFixed(2) ?? '—'} ${escapeText(w.metric)} · ${escapeText(w.scope)} · ${fmt(w.population)} eligible</small>
-      <ol>${w.top10.map(r=>`<li>${escapeText(r.name)} (${escapeText(r.club)}) · ${r.score.toFixed(2)}</li>`).join('')}</ol>
+      <ol>${w.top10.map(r=>`<li>${playerLink(r)} (${escapeText(r.club)}) · ${r.score.toFixed(2)}</li>`).join('')}</ol>
     </details>${tactical ? `<details onclick="event.stopPropagation()"><summary>Tactical rank: #${tactical.rank} ${escapeText(tactical.position)}</summary><table><tbody><tr>${worldCell(tactical)}</tr></tbody></table></details>` : ''}</td>`;
 }
 function metaCell(v, ca){ return `<td><b>${v == null ? '—' : v.toFixed(2)}</b></td>`; }
@@ -694,8 +708,8 @@ function drawPitch(shape, phase){
       <text class="slotname" x="9" y="44" fill="var(--ink)">${fit(s.name||'Unassigned',cardW-18,14,600)}</text>
       <text class="slotca" x="9" y="61" fill="var(--ink-2)">${fit(`CA ${s.ca||'—'} · Meta ${s.meta!=null?s.meta.toFixed(1):'—'}${s.flags?.length?' · !':''}`,cardW-18)}</text>
       <line x1="9" y1="68" x2="${cardW-9}" y2="68" stroke="var(--grid)"/>
-      <text class="slotca" x="9" y="84" fill="${s.cover_ok?'var(--ink-2)':'var(--crit)'}">${fit(backup,cardW-18)}</text>
-      <text class="slotca" x="9" y="104" fill="var(--muted)">${fit(s.prospect?'U21: '+prospect:prospect,cardW-18)}</text>
+      <text ${s.backup_addr?`data-profile="${escapeText(s.backup_addr)}" tabindex="0" role="button" aria-label="Open profile for ${escapeText(s.backup)}"`:""} class="slotca" x="9" y="84" fill="${s.cover_ok?'var(--ink-2)':'var(--crit)'}">${fit(backup,cardW-18)}</text>
+      <text ${s.prospect_addr?`data-profile="${escapeText(s.prospect_addr)}" tabindex="0" role="button" aria-label="Open profile for ${escapeText(s.prospect)}"`:""} class="slotca" x="9" y="104" fill="var(--muted)">${fit(s.prospect?'U21: '+prospect:prospect,cardW-18)}</text>
     </g>`;
   }
   return g + '</svg>';
@@ -743,7 +757,7 @@ on('#mgo', async () => {
   $('#editTactic').disabled = !STATE.tacticDocument;
   const rows = a.slots.map(s=>`<tr>
      <td><span class="chip">${s.slot}</span></td>
-     <td style="text-align:left">${s.player||'—'}</td>
+     <td style="text-align:left">${s.addr?playerLink({name:s.player,addr:s.addr}):'—'}</td>
      <td>${s.age??'—'}</td>
      <td><b>${s.meta!=null?s.meta.toFixed(2):'—'}</b></td>${metaCell(s.fit)}
      <td style="color:var(--muted)">${s.ca}</td><td>${s.pa}</td>
@@ -760,21 +774,21 @@ on('#mgo', async () => {
       .map(([k,v])=>`<span class="met">${k}<b>${typeof v==='number'?fmt(v):v}</b></span>`).join('')+'</div>' : '';
     const alts = (m.alternatives||[]).length
       ? `<div class="b" style="margin-top:8px;color:var(--muted)">Alternatives: ` +
-        m.alternatives.map(x=>`${x.name} (${x.club}, CA ${x.ca}, ${fmt(x.wage||0)}/wk)`).join(' · ') + `</div>` : '';
+        m.alternatives.map(x=>`${playerLink(x)} (${escapeText(x.club)}, CA ${x.ca}, ${fmt(x.wage||0)}/wk)`).join(' · ') + `</div>` : '';
     const link = m.uid ? `<button class="link" data-uid="${m.addr||m.uid}">Open player →</button>` : '';
     return `<div class="msg"><div class="t"><span class="tag ${m.kind}">${m.kind}</span>${m.title}</div>
       <div class="b">${m.body}</div>${mets}${alts}${link}</div>`;
   }).join('');
   const moveRow = (x,k)=>`<tr data-uid="${x.addr||x.uid}">
      <td><span class="tag ${k}">${k}</span></td>
-     <td style="text-align:left">${x.name}</td><td>${x.age}</td>
+     <td style="text-align:left">${playerLink(x)}</td><td>${x.age}</td>
      <td>${x.ca}</td><td>${x.pa}</td><td>${(x.unrealised||0).toFixed(0)}%</td>
-     <td style="text-align:left">${x.blocked_by||'—'} (${x.bar})</td>
+     <td style="text-align:left">${(()=>{const players=(a.club_squad||a.squad||[]).filter(p=>p.name===x.blocked_by);return players.length===1?playerLink(players[0]):escapeText(x.blocked_by||'—')})()} (${x.bar})</td>
      <td>${fmt(x.wage||0)}</td><td>${fmt(x.value||0)}</td></tr>`;
   const moves = a.sells.map(x=>moveRow(x,'sell')).concat(a.loans.map(x=>moveRow(x,'loan'))).join('');
   const barg = (a.bargains||[]).map(b=>`<tr data-uid="${b.addr||b.uid}">
      <td><span class="chip">${b.slot}</span></td>
-     <td style="text-align:left">${b.name}</td>
+     <td style="text-align:left">${playerLink(b)}</td>
      <td style="text-align:left">${b.club||'free agent'}${b.nation?' · '+b.nation:''}</td>
      <td>${b.age}</td><td><b>${b.meta!=null?b.meta.toFixed(1):'—'}</b></td>
      <td style="color:var(--muted)">${b.ca}</td><td><b>${b.pa}</b></td>
@@ -797,7 +811,7 @@ on('#mgo', async () => {
       </div>` : '';
   const lrows = (a.loans_in||[]).map(x=>`<tr data-uid="${x.addr||x.uid}">
      <td><span class="chip">${x.slot}</span></td>
-     <td style="text-align:left">${x.name}</td>
+     <td style="text-align:left">${playerLink(x)}</td>
      <td style="text-align:left">${x.club||'—'}${x.nation?' · '+x.nation:''}</td>
      <td>${x.age}</td><td><b>${x.meta!=null?x.meta.toFixed(1):'—'}</b></td>
      <td>${x.ca}</td><td>${x.pa}</td>
@@ -854,13 +868,13 @@ on('#mgo', async () => {
             <th style="text-align:left">The future</th><th>Age</th><th>PA</th></tr></thead><tbody>
             ${a.shape.map(s=>`<tr data-uid="${s.addr||s.uid||''}">
               <td><span class="chip">${s.in_poss}/${s.out_poss}</span></td>
-              <td style="text-align:left">${s.name||'—'}${s.flags&&s.flags.length?` <span class="chip" title="${s.flags.join('; ')}">!</span>`:''}</td>
+              <td style="text-align:left">${s.addr?playerLink(s):'—'}${s.flags&&s.flags.length?` <span class="chip" title="${s.flags.join('; ')}">!</span>`:''}</td>
               <td><b>${s.meta!=null?s.meta.toFixed(2):'—'}</b></td>${metaCell(s.fit)}
               <td style="color:var(--muted)">${s.ca||'—'}</td>${worldCell(s.world,s.tactical_world)}
-              <td style="text-align:left;color:${s.cover_ok?'inherit':'var(--s2)'}">${s.backup||'nobody'}${s.backup&&!s.cover_ok?' <span class="chip">too far behind</span>':''}</td>
+              <td style="text-align:left;color:${s.cover_ok?'inherit':'var(--s2)'}">${s.backup_addr?playerLink({name:s.backup,addr:s.backup_addr}):'nobody'}${s.backup&&!s.cover_ok?' <span class="chip">too far behind</span>':''}</td>
               <td>${s.backup_meta!=null?s.backup_meta.toFixed(2):'—'}</td>${metaCell(s.backup_fit)}
               <td style="color:var(--muted)">${s.backup_ca||'—'}</td>
-              <td style="text-align:left;color:${s.prospect?'inherit':'var(--muted)'}" title="${s.prospect_note||''}">${s.prospect||'nobody coming'}</td>
+              <td style="text-align:left;color:${s.prospect?'inherit':'var(--muted)'}" title="${s.prospect_note||''}">${s.prospect_addr?playerLink({name:s.prospect,addr:s.prospect_addr}):'nobody coming'}</td>
               <td>${s.prospect_age??'—'}</td>
               <td>${s.prospect_pa?`<b>${s.prospect_pa}</b>`:'—'}</td></tr>`).join('')}
           </tbody></table>
@@ -1060,7 +1074,8 @@ async function openPlayer(uid){
       <div class="tile"><div class="k">Reputation</div><div class="v">${fmt(p.rep_current)}</div>
         <div class="s">expected ${fmt(p.rep_expected)} at this ability</div></div>
       <div class="tile"><div class="k">Value</div><div class="v">${money(p.value)}</div>
-        <div class="s">what FM values him at</div></div>
+        <div class="s">stored value in GBP; not a negotiated fee</div></div>
+      <div class="tile"><div class="k">Asking price</div><div class="v">${p.asking_price==null?'Unknown':money(p.asking_price)}</div><div class="s">${p.asking_price==null?'Not yet verified for FM27':'No transfer fee for an unattached player'}</div></div>
       <div class="tile"><div class="k">Wage</div><div class="v">${p.wage?fmt(p.wage):'—'}</div>
         <div class="s">per week, read from his contract</div></div>
       <div class="tile"><div class="k">Contract until</div><div class="v" style="font-size:20px">${p.expiry||'—'}</div></div>

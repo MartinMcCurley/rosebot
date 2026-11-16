@@ -13,7 +13,7 @@ import recruitment
 
 fm26 = engine.fm26
 ATTRIBUTES = tuple(fm26.ATTRIBUTES + fm26.PERSON_ATTRIBUTES)
-SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'value', 'wage', 'pos', 'world',
+SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'value', 'asking_price', 'wage', 'pos', 'world',
          'expiry', 'similarity', 'scout_rating', 'recruitment_score', 'commitment'} | set(ATTRIBUTES)
 SIMILARITY_NOTE = (
     'Rosebot similarity estimate, not Genie Scout\'s algorithm: 100 means matching '
@@ -180,6 +180,8 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
                'name': name, 'club': p.club, 'age': age, 'ca': ca, 'pa': pa,
                'headroom': max(0, pa-ca) if ca is not None and pa is not None else None,
                'value': (p.value or None) if p.team_addr else 0, 'wage': p.wage,
+               # FM27 exposes a stored value, not a separately verified asking price.
+               'asking_price': None if p.team_addr else 0,
                'expiry': str(p.contract_expiry) if p.contract_expiry else None,
                'positions': p.positions, 'pos': '/'.join(p.natural_positions) or '-'}
         if any(not in_range(row[field], limits) for field, limits in ranges.items() if field in row):
@@ -238,5 +240,5 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
     return {'total': total, 'loaded': len(players), 'offset': offset, 'limit': limit, 'rows': page,
             'recruitment': {'note': recruitment.NOTE, **{k:v for k,v in config.items() if k != 'positions'}},
             'reference': {'name': name_override(reference.uid) or reference.name or f'uid {reference.uid}',
-                          'position': pos} if reference else None,
+                          'addr': hex(reference.address), 'position': pos} if reference else None,
             'similarity_note': SIMILARITY_NOTE if reference else None}

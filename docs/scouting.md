@@ -29,6 +29,20 @@ available. No new memory offsets or game writes are introduced.
 Position scores are cached within a reader snapshot and invalidated when the
 population or snapshot timestamp changes after Attach or Update.
 
+Search shows **Value** and **Asking price** by default. Both headers sort the
+whole matching population before pagination, with unknowns last in either direction.
+Value is the stored GBP amount; FM27 has no independently verified asking-price
+field yet, so contracted players show Unknown. The value is never copied into
+asking price. Unattached players show zero transfer fee. The profile uses the
+same distinction.
+
+Player names open profiles from results, rank comparisons and top tens, saved
+targets, comparison headings, transfer plans, recommendations, tactic candidates,
+and depth charts. Pitch backups and prospects open their own profiles. Saved
+links resolve their stable identity after reload; ambiguous identities and UIDs
+are rejected. Session names open development; the name there opens the current
+player. Experiment names open their frozen player inputs rather than a live record.
+
 ## Exact values and estimates
 
 CA, PA, contract information and attributes come from the existing reader.

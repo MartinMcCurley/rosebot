@@ -77,9 +77,10 @@ const Scouting = window.Scouting = (() => {
     const applyButton=document.createElement('button');applyButton.className='btn';applyButton.type='submit';applyButton.textContent='Apply filters';nodes.find(n=>n.querySelector('summary')?.textContent==='Role & recruitment rating').hidden=true;form.replaceChildren(...nodes,applyButton);sidebar.append(form);
     const saved=group('Saved filters',[section.querySelector('.action-row')]);sidebar.append(saved);
     const columns=group('Table columns',[$('#moreColumns').closest('label'),$('#scoutColumns')]);sidebar.append(columns,$('#scoutMessage'));
-    const note=document.createElement('p');note.textContent='Ranges exclude unknown values. Match Lab uses the selected position. Costs are estimates in GBP.';sidebar.append(note);
+    const note=document.createElement('p');note.textContent='Ranges exclude unknown values. Match Lab uses the selected position. Value is the stored GBP amount. FM27 asking prices are not yet verified and stay Unknown; unattached players have no transfer fee. Costs are estimates.';sidebar.append(note);
     const advanced=$('#scoutAdvanced');advanced.hidden=true;sidebar.append(advanced);
-    main.append($('#count'),$('#scoutSimilarity'),$('#scoutModelNote'),card.querySelector('.scroll'),card.querySelector('.scout-pager'));
+    const prices=document.createElement('p');prices.className='muted';prices.textContent='Value is the stored GBP amount. Asking price is Unknown until verified for FM27; unattached players have no transfer fee.';
+    main.append($('#count'),prices,$('#scoutSimilarity'),$('#scoutModelNote'),card.querySelector('.scroll'),card.querySelector('.scout-pager'));
     card.replaceChildren(sidebar,main);card.classList.add('search-desk');
     form.addEventListener('change',event=>{if(!event.target.closest('#scoutWeightsPanel')&&!event.target.closest('#scoutAttributes'))load()});
   }
@@ -158,9 +159,9 @@ const Scouting = window.Scouting = (() => {
       $('#scoutPage').textContent=total?`${offset+1}–${Math.min(offset+100,total)} of ${fmt(total)}`:'No matching players';
       $('#scoutPrevious').disabled=offset===0; $('#scoutNext').disabled=offset+100>=total;
       const intel=query.intel||['scout_rating','recruitment_score','commitment'].includes(STATE.sort);
-      const columns=[['name','Player'],['club','Club'],['age','Age'],['ca','CA'],['pa','PA'],['headroom','PA − CA'],['meta','Match Lab'],...(intel?[...(query.rating?[['scout_rating','Scout rating']]:[]),['recruitment_score','Recruitment score'],['commitment',`${d.recruitment.years}-year commitment`]]:[]),...(d.reference?[['similarity','Similarity']]:[]),['world','World rank'],...($('#moreColumns').checked?[['pos','Positions'],['value','Stored fee'],['wage','Wage / week'],['expiry','Contract expiry']]:[]),...columnNames.map(a=>[a,label(a)]),['actions','Actions']];
+      const columns=[['name','Player'],['club','Club'],['age','Age'],['ca','CA'],['pa','PA'],['headroom','PA − CA'],['meta','Match Lab'],['value','Value'],['asking_price','Asking price'],...(intel?[...(query.rating?[['scout_rating','Scout rating']]:[]),['recruitment_score','Recruitment score'],['commitment',`${d.recruitment.years}-year commitment`]]:[]),...(d.reference?[['similarity','Similarity']]:[]),['world','World rank'],...($('#moreColumns').checked?[['pos','Positions'],['wage','Wage / week'],['expiry','Contract expiry']]:[]),...columnNames.map(a=>[a,label(a)]),['actions','Actions']];
       $('#head').innerHTML=columns.map(([k,title])=>`<th ${['actions'].includes(k)?'':`aria-sort="${STATE.sort===k?(direction==='asc'?'ascending':'descending'):'none'}"`}>${['actions'].includes(k)?esc(title):`<button class="text-button" data-sort="${esc(k)}">${esc(title)}${STATE.sort===k?(direction==='asc'?' ↑':' ↓'):''}</button>`}</th>`).join('');
-      $('#head').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{direction=STATE.sort===b.dataset.sort?(direction==='asc'?'desc':'asc'):['name','club','age','value','wage','expiry','pos','world'].includes(b.dataset.sort)?'asc':'desc';STATE.sort=b.dataset.sort;load();});
+      $('#head').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{direction=STATE.sort===b.dataset.sort?(direction==='asc'?'desc':'asc'):['name','club','age','value','asking_price','wage','expiry','pos','world'].includes(b.dataset.sort)?'asc':'desc';STATE.sort=b.dataset.sort;load();});
       const cell = (r,k) => {
         if(k==='world') return worldCell(r.world);
         if(k==='name') return `<td><button class="text-button" data-open="${esc(r.addr)}">${esc(r.name)}</button></td>`;
@@ -168,14 +169,14 @@ const Scouting = window.Scouting = (() => {
         if(k==='recruitment_score') return `<td><b>${r.recruitment_score??'Unknown'}</b><details><summary>Score breakdown</summary>${Object.entries(r.score_breakdown).map(([name,c])=>`<small>${esc(name)} (${Math.round(c.weight*100)}%): ${c.points??'Unknown'} points</small>`).join('')}</details></td>`;
         let value = attributes.includes(k)?r.attributes[k]:r[k];
         if(k==='similarity') return `<td><b>${value.toFixed(2)}</b><small>${(r.shortfalls||[]).map(s=>`${esc(label(s.attribute))} ${s.difference}`).join(' · ')||'No weighted attribute shortfalls'}</small></td>`;
-        if(value==null) value='Unknown'; else if(['value','wage','commitment'].includes(k)) value=money(value); else if(k==='meta'||k==='scout_rating') value=value.toFixed(2);
+        if(value==null) value='Unknown'; else if(['value','asking_price','wage','commitment'].includes(k)) value=money(value); else if(k==='meta'||k==='scout_rating') value=value.toFixed(2);
         return `<td>${esc(value)}</td>`;
       };
       $('#rows').innerHTML=d.rows.map(r=>`<tr>${columns.map(([k])=>cell(r,k)).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">No matches. Broaden your filters or clear them to browse the loaded population.</td></tr>`;
       $('#rows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPlayer(b.dataset.open));
       for(const kind of ['save','compare']) $('#rows').querySelectorAll(`[data-${kind}-player]`).forEach(b=>b.onclick=async()=>{b.disabled=true;try{await Workspace.addFromSearch(b.getAttribute(`data-${kind}-player`),kind)}catch(error){$('#scoutMessage').textContent=error.message}finally{b.disabled=false}});
       $('#scoutModelNote').hidden=!intel; $('#scoutModelNote').textContent=intel?`${'Match Lab 13b'} model. ${d.recruitment.note}`:'';
-      $('#scoutSimilarity').hidden=!d.reference; $('#scoutSimilarity').textContent=d.reference?`Reference: ${d.reference.name} · ${d.reference.position}. ${d.similarity_note}`:'';
+      $('#scoutSimilarity').hidden=!d.reference; $('#scoutSimilarity').innerHTML=d.reference?`Reference: ${playerLink(d.reference)} · ${esc(d.reference.position)}. ${esc(d.similarity_note)}`:'';
       if (STATE.density) drawChart(STATE.density);
       library().last=query; persist(); Workspace.savePreferences();
     } catch(error) {

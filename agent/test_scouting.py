@@ -70,6 +70,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual([r['uid'] for r in self.search(ps,maxvalue='0')['rows']], [2])
         self.assertEqual([r['uid'] for r in self.search(ps,maxwage='0')['rows']], [3])
 
+    def test_value_is_not_reported_as_a_verified_asking_price(self):
+        ps = [player(1, value=3000000), player(2, value=0), player(3, team_addr=0)]
+        for direction in ('asc', 'desc'):
+            rows = self.search(ps, sort='asking_price', direction=direction)['rows']
+            self.assertEqual(rows[0]['uid'], 3)
+            self.assertEqual(rows[0]['asking_price'], 0)
+            self.assertTrue(all(r['asking_price'] is None for r in rows[1:]))
+        result = self.search(ps, sort='value', direction='desc', limit='1')
+        self.assertEqual(result['rows'][0]['value'], 3000000)
+        self.assertIsNone(result['rows'][0]['asking_price'])
+
     def test_contract_dates_and_club_filter(self):
         ps=[player(1),player(2,contract_expiry=None),player(3,contract_expiry=dt.date(2026,1,1))]
         self.assertEqual(self.search(ps,contract='expiring')['total'],1)
@@ -169,6 +180,22 @@ class SearchApiTests(unittest.TestCase):
                     urlopen(base + '/api/players?minpa=180&maxpa=160')
                 self.assertEqual(error.exception.code, 400)
                 self.assertIn('cannot exceed', json.load(error.exception)['error'])
+                # Persistent links resolve by identity after memory addresses change.
+                identity = selection.player_key(rose.players[0])
+                rose.players[0].address = 9999
+                with urlopen(base + '/api/player/key:' + identity) as response:
+                    profile = json.load(response)
+                self.assertEqual(profile['addr'], hex(9999))
+                self.assertEqual(profile['key'], identity)
+                self.assertIsNone(profile['asking_price'])
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + '/api/player/0x65')
+                self.assertEqual(error.exception.code, 404)
+                rose.players.append(player(1, address=8888))
+                for key in ('1', 'key:' + identity):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(base + '/api/player/' + key)
+                    self.assertEqual(error.exception.code, 409)
                 for path in ('/scouting.js', '/workspace.css'):
                     with urlopen(base + path) as response:
                         self.assertEqual(response.status, 200)

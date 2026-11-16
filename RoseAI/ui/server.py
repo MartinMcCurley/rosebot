@@ -532,15 +532,25 @@ class Handler(BaseHTTPRequestHandler):
             # drawer would show whichever came first.
             key = p.rsplit("/", 1)[1]
             pl = None
-            if key.startswith("0x"):
-                addr = int(key, 16)
+            if key.startswith("key:"):
+                matches = [x for x in ROSE.players if selection.player_key(x) == key[4:]]
+                if len(matches) > 1:
+                    return self._send({"error": "Player identity is ambiguous in this save."}, 409)
+                pl = matches[0] if matches else None
+            elif key.startswith("0x"):
+                try:
+                    addr = int(key, 16)
+                except ValueError:
+                    return self._send({"error": "bad player key"}, 400)
                 pl = next((x for x in ROSE.players if x.address == addr), None)
-            if pl is None:
+            else:
                 try:
                     uid = int(key)
                 except ValueError:
                     return self._send({"error": "bad player key"}, 400)
                 matches = [x for x in ROSE.players if x.uid == uid]
+                if len(matches) > 1:
+                    return self._send({"error": "Player UID is ambiguous. Open a specific search result."}, 409)
                 pl = matches[0] if matches else None
             if not pl:
                 return self._send({"error": "no such player"}, 404)
@@ -573,6 +583,7 @@ class Handler(BaseHTTPRequestHandler):
                 "rep_current": pl.reputation_current, "rep_world": pl.reputation_world,
                 "rep_expected": int(ROSE.expected_rep(pl.ca)),
                 "value": (pl.value or None) if pl.team_addr else 0,
+                "asking_price": None if pl.team_addr else 0,
                 "wage": pl.wage, "expiry": str(pl.contract_expiry) if pl.contract_expiry else None,
                 "positions": pl.positions, "attributes": pl.attributes, "raw": pl.raw,
                 "role": role, "role_score": rscore,
