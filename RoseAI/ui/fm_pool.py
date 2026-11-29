@@ -62,8 +62,12 @@ def select_session(read, candidates, vtable, team, *, screen=None):
             # FM reuses the same object for the two recruitment screens, even
             # when all results are player-coaches or both searches are empty.
             kind = 2 if screen == 'Staff Recruitment' else 1
-            if (header[0x5c] != kind or not header[0x5e] or
-                    header[0x50:0x54] != header[0x58:0x5c]):
+            if header[0x5c] != kind or not header[0x5e]:
+                continue
+            # A completed Player Database list can have different +50/+58
+            # counters (2,660 displayed rows on 27.1.1). Check the player
+            # result vector and row identities across the read instead.
+            if kind == 2 and header[0x50:0x54] != header[0x58:0x5c]:
                 continue
         bound.append(address)
         # A spare session can already belong to our team while both vectors
@@ -88,16 +92,19 @@ def read_results(read, session, vtable, team, players):
     by_person = {p.address + 648 + p.person_shift: p for p in players}
     rows = _vector(read, session + 0x10, 1_000_000)
     members = set()
+    identities = {}
     for row in rows:
         ptr = read(row, 8)
         if len(ptr) != 8 or not int.from_bytes(ptr, 'little'):
             raise ValueError('FM is updating its player list. Load it again.')
         person = int.from_bytes(ptr, 'little')
+        identities[row] = ptr
         player = by_person.get(person)
         if player:
             if read(person + 12, 4) != struct.pack('<I', player.uid):
                 raise ValueError('The save has changed. Read the game again before loading the list.')
             members.add(player.address)
-    if not bound() or _vector(read, session + 0x10, 1_000_000) != rows:
+    if (not bound() or _vector(read, session + 0x10, 1_000_000) != rows or
+            any(read(row, 8) != ptr for row, ptr in identities.items())):
         raise ValueError('FM changed the results during loading. Load the list again.')
     return frozenset(members), len(rows)

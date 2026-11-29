@@ -91,3 +91,21 @@ class PlayerPoolTests(unittest.TestCase):
         headers[2] = header(1, 1)
         with self.assertRaisesRegex(ValueError, 'Staff Recruitment'):
             fm_pool.select_session(read, headers, self.vtable, self.team, screen='Staff Recruitment')
+
+    def test_visible_player_results_can_have_different_search_counters(self):
+        header = bytearray(96)
+        header[:8] = self.vtable
+        struct.pack_into('<Q3I', header, 0x48, self.team, 156116, 0xffffffff, 156122)
+        header[0x5c], header[0x5e] = 1, 1
+        self.assertEqual(fm_pool.select_session(lambda a,n: header[:n], [self.session],
+                         self.vtable, self.team, screen='Player Database'), self.session)
+
+    def test_reused_result_row_during_import_is_rejected(self):
+        expected = self.memory[self.rows[0]]
+        def read(address, size):
+            value = self.memory.get(address, b'')[:size]
+            if address == self.rows[0] and value == expected:
+                self.memory[address] = self.memory[self.rows[1]]
+            return value
+        with self.assertRaisesRegex(ValueError, 'changed the results'):
+            fm_pool.read_results(read, self.session, self.vtable, self.team, self.players)
