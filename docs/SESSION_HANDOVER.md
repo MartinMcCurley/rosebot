@@ -1,5 +1,7 @@
 # Where we got to, and what to do next
 
+This handover records the historical FM26 implementation. For the current FM27 score and selection policy, see [community positional Meta](matchlab_ratings.md).
+
 Updated September 2026, after the session that added manager mode, auto-detection
 and the tactic reader. Read `CLAUDE.md` first for the technical state; this file
 is the narrative.

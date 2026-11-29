@@ -7,7 +7,7 @@ import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'RoseAI/ui'))
@@ -32,8 +32,64 @@ def player(uid, **changes):
 
 
 class SearchTests(unittest.TestCase):
+    def test_all_position_scores_agree_across_live_and_saved_views(self):
+        import sessions
+        import world
+        from tactic import ROLE
+
+        model = selection.matchlab
+        self.assertEqual(set(ROLE), set(model.POSITIONS))
+        p = player(7, positions=dict.fromkeys(ROLE, 20))
+        profile = model.describe(p.raw, p.positions)
+        saved = sessions.normalise({'attributes': p.raw, 'positions': p.positions})
+        ranks = world.Rankings([p], TODAY)
+        natural = {r['position']: r['score'] for r in ranks.natural_positions(p)}
+        for position in model.POSITIONS:
+            with self.subTest(position=position):
+                slot = world.position_slot(position)
+                expected = model.score(p.raw, position)
+                row, = self.search([p], pos=position)['rows']
+                self.assertEqual(row['meta'], expected)
+                self.assertEqual(row['potential_meta'], model.potential_score(p.raw, position, p.ca, p.pa))
+                self.assertEqual(selection.fit(p, slot), expected)
+                self.assertEqual(ranks.summary(p, slot)['score'], expected)
+                self.assertEqual(natural[position], expected)
+                self.assertEqual(profile['scores'][position], expected)
+                self.assertEqual(saved['meta_positions'][position], expected)
+
     def search(self, players, **query):
         return scouting.search(players, TODAY, query)
+
+    def test_potential_meta_sorts_and_filters_full_pool_in_current_position(self):
+        players = [player(1, ca=120, pa=120), player(2, ca=120, pa=180), player(3, pa=0)]
+        rows = self.search(players, sort='potential_meta')['rows']
+        self.assertEqual([r['uid'] for r in rows], [2, 1, 3])
+        self.assertIsNone(rows[-1]['potential_meta'])
+        self.assertEqual(rows[0]['potential_meta'], scouting.engine.matchlab.potential_score(
+            players[1].raw, rows[0]['meta_pos'], players[1].ca, players[1].pa))
+        self.assertEqual(rows[0]['meta'], rows[1]['meta'])
+        self.assertEqual(rows[1]['potential_meta'], rows[1]['meta'])
+        for direction, order in [('asc', [1, 2, 3]), ('desc', [2, 1, 3])]:
+            q = {'sort': 'potential_meta', 'direction': direction, 'limit': '1'}
+            self.assertEqual(self.search(players, **q)['rows'][0]['uid'], order[0])
+            self.assertEqual(scouting.search(players, TODAY, q, shortlist=True), order)
+        for bound in ('minpotentialmeta', 'maxpotentialmeta'):
+            self.assertEqual(self.search(players, **{bound: '0' if bound.startswith('min') else '100'})['total'], 2)
+        threshold = str(rows[0]['potential_meta'])
+        self.assertEqual([r['uid'] for r in self.search(players, minpotentialmeta=threshold)['rows']], [2])
+
+    def test_selected_meta_and_recruitment_quality_share_the_ip_score(self):
+        p = player(41, positions={'AMC':15,'DM':20})
+        row, = scouting.search([p], TODAY, {'pos':'AMC'})['rows']
+        slot = ('AMCL','CHM','DM',['AMC'],'',0,0,0,0,['DM'])
+        self.assertEqual(row['meta'],selection.fit(p,slot))
+        self.assertEqual(row['meta_pos'],'AMC')
+        self.assertEqual(row['score_breakdown']['Current quality']['score'], round(row['meta'],2))
+        del p.raw['Pressure']
+        incomplete, = scouting.search([p], TODAY, {'pos':'AMC'})['rows']
+        self.assertIsNone(incomplete['meta'])
+        self.assertIsNone(incomplete['recruitment_score'])
+        self.assertIsNotNone(scouting.search([p], TODAY, {'pos':'DM'})['rows'][0]['meta'])
 
     def test_world_rank_and_position_sort_before_pagination(self):
         ps=[player(1), player(2), player(3)]
@@ -66,20 +122,34 @@ class SearchTests(unittest.TestCase):
         self.assertEqual([p['uid'] for p in r['rows']], [1])
 
     def test_unknown_fee_and_wage_are_not_free(self):
-        ps=[player(1,value=0),player(2,value=0,team_addr=0,wage=None),player(3,wage=0)]
+        ps=[player(1,value=0),player(2,value=0,team_addr=0,club=None,contract_addr=0,wage=None),player(3,wage=0)]
         self.assertEqual([r['uid'] for r in self.search(ps,maxvalue='0')['rows']], [2])
         self.assertEqual([r['uid'] for r in self.search(ps,maxwage='0')['rows']], [3])
 
     def test_value_is_not_reported_as_a_verified_asking_price(self):
-        ps = [player(1, value=3000000), player(2, value=0), player(3, team_addr=0)]
+        ps = [player(1, value=3000000), player(2, value=0),
+              player(3, team_addr=0, club=None, contract_addr=0),
+              player(4, value=14000, asking_price=13750), player(5, asking_price=0)]
         for direction in ('asc', 'desc'):
             rows = self.search(ps, sort='asking_price', direction=direction)['rows']
-            self.assertEqual(rows[0]['uid'], 3)
-            self.assertEqual(rows[0]['asking_price'], 0)
-            self.assertTrue(all(r['asking_price'] is None for r in rows[1:]))
+            self.assertEqual([r['asking_price'] for r in rows[:2]],
+                             [0, 13750] if direction == 'asc' else [13750, 0])
+            self.assertTrue(all(r['asking_price'] is None for r in rows[2:]))
         result = self.search(ps, sort='value', direction='desc', limit='1')
         self.assertEqual(result['rows'][0]['value'], 3000000)
         self.assertIsNone(result['rows'][0]['asking_price'])
+
+    def test_unattached_requires_absent_team_and_contract(self):
+        ps = [player(1, team_addr=0, contract_addr=0, club=None),
+              player(2, club=None, contract_addr=0),
+              player(3, team_addr=0, club=None), player(4)]
+        rows = {r['uid']: r for r in self.search(ps)['rows']}
+        self.assertEqual(rows[1]['club'], 'Unattached')
+        self.assertIsNone(rows[2]['club'])
+        self.assertIsNone(rows[3]['club'])
+        self.assertEqual(rows[4]['club'], 'RAN')
+        for query in ({'contract': 'free'}, {'club': 'Unattached'}):
+            self.assertEqual([r['uid'] for r in self.search(ps, **query)['rows']], [1])
 
     def test_contract_dates_and_club_filter(self):
         ps=[player(1),player(2,contract_expiry=None),player(3,contract_expiry=dt.date(2026,1,1))]
@@ -106,11 +176,20 @@ class SearchTests(unittest.TestCase):
         self.assertIsNone(r['rows'][1]['attributes']['Professionalism'])
         self.assertEqual(self.search([a,b],attributes='{"Professionalism":{"min":1}}')['total'],1)
 
+    def test_shortlist_includes_every_filtered_page_in_search_order(self):
+        players = [player(i, wage=i) for i in range(1, 620)]
+        query = {'minwage': '10', 'maxwage': '614', 'sort': 'wage', 'direction': 'desc',
+                 'offset': '100', 'limit': '100'}
+        ids = scouting.search(players, TODAY, query, shortlist=True)
+        self.assertEqual(ids, list(range(614, 9, -1)))
+        self.assertEqual(ids[100:200], [r['uid'] for r in self.search(players, **query)['rows']])
+
     def test_reject_malformed_constraints(self):
         for query in ({'minpa':'180','maxpa':'160'}, {'maxwage':'NaN'}, {'offset':'-1'},
                       {'limit':'1.5'}, {'limit':'201'}, {'attributes':'[]'},
                       {'attributes':'{"NoSuchAttribute":{"min":15}}'},
                       {'attributes':'{"Pace":{"min":21}}'}, {'sort':'nope'},
+                      {'minpotentialmeta':'101'}, {'minpotentialmeta':'80','maxpotentialmeta':'70'},
                       {'direction':'nope'}, {'expiry_before':'bad'}, {'similar':'missing'}):
             with self.subTest(query=query), self.assertRaises(ValueError): self.search([player(1)],**query)
 
@@ -154,6 +233,29 @@ class SearchTests(unittest.TestCase):
 
 
 class SearchApiTests(unittest.TestCase):
+    def test_snapshot_potential_meta_uses_saved_ability_when_available(self):
+        import server
+        p = player(1)
+        legacy = {'raw': p.raw, 'positions': p.positions}
+        snapshots = [legacy, {**legacy, 'ca': 100, 'pa': 160}, {**legacy, 'positions': {}}]
+        with server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http:
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            try:
+                request = Request(f'http://127.0.0.1:{http.server_port}/api/snapshot-meta',
+                                  data=json.dumps({'players': snapshots}).encode())
+                with urlopen(request) as response:
+                    old, projected, ineligible = json.load(response)['rows']
+            finally:
+                http.shutdown()
+                thread.join(timeout=5)
+        self.assertIsNone(old['potential_meta'])
+        self.assertEqual(old['meta'], projected['meta'])
+        self.assertGreater(projected['potential_meta'], projected['meta'])
+        self.assertEqual(projected['potential_meta'], server.matchlab.potential_score(
+            p.raw, projected['position'], 100, 160))
+        self.assertIsNone(ineligible['potential_meta'])
+
     def test_population_paging_validation_and_existing_chart_metadata(self):
         import server
         rose = scouting.engine.Rose()
@@ -170,6 +272,17 @@ class SearchApiTests(unittest.TestCase):
                     data = json.load(response)
                 self.assertEqual(data['total'], 2)
                 self.assertEqual(len(data['rows']), 1)
+                rose.build = SimpleNamespace(name='FM27')
+                export = base + '/api/players/shortlist?limit=1&snapshot=' + data['snapshot']
+                with patch.object(server.fm_shortlist, 'save', return_value={'count': 2}) as save:
+                    with urlopen(Request(export, method='POST')) as response:
+                        self.assertEqual(json.load(response)['count'], 2)
+                    save.assert_called_once_with([1, 2], TODAY)
+                    rose.loaded_at = 2
+                    with self.assertRaises(HTTPError) as stale:
+                        urlopen(Request(export, method='POST'))
+                    self.assertEqual(stale.exception.code, 409)
+                    self.assertEqual(save.call_count, 1)
                 row = data['rows'][0]
                 self.assertTrue(row['market_known'])
                 self.assertTrue({'rep', 'projected', 'surplus', 'market_ca', 'role'} <= row.keys())
@@ -188,6 +301,7 @@ class SearchApiTests(unittest.TestCase):
                 self.assertEqual(profile['addr'], hex(9999))
                 self.assertEqual(profile['key'], identity)
                 self.assertIsNone(profile['asking_price'])
+                self.assertEqual(profile['potential_meta'][row['meta_pos']], row['potential_meta'])
                 with self.assertRaises(HTTPError) as error:
                     urlopen(base + '/api/player/0x65')
                 self.assertEqual(error.exception.code, 404)

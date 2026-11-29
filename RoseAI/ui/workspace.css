@@ -36,6 +36,9 @@
 .club-title{font:28px var(--serif)!important}.club-title>span{display:block;font:13px/1.6 var(--sans);margin-top:10px}
 .overview-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px}.muted{color:var(--muted)}.warning{color:var(--crit)}
 .text-button{font:inherit;color:var(--s1);background:none;border:0;padding:2px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.squad-loan{--player-ink:var(--loan-ink);--loan-bg:var(--blue-bg);color:var(--player-ink)}
+.squad-loan-out{--player-ink:var(--loan-out-ink);--loan-bg:var(--red-bg);color:var(--player-ink)}
+.loan-label{display:inline-block;border-radius:3px;padding:0 4px;background:var(--loan-bg);color:var(--player-ink);font:600 10px/1.5 var(--sans);vertical-align:middle;white-space:nowrap}
 .action-row,.player-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.action-row label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
 .workspace-card input[type=number]{width:140px}.workspace-card small{display:block;color:var(--muted);font-size:11px}
 #squadTools select{width:240px;max-width:100%}#squadTools td{text-align:left}#squadTools .tag{display:block;margin-top:8px;width:max-content}

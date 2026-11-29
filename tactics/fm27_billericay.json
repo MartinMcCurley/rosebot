@@ -1,0 +1,182 @@
+{
+  "id": "fm27_billericay",
+  "name": "Billericay Town · 3-3-3-1 IP / 4-4-2 OOP",
+  "applies_to": {
+    "game": "FM27",
+    "club_uid": 4002011
+  },
+  "source": "Phase positions and roles from Martin's Billericay Town tactic screenshot, 24 November 2026.",
+  "slots": [
+    {
+      "id": "GK",
+      "ip": {
+        "position": "GK",
+        "role": "BGK",
+        "x": 50,
+        "y": 6
+      },
+      "oop": {
+        "position": "GK",
+        "role": "SK",
+        "x": 50,
+        "y": 6
+      }
+    },
+    {
+      "id": "DCL",
+      "ip": {
+        "position": "DC",
+        "role": "BCB",
+        "x": 30,
+        "y": 22
+      },
+      "oop": {
+        "position": "DC",
+        "role": "CB",
+        "x": 37,
+        "y": 22
+      }
+    },
+    {
+      "id": "DC",
+      "ip": {
+        "position": "DC",
+        "role": "CB",
+        "x": 50,
+        "y": 22
+      },
+      "oop": {
+        "position": "DC",
+        "role": "CB",
+        "x": 63,
+        "y": 22
+      }
+    },
+    {
+      "id": "DCR",
+      "required_foot": "right",
+      "minimum_oop_familiarity": 10,
+      "ip": {
+        "position": "DC",
+        "role": "CB",
+        "x": 70,
+        "y": 22
+      },
+      "oop": {
+        "position": "DR",
+        "role": "FB",
+        "x": 90,
+        "y": 22
+      }
+    },
+    {
+      "id": "WBL",
+      "required_foot": "left",
+      "ip": {
+        "position": "WBL",
+        "role": "AWB",
+        "x": 10,
+        "y": 43
+      },
+      "oop": {
+        "position": "DL",
+        "role": "FB",
+        "x": 10,
+        "y": 22
+      }
+    },
+    {
+      "id": "DML",
+      "ip": {
+        "position": "DM",
+        "role": "DM",
+        "x": 37,
+        "y": 39
+      },
+      "oop": {
+        "position": "DM",
+        "role": "DM",
+        "x": 37,
+        "y": 39
+      }
+    },
+    {
+      "id": "DMR",
+      "ip": {
+        "position": "DM",
+        "role": "DLP",
+        "x": 63,
+        "y": 39
+      },
+      "oop": {
+        "position": "DM",
+        "role": "DM",
+        "x": 63,
+        "y": 39
+      }
+    },
+    {
+      "id": "AMCL",
+      "ip": {
+        "position": "AMC",
+        "role": "AM",
+        "x": 37,
+        "y": 72
+      },
+      "oop": {
+        "position": "ML",
+        "role": "TWM",
+        "x": 10,
+        "y": 54
+      }
+    },
+    {
+      "id": "AMCR",
+      "minimum_oop_familiarity": 10,
+      "minimum_with_natural_partner": 5,
+      "ip": {
+        "position": "AMC",
+        "role": "SS",
+        "x": 63,
+        "y": 73
+      },
+      "oop": {
+        "position": "ST",
+        "role": "TCF",
+        "x": 63,
+        "y": 86
+      }
+    },
+    {
+      "id": "AMR",
+      "required_foot": "right",
+      "ip": {
+        "position": "AMR",
+        "role": "W",
+        "x": 90,
+        "y": 75
+      },
+      "oop": {
+        "position": "MR",
+        "role": "TWM",
+        "x": 90,
+        "y": 54
+      }
+    },
+    {
+      "id": "ST",
+      "ip": {
+        "position": "ST",
+        "role": "DLF",
+        "x": 50,
+        "y": 89
+      },
+      "oop": {
+        "position": "ST",
+        "role": "OCF",
+        "x": 37,
+        "y": 91
+      }
+    }
+  ]
+}

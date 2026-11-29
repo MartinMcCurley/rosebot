@@ -16,7 +16,7 @@ class RecruitmentTests(unittest.TestCase):
         self.assertAlmostEqual(r['recruitment_score'],sum(c['points'] for c in r['score_breakdown'].values()),delta=.02)
 
     def test_unknown_cost_cannot_pass_budget_or_earn_score(self):
-        a,b,c=player(1,value=0),player(2,wage=None),player(3,value=0,team_addr=0,wage=0)
+        a,b,c=player(1,value=0),player(2,wage=None),player(3,value=0,team_addr=0,club=None,contract_addr=0,wage=0)
         rows=self.search([a,b,c],sort='recruitment_score')['rows']
         self.assertEqual(rows[0]['uid'],3)
         self.assertTrue(all(r['recruitment_score'] is None for r in rows[1:]))

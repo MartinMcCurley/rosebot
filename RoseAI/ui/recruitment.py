@@ -10,7 +10,7 @@ import engine
 
 PROFILES = selection.PROFILES
 ATTRIBUTES = set(engine.fm26.ATTRIBUTES + engine.fm26.PERSON_ATTRIBUTES)
-NOTE = ('Recruitment score: 40% current quality (Match Lab 13b), '
+NOTE = ('Recruitment score: 40% current quality (community positional Meta), '
         '20% PA/2, 15% age preference (100 at 18 or younger, minus 5/year), and '
         '25% cost score (100 / (1 + estimated commitment / cost benchmark)). '
         'PA is capacity, not predicted development. Costs assume the entered wage '
@@ -70,7 +70,7 @@ def evaluate(player, row, config, explain=True):
     fee, wage = row['value'], row['wage']
     annual = wage * config['wage_multiplier'] * 52 if wage is not None else None
     commitment = fee + annual * config['years'] + config['extras'] if fee is not None and annual is not None else None
-    quality = rating if config['weights'] else row.get('meta')
+    quality = row.get('meta')
     components = {
         'Current quality': (quality, .4),
         'Potential capacity': (row['pa']/2 if row['pa'] is not None else None, .2),

@@ -27,6 +27,10 @@ class Build:
     clock_rva: int | None = None
     player_gender_offset: int | None = None
     club_gender_offset: int = 0x161
+    roster_offsets: tuple[int, int] | None = None  # club teams, team players
+    search_session_vtable: int | None = None
+    player_staff_vtable: int | None = None
+    staff_person_vtables: tuple[int, ...] = ()
 
 
 FM26 = Build("FM26 legacy layout", 0x4509828, 0x44a5238, 0x4590e48,
@@ -46,9 +50,23 @@ FM27_2701_FINGERPRINT = (0x6ae8b5a4, 0x17cb9000)
 # Player fields and finances checked against the live save; see fm27_upgrade.md.
 FM27_2503222 = replace(FM27_2701, name="FM27 27.0.1+2503222")
 FM27_2503222_FINGERPRINT = (0x6af38e5c, 0x185fa000)
+# 22 November: RTTI verified in the installed PE and desktop live probe.
+# The writable/non-executable clock matches the displayed 10 October date.
+# All 107 tracked players' abilities, attributes and positions match the prior
+# same-date capture. Live day transition remains unverified; keep experimental.
+FM27_2710 = replace(FM27_2503222, name="FM27 27.1.0+2505117",
+                    player_vtable=0x4e893d8, manager_vtable=0x4e21778,
+                    tactics_vtable=0x4f199c8, clock_rva=0x58268e0)
+FM27_2710_FINGERPRINT = (0x6af5c68f, 0x18878000)
+FM27_2711 = replace(FM27_2710, name="FM27 27.1.1+2511875", roster_offsets=(24, 56),
+                    search_session_vtable=0x5037708, player_staff_vtable=0x50eaaf8,
+                    staff_person_vtables=(0x4eecf78, 0x50eb028))
+FM27_2711_FINGERPRINT = (0x6aff57a2, 0x1849a000)
 FINGERPRINT_PROFILES = {FM27_FINGERPRINT: FM27,
                         FM27_2701_FINGERPRINT: FM27_2701,
-                        FM27_2503222_FINGERPRINT: FM27_2503222}
+                        FM27_2503222_FINGERPRINT: FM27_2503222,
+                        FM27_2710_FINGERPRINT: FM27_2710,
+                        FM27_2711_FINGERPRINT: FM27_2711}
 
 
 def read_game_date(read, base, build):

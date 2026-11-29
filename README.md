@@ -6,15 +6,16 @@ attaches to `fm.exe`, walks the heap, and reads every player in the save in abou
 thirty seconds — then updates in under three.
 
 FM27 support is experimental and currently targets Windows Steam builds
-**27.0.0+2486695**, **27.0.1+2494687** and **27.0.1+2503222**. Attach detects the supported memory layout automatically;
+**27.0.0+2486695**, **27.0.1+2494687**, **27.0.1+2503222**, **27.1.0+2505117**
+and **27.1.1+2511875**. Attach detects the supported memory layout automatically;
 unknown builds are rejected before decoding players. On the tested FM27 save,
 24,402 players loaded in 16.5 seconds and refreshed in 0.6 seconds. Player fields,
 manager detection and Rangers' budgets were checked against the running game.
 FM27 now reads the live calendar, verified as the save advanced from 1 to 3 July.
 Update performs a full population scan when the day changes; same-day updates
 remain fast. The active tactic and its roles are not automatically decoded.
-Rangers' requested 3-2-1-3-1 has an explicit two-phase configuration, editable with
-**Edit phase positions** and stored in `tactics/fm27_rangers.json`. Change it when
+Rangers' 2-4-1-3 has an explicit two-phase configuration, editable with
+**Edit phase positions** and stored in `tactics/fm27_rangers_2413.json`. Change it when
 changing tactics in FM. See [FM27 evidence and research](docs/fm27_upgrade.md).
 
 ## What it can read
@@ -38,11 +39,10 @@ depth chart three deep — first choice, backup, and the young player who is the
 future of that position — and says what to buy, sell and loan, priced against the
 money the club actually has.
 
-Players are rated exclusively using **FM Match Lab Study 13b**. The versioned
-position-specific coefficients live in `weights/matchlab-13b.json`. Meta is the
-weighted attribute index on a 0–100 scale. Missing weighted attributes leave a
-player unranked. Tactical selection, world ranks and recommendation quality use
-this model; there is no model switcher or legacy score comparison in the app.
+RoseBot uses the 23 November community positional Meta model. The full pooled profiles
+and verified outfield response curves are in `weights/`. Required attributes must
+be readable. This index supplies positional world ranks, the quality component of
+general scouting and the baseline for tactical selection.
 See [the model and its evidence](docs/matchlab_ratings.md).
 
 The **Experiments** workspace tests those recommendations with a local native
@@ -57,26 +57,20 @@ The default Meta is the best attribute score among a player's natural positions
 Selecting a position in the player browser shows that position's attribute score.
 Meta never includes a familiarity multiplier.
 
-Tactical fit averages the two phase scores. The attacking score is multiplied
-by familiarity / 20. When the defensive position differs, its multiplier is
-0.75 + 0.25 × familiarity / 20; otherwise it uses the attacking multiplier.
-Selection requires attacking familiarity 15+ and complete scoring attributes.
-Low defensive familiarity triggers an explicit warning instead of rejecting an
-attacking winger who drops to wing-back. These penalties are Rosebot assumptions,
-not measured FM or Genie Scout rules. The full XI is optimised together, then
-backups are assigned. Pins, reserved backups and unavailable overrides are honoured.
-`ui/world.py` keeps two boards: attribute-only Meta at each position (15+ eligible),
-and tactical fit for each pair of phases. Natural-position ranks use the former;
-tactical ranks use the latter. Both include all scorable players in the loaded
-save without recruitment, age or club filters, and supply the leader/runner-up
-and top ten. This is the save's observable population, not every player worldwide.
-Restart Rosebot after changing the research weights. Run `python agent/test_ratings.py` for the
-scoring and eligibility regression tests.
+For Rangers’ 2-4-1-3, the two deep-lying forwards, poacher, defensive midfielder
+and deep-lying playmaker use 80% positional Meta and 20% fit to the attributes
+highlighted on their FM role panels. DCL and WBL require a left-footed player.
+DCR and WBR require a right-footed player. Equal foot ratings qualify on either
+side. RoseBot assigns the XI and then
+its backups by these scores. The minimum outfield IP familiarity is a
+selection preference (default 15/20). Goalkeepers must be natural. Both phase
+familiarities are shown, with an OOP suitability warning when appropriate.
+World rankings compare the eligible population in the loaded save.
 
 The workspace provides an overview, squad decisions, recruitment, saved targets
 and comparisons, player search, and real-world session development for Rangers and Celtic. All planned moves share one
 fee and wage budget; unknown costs remain unknown and projected departures are
-conditional. Match Lab 13b drives every tactical selection. Career decisions and preferences persist
+conditional. IP Meta drives every tactical selection. Career decisions and preferences persist
 locally. See [workspace models and storage](docs/workspace.md).
 
 The player browser now searches every retained record, with combined ability,
@@ -101,7 +95,28 @@ docs/                      how each offset was derived, and the roadmap
 Start Football Manager, load a save, then run `Start-Rose.bat`. The UI opens in
 its own desktop app window. Press **Read game**, then **Update** whenever the game moves on.
 
-The app is Martin's **No Marty No Party** workspace, locked to **Rangers in FM27**.
+For Martin's **Billericay Town** career, open `Start-Billericay.bat`. Its dedicated
+window uses port 8767 and the tactic in `tactics/fm27_billericay.json`. In both
+careers the pitch can show the assigned **starter and backup** together. Choose
+**CA / PA** or **Meta / Potential Meta** on either pitch. Both Meta values use
+the player's in-possession slot and its role weights. Potential Meta estimates
+the score at full PA. Rosebot remembers the display choice across visits.
+Click **CA**, **PA**, **Meta** or **pMeta** beside a position to rank its players
+highest first. Click the active button again to restore the usual order. Each
+tactical slot remembers its own order across both pitches.
+Each player appears at one position across the formation. An unfilled backup
+shows “No backup”. Switch possession to follow both choices as their slot moves.
+At Billericay, AMCL moves to left midfield. WBL requires a left-footed player,
+and DCR and AMR require a right-footed player. Players with equal ratings for
+both feet qualify on either side. The starter and backup each need at least
+10/20 familiarity at their out-of-possession position for DCR (DR) and AMCR (ST).
+
+The default launcher opens Martin's **No Marty No Party** workspace at **Rangers in FM27**.
+Rangers uses two BCBs, two AWBs, a DM and a DLP, and a free role behind a DLF–P–DLF
+front three. Out of possession the centre-backs play CB, the wing-backs play WB,
+both pivots play DM, the AMC plays AM and all three strikers play CFD.
+The goalkeeper plays GK in both phases. In either workspace,
+Ctrl+L imports FM's filtered players in Search or its filtered staff in Staff.
 Gary's Celtic has a separate watch view. There is no career or managed-club switcher.
 Configured two-phase tactics remain editable; they are not decoded from the active FM tactic.
 

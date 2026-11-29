@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>No Marty No Party · Rangers | Rosebot</title>
+<title>No Marty No Party · __ROSE_CLUB__ | Rosebot</title>
+<script>const CAREER = __ROSE_CAREER_JSON__;</script>
 <link rel="icon" href="/rosebot.ico">
 <style>
 /* Warm monochrome, editorial type, and semantic pastel accents. */
@@ -12,7 +13,7 @@
   --plane:#f7f6f3; --surface:#fff; --surface-2:#f9f9f8;
   --ink:#2f3437; --ink-2:#585853; --muted:#716f69;
   --grid:#eaeaea; --axis:#b8b9b2; --ring:#eaeaea;
-  --s1:#1f6c9f; --s2:#956400; --s3:#346538;
+  --s1:#1f6c9f; --s2:#956400; --s3:#346538; --loan-ink:#0958b0; --loan-out-ink:#a33460;
   --good:#346538; --warn:#956400; --serious:#956400; --crit:#9f2f2d;
   --blue-bg:#e1f3fe; --green-bg:#edf3ec; --yellow-bg:#fbf3db; --red-bg:#fdebec;
   --seq1:#eeefec; --seq2:#d9dfd8; --seq3:#bdcbbd; --seq4:#95ad98; --seq5:#6e8c74; --seq6:#4f7057; --seq7:#34583d;
@@ -26,7 +27,7 @@
   --plane:#1b1c1a; --surface:#232521; --surface-2:#2b2d29;
   --ink:#f3f2ed; --ink-2:#c5c7bc; --muted:#a8aba0;
   --grid:#393d35; --axis:#646c5d; --ring:#393d35;
-  --s1:#a9cee4; --s2:#ddc68f; --s3:#b2cbb0;
+  --s1:#a9cee4; --s2:#ddc68f; --s3:#b2cbb0; --loan-ink:#7abaff; --loan-out-ink:#ffa6be;
   --good:#b2cbb0; --warn:#ddc68f; --serious:#ddc68f; --crit:#edb4b2;
   --blue-bg:#293b45; --green-bg:#303e2f; --yellow-bg:#443d2c; --red-bg:#493131;
   --seq1:#2f3931; --seq2:#3d4f41; --seq3:#536c57; --seq4:#718e75; --seq5:#93ae95; --seq6:#b5cbb6; --seq7:#d2e3d0;
@@ -188,6 +189,8 @@ h3.grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--
 </style>
 <link rel="stylesheet" href="/workspace.css">
 <link rel="stylesheet" href="/compact.css">
+<link rel="stylesheet" href="/squad-board.css">
+<link rel="stylesheet" href="/coaching.css">
 <link rel="stylesheet" href="/experiments.css">
 </head>
 <body>
@@ -211,10 +214,8 @@ h3.grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--
       <circle cx="38" cy="38" r="22" fill="none" stroke="var(--s2)" stroke-width="2.5"/>
       <circle cx="38" cy="38" r="9" fill="var(--s1)"/>
     </svg>
-    <h1>Your scouting desk.</h1>
-    <p>Start Football Manager and load your save, then attach. I read the game's
-       memory directly &mdash; every player, every attribute, at a resolution the
-       game does not show you.</p>
+    <h1>__ROSE_CLUB__ squad overview</h1>
+    <p>Open your __ROSE_CLUB__ career in Football Manager to see the formation and squad depth.</p>
     <button class="btn" id="attach2">Attach to Football Manager</button>
     <div id="err"></div>
   </div>
@@ -252,9 +253,7 @@ h3.grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--
     <div class="grid">
       <div class="card">
         <h2>The open market</h2>
-        <div class="sub">Mispriced across the whole game, whoever you manage — not
-          your squad's holes. Ranked on the meta score, so a player the game itself
-          underrates shows up here before his ability does.</div>
+        <div class="sub">Market-wide scouting leads grouped by ability, price signals, potential and contract status. Positional Meta measures current attribute quality.</div>
         <div class="feed" id="feed"></div>
       </div>
       <div>
@@ -312,8 +311,54 @@ window.addEventListener('error', e => {
     e.message + '  (' + (e.filename||'') + ':' + e.lineno + ')';
   document.body.appendChild(box);
 });
+const formatMeta = (value, missing='—') => Number.isFinite(value) ? value.toFixed(1) : missing;
+function roleBreakdownText(info) {
+  if (!info) return '';
+  const percent = new Intl.NumberFormat('en-GB', {style:'percent', maximumFractionDigits:1});
+  const positional = percent.format(1 - info.role_share) + ' positional Meta (' + formatMeta(info.position_meta) + ')';
+  const role = percent.format(info.role_share) + ' ' + info.role + ' fit (' + formatMeta(info.role_fit) + ')';
+  const attributes = info.attributes.map(a => a.replace(/([a-z])([A-Z])/g, '$1 $2')).join(', ');
+  return positional + ' + ' + role + ' = ' + formatMeta(info.score, 'Incomplete') +
+    ' IP Meta. Role attributes (equal weight) · ' + attributes + '.';
+}
+const pitchRatingLabels = {ability:'CA / PA', meta:'Meta / Potential Meta'};
+function pitchRatingControls() {
+  return `<div class="tier-controls" role="group" aria-label="Pitch ratings">
+    ${Object.entries(pitchRatingLabels).map(([mode,label])=>
+      `<button type="button" data-pitch-ratings="${mode}" aria-pressed="${mode===STATE.pitchRatingMode}">${label}</button>`).join('')}
+  </div>`;
+}
+function pitchRatingValues(player) {
+  if (STATE.pitchRatingMode === 'meta') {
+    return [formatMeta(player?.meta), formatMeta(player?.pitch_potential_meta)];
+  }
+  return [player?.ca, player?.pa].map(value => value > 0 && value <= 200 ? value : '—');
+}
+function pitchRatings(player) {
+  return pitchRatingValues(player).join(' / ');
+}
+function pitchRatingCaption() {
+  return STATE.pitchRatingMode === 'meta' ? 'IP Meta / Potential Meta at full PA' : pitchRatingLabels.ability;
+}
+function pitchRows(slot, indices = [0, 1]) {
+  return indices.map(index => {
+    const player = slot.choices[index];
+    return {
+      name: player?.name || ['No starter', 'No backup', 'No prospect'][index],
+      ratings: player ? pitchRatings(player) : '',
+      loan: squadLoan(player),
+      addr: player?.addr
+    };
+  });
+}
+function pitchPosition(slot, phase) {
+  if (phase === 'ip') return slot.slot;
+  const pos = slot.phase_positions[1];
+  return ({ML:'LM', MR:'RM', DL:'LB', DR:'RB'})[pos] || pos;
+}
 const fmt = n => (n==null?'—':n.toLocaleString());
 const money = n => !n ? '—' : n>=1e6 ? '£'+(n/1e6).toFixed(1)+'M' : n>=1e3 ? '£'+Math.round(n/1e3)+'K' : '£'+n;
+const askingPriceText = price => price == null ? '' : '£' + price.toLocaleString('en-GB');
 const SEQ = ['--seq1','--seq2','--seq3','--seq4','--seq5','--seq6','--seq7'];
 const GROUPS = {
   Technical:['Corners','Crossing','Dribbling','Finishing','FirstTouch','FreeKicks','Heading',
@@ -326,19 +371,29 @@ const GROUPS = {
   Hidden:['Consistency','Dirtiness','ImportantMatches','InjuryProneness','Versatility'],
   Feet:['LeftFoot','RightFoot']
 };
-let STATE = {sort:'meta', picks:[]};
+let STATE = {sort:'meta', picks:[], pitchRatingMode:'ability'};
 function workspaceRefresh(){ if(window.Workspace) Workspace.render(); }
 
 function renderPitch(){
-  if (!STATE.shape) return;
+  if (!STATE.pitchAnalysis) return;
   const el = $('#pitch'); if (!el) return;
-  el.innerHTML = drawPitch(STATE.shape, STATE.phase||'ip');
+  const fullSquad = $('#pitchChoices').value === 'squad';
+  STATE.pitchChoices = $('#pitchChoices').value;
+  $('#tacticPitchCaption').textContent = (fullSquad?SquadBoard.squadLabel+' · One slot per player':'Starter and backup') + ' · ' + pitchRatingCaption();
+  if (fullSquad) {
+    el.innerHTML = `<div class="squad-pitch show-available">${SquadBoard.pitchLines}<div class="available-grid">${SquadBoard.squadCards(STATE.pitchAnalysis, STATE.phase||'ip')}</div></div>`;
+    el.querySelectorAll('[data-position-slot]').forEach(button=>{
+      button.onclick=()=>Workspace.showCandidates(button.dataset.positionSlot,STATE.pitchAnalysis);
+    });
+    return;
+  }
+  el.innerHTML = drawPitch(STATE.pitchAnalysis.shape, STATE.phase||'ip');
   el.querySelectorAll('.shirt').forEach(g=>{
     if (g.dataset.uid) {
       g.onclick=()=>openPlayer(g.dataset.uid);
       g.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlayer(g.dataset.uid);} };
     } else if(window.Workspace) {
-      g.onclick=()=>Workspace.showCandidates(g.dataset.slot);
+      g.onclick=()=>Workspace.showCandidates(g.dataset.slot,STATE.pitchAnalysis);
       g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick();}};
     }
   });
@@ -352,6 +407,8 @@ function on(sel, fn, ev){ const el = $(sel); if (el) el.addEventListener(ev||'cl
 function bindPhase(){
   const ip = $('#phaseIP'), op = $('#phaseOP');
   if (!ip || !op) return;
+  $('#pitchChoices').value = STATE.pitchChoices || 'squad';
+  $('#pitchChoices').onchange = renderPitch;
   ip.setAttribute('aria-pressed', String((STATE.phase||'ip')==='ip'));
   op.setAttribute('aria-pressed', String(STATE.phase==='op'));
   ip.classList.toggle('on', (STATE.phase||'ip')==='ip');
@@ -426,10 +483,11 @@ function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
 function hideTip(){ tip.style.opacity = 0; }
 
 /* ---------------- attach ---------------- */
-async function attach(){
+async function attach(endpoint = '/api/attach'){
   // Reading the whole heap takes a while. Without a live phase and a clock the
   // page looks broken, so poll /api/status and say what is happening.
   const btns = [$('#attach'), $('#attach2')].filter(Boolean);
+  $('#update').disabled = true;
   const t0 = Date.now();
   let poll = null;
   const tick = async () => {
@@ -445,10 +503,11 @@ async function attach(){
   poll = setInterval(tick, 700);
   let r;
   try {
-    r = await (await fetch('/api/attach', {method:'POST'})).json();
+    r = await (await fetch(endpoint, {method:'POST'})).json();
   } catch (e) {
     clearInterval(poll);
     for (const b of btns) { b.disabled = false; b.textContent = 'Attach to Football Manager'; }
+    $('#update').disabled = !STATE.status?.attached;
     alert('Rose Bot could not reach its own server: ' + e +
           '\n\nIs the black Rose-bot window still open?');
     return;
@@ -460,7 +519,7 @@ async function attach(){
   $('#attach').textContent = 'Re-read memory';
   await refresh();
 }
-$('#attach').onclick = attach; $('#attach2').onclick = attach;
+$('#attach').onclick = $('#attach2').onclick = () => attach();
 
 // Everything on this page is a snapshot. The game keeps playing; these numbers
 // do not. Update re-reads the records at the addresses the last full sweep
@@ -477,7 +536,6 @@ async function update(){
       : `${d.seconds}s · ${d.days!=null ? (d.days===0 ? 'same day' : d.days+' days on') : 'date unchanged'}`
         + (d.lost ? ` · ${d.lost} records gone` : '');
     await refresh();
-    const t = $('#mteam'); if (t && t.value && $('#mout').innerHTML.trim()) $('#mgo').click();
   } finally { b.disabled = false; b.textContent = 'Update'; }
 }
 $('#update').onclick = update;
@@ -512,7 +570,7 @@ async function refresh(){
   $('#splash').hidden = true; $('#dash').hidden = false;
   const rememberedPosition = $('#fpos').value;
   $('#fpos').innerHTML = '<option value="">Any position</option>' +
-    st.positions.filter(p=>p !== 'SW').map(p=>`<option>${p}</option>`).join('');
+    st.meta_positions.map(p=>`<option>${p}</option>`).join('');
   $('#fpos').value = rememberedPosition;
   if(window.Workspace) Workspace.restoreFilters();
   const adv = await (await fetch('/api/advice')).json();
@@ -535,7 +593,7 @@ function drawTiles(adv, st){
   const e = adv.filter(a=>a.kind==='expiring').length;
   const t = [
     ['Players readable', fmt(st.players), 'Loaded records · module ' + st.module_base],
-    ['Rated on', 'ratings.grf', 'Meta: attributes · Tactical fit: familiarity'],
+    ['Rated on', 'Community Meta', 'In-possession position profile'],
     ['Attribute resolution', '1–100', 'the game shows you 1–20'],
     ['Hidden attributes', '13 of 13', 'Pressure and Professionalism included'],
     ['Sign now', w, 'high meta, priced below their ability'],
@@ -560,7 +618,7 @@ function drawFeed(adv, taken){
       ${cut} ${cut===1?'player is':'players are'} already in Rose Bot's instructions
       below and not repeated here.</div></div>` : '') + rows.map(a=>{
     const mets = a.metrics ? '<div class="mets">' + Object.entries(a.metrics)
-      .map(([k,v])=>`<span class="met">${k}<b>${fmt(v)}</b></span>`).join('') + '</div>' : '';
+      .map(([k,v])=>`<span class="met">${k}<b>${k.toLowerCase().includes('meta')?formatMeta(v):fmt(v)}</b></span>`).join('') + '</div>' : '';
     const link = a.uid ? `<button class="link" data-uid="${a.uid}">Open player →</button>` : '';
     return `<div class="msg"><div class="t"><span class="tag ${a.kind.replace(' ','-')} ${a.kind.split(' ')[0]}">${a.kind}</span>${a.title}</div>
       <div class="b">${a.body}</div>${mets}${link}</div>`;
@@ -622,9 +680,19 @@ function escapeText(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 // One accessible profile link for live records and persistent saved identities.
-function playerLink(p, saved=false){
+const loanAppearance = {
+  in: {className:'squad-loan', label:'On loan', description:'on loan from another club'},
+  out: {className:'squad-loan-out', label:'Out on loan', description:'out on loan'}
+};
+function squadLoan(player){
+  if (!player) return null;
+  const direction = player.loan_direction ?? STATE.analysis?.loanPlayers?.get(player.key || player.addr);
+  return loanAppearance[direction] ?? null;
+}
+function playerLink(p, saved=false, {showLoanLabel=true}={}){
   const key = saved && p.key ? 'key:'+p.key : p.addr || (p.key ? 'key:'+p.key : p.uid);
-  return `<button type="button" class="text-button" data-profile="${escapeText(key ?? '')}" aria-label="Open profile for ${escapeText(p.name)}">${escapeText(p.name||'Unknown player')}</button>`;
+  const loan = squadLoan(p);
+  return `<button type="button" class="text-button${loan?' '+loan.className:''}" data-profile="${escapeText(key ?? '')}" aria-label="Open profile for ${escapeText(p.name)}${loan?', '+loan.description:''}">${escapeText(p.name||'Unknown player')}${loan && showLoanLabel?` <span class="loan-label">${loan.label}</span>`:''}</button>`;
 }
 document.addEventListener('click', event => {
   const link=event.target.closest('[data-profile]');
@@ -634,19 +702,21 @@ document.addEventListener('click', event => {
   if(!link.dataset.profile){Workspace.notice('This player has no identity in the loaded save.');return;}
   openPlayer(link.dataset.profile).catch(error=>Workspace.notice('Could not open player: '+error.message));
 },true);
-document.addEventListener('keydown',event=>{const link=event.target.closest('[data-profile]');if(link?.tagName.toLowerCase()==='text'&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();link.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
+document.addEventListener('keydown',event=>{const link=event.target.closest('[data-profile]');if(link instanceof SVGElement && ['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();link.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
+function rankLabel(w) {
+  return escapeText(w.slot ? w.slot + ' · ' + w.role : w.position);
+}
 function worldCell(w, tactical){
   if (!w) return '<td>Unranked</td>';
   const c = w.comparison;
   const comparison = c ? ` · #${c.rank}: ${playerLink(c)}` : '';
   return `<td style="text-align:left;min-width:260px;white-space:normal">
-    <div title="${escapeText(w.metric)} ${w.score?.toFixed(2) ?? ''}">#${w.rank} ${escapeText(w.position)}${comparison}</div>
+    <div title="${escapeText(w.metric)} ${formatMeta(w.score, '')}">#${w.rank} ${rankLabel(w)}${comparison}</div>
     <details onclick="event.stopPropagation()"><summary>See top 10</summary>
-      <small>Your score: ${w.score?.toFixed(2) ?? '—'} ${escapeText(w.metric)} · ${escapeText(w.scope)} · ${fmt(w.population)} eligible</small>
-      <ol>${w.top10.map(r=>`<li>${playerLink(r)} (${escapeText(r.club)}) · ${r.score.toFixed(2)}</li>`).join('')}</ol>
-    </details>${tactical ? `<details onclick="event.stopPropagation()"><summary>Tactical rank: #${tactical.rank} ${escapeText(tactical.position)}</summary><table><tbody><tr>${worldCell(tactical)}</tr></tbody></table></details>` : ''}</td>`;
+      <small>Your score: ${formatMeta(w.score)} ${escapeText(w.metric)} · ${escapeText(w.scope)} · ${fmt(w.population)} eligible</small>
+      <ol>${w.top10.map(r=>`<li>${playerLink(r)} (${escapeText(r.club)}) · ${formatMeta(r.score)}</li>`).join('')}</ol>
+    </details>${tactical ? `<details onclick="event.stopPropagation()"><summary>Tactical rank: #${tactical.rank} ${rankLabel(tactical)}</summary><table><tbody><tr>${worldCell(tactical)}</tr></tbody></table></details>` : ''}</td>`;
 }
-function metaCell(v, ca){ return `<td><b>${v == null ? '—' : v.toFixed(2)}</b></td>`; }
 async function loadTable(){ return Scouting.load(); }
 on('#moreColumns', loadTable);
 ['fpos','fage','fca'].forEach(id=>$('#'+id).onchange=loadTable);
@@ -694,23 +764,19 @@ function drawPitch(shape, phase){
     const y=Math.max(cardH/2+6,Math.min(H-cardH/2-6,py(phase==='ip'?s.y_ip:s.y_op)));
     const lab=phase==='ip'?s.in_poss:s.out_poss;
     const [bg,col]=LINE[lineOf(s.slot)];
-    const uid=s.addr||s.uid||'';
-    const backup=s.backup ? `${s.cover_ok?'2.':'Thin:'} ${s.backup} · ${s.backup_ca||'—'}` : 'No cover';
-    const prospect=s.prospect ? `${s.prospect} · ${s.prospect_age} · PA ${s.prospect_pa}` : 'No prospect';
-    const label=`${lab} (${s.slot}): ${s.name||'Unassigned'}. CA ${s.ca||'—'}, Meta ${s.meta??'—'}. Backup: ${backup}. Future: ${prospect}${s.flags?.length ? '. '+s.flags.join('; ') : ''}`;
-    g += `<g class="shirt" transform="translate(${x-cardW/2},${y-cardH/2})" data-uid="${escapeText(uid)}" data-slot="${escapeText(s.slot)}"
-      tabindex="0" role="button" aria-label="${escapeText(label)}" style="cursor:${uid?'pointer':'default'}">
+    const rows=pitchRows(s);
+    const role=pitchPosition(s,phase)+' · '+lab;
+    const label=[role,pitchRatingCaption(),...rows.map(r=>[r.name,r.ratings,r.loan?.description].filter(Boolean).join(' '))].join(' · ');
+    g+=`<g class="shirt" transform="translate(${x-cardW/2},${y-cardH/2})" data-slot="${escapeText(s.slot)}"
+      role="group" aria-label="${escapeText(label)}">
       <title>${escapeText(label)}</title>
       <rect class="shirt-card" width="${cardW}" height="${cardH}" fill="var(--surface)" stroke="var(--grid)"/>
-      <rect x="1" y="1" width="${cardW-2}" height="24" fill="${bg}"/>
-      <text class="slotlab" x="9" y="17" fill="${col}">${fit(lab,74,12,600)}</text>
-      <text class="slotlab" x="${cardW-9}" y="17" fill="${col}" text-anchor="end">${fit(s.slot,45,12,600)}</text>
-      <text class="slotname" x="9" y="44" fill="var(--ink)">${fit(s.name||'Unassigned',cardW-18,14,600)}</text>
-      <text class="slotca" x="9" y="61" fill="var(--ink-2)">${fit(`CA ${s.ca||'—'} · Meta ${s.meta!=null?s.meta.toFixed(1):'—'}${s.flags?.length?' · !':''}`,cardW-18)}</text>
-      <line x1="9" y1="68" x2="${cardW-9}" y2="68" stroke="var(--grid)"/>
-      <text ${s.backup_addr?`data-profile="${escapeText(s.backup_addr)}" tabindex="0" role="button" aria-label="Open profile for ${escapeText(s.backup)}"`:""} class="slotca" x="9" y="84" fill="${s.cover_ok?'var(--ink-2)':'var(--crit)'}">${fit(backup,cardW-18)}</text>
-      <text ${s.prospect_addr?`data-profile="${escapeText(s.prospect_addr)}" tabindex="0" role="button" aria-label="Open profile for ${escapeText(s.prospect)}"`:""} class="slotca" x="9" y="104" fill="var(--muted)">${fit(s.prospect?'U21: '+prospect:prospect,cardW-18)}</text>
-    </g>`;
+      <rect x="1" y="1" width="${cardW-2}" height="22" fill="${bg}"/>
+      <text x="9" y="16" class="slotlab" fill="${col}">${fit(role,cardW-18)}</text>
+      <line x1="9" y1="66" x2="${cardW-9}" y2="66" stroke="var(--grid)"/>
+      ${rows.map((r,i)=>`<g transform="translate(0,${i*42})" ${r.addr?`data-profile="${escapeText(r.addr)}" role="button" tabindex="0" aria-label="${escapeText([r.name,r.ratings,r.loan?.description].filter(Boolean).join(', '))}"`:''}>
+        <text x="9" y="42" class="slotname ${r.loan?.className||''}" fill="var(--player-ink,var(--ink))">${fit(r.name,cardW-18,13,600)}</text>
+        <text x="9" y="59" class="slotca" fill="var(--ink-2)">${r.ratings}</text></g>`).join('')}</g>`;
   }
   return g + '</svg>';
 }
@@ -718,10 +784,10 @@ function drawPitch(shape, phase){
 /* ---------------- manager mode ---------------- */
 async function loadClubs(){
   const d = await (await fetch('/api/clubs')).json();
-  $('#mteam').replaceChildren(...d.clubs.map(c=>{const o=new Option('Rangers',c.team);o.dataset.club='Rangers';return o}));
-  $('#mauto').textContent=d.clubs.length?'Martin · No Marty No Party · Rangers':d.message||'Load No Marty No Party at Rangers in FM27.';
+  $('#mteam').replaceChildren(...d.clubs.map(c=>{const o=new Option(c.club,c.team);o.dataset.club=c.club;return o}));
+  $('#mauto').textContent=d.clubs.length?`Martin · ${CAREER.manager} · ${CAREER.club}`:d.message||`Load ${CAREER.club} in FM27.`;
   if(d.clubs.length){if(window.Workspace)Workspace.restoreTactic();$('#mgo').click();}
-  else if(window.Workspace)Workspace.resetPending();
+  else if(window.Workspace){Workspace.resetPending();Workspace.notice(d.message||`Load your ${CAREER.club} career in Football Manager.`);}
 }
 // A new club starts from its own default tactic, not the last club's choice.
 on('#mteam', () => { if(window.Workspace) Workspace.resetPending(); const s = $('#mtac'); if (s) s.innerHTML = ''; STATE.tacticDocument = null; $('#editTactic').disabled = true; }, 'change');
@@ -745,21 +811,34 @@ on('#mgo', async () => {
       + (window.Workspace ? Workspace.analysisQuery() : ''))).json();
   } catch (e) {
     clearInterval(tick); if(request !== STATE.analysisRequest) return; $('#mstat').textContent = '';
+    SquadBoard.clear('Could not load the squad overview. Use Update to retry.');
     if(window.Workspace) Workspace.notice('Lost the connection to Rosebot: '+e);
     return;
   }
   clearInterval(tick);
   if(request !== STATE.analysisRequest) return;
   $('#mstat').textContent = '';
-  if (a.error) { if(window.Workspace) Workspace.analysisError(a.error); return; }
+  if (a.error) {
+    SquadBoard.clear('The squad overview is unavailable for this selection.');
+    if(window.Workspace) Workspace.analysisError(a.error);
+    return;
+  }
   STATE.analysis=a;
+  a.loanPlayers = new Map();
+  for (const p of a.club_squad) {
+    const direction = p.loan_direction ?? (p.on_loan ? 'in' : null);
+    if (direction) {
+      a.loanPlayers.set(p.key, direction);
+      a.loanPlayers.set(p.addr, direction);
+    }
+  }
   STATE.tacticDocument = a.tactic_document || null;
   $('#editTactic').disabled = !STATE.tacticDocument;
   const rows = a.slots.map(s=>`<tr>
      <td><span class="chip">${s.slot}</span></td>
      <td style="text-align:left">${s.addr?playerLink({name:s.player,addr:s.addr}):'—'}</td>
      <td>${s.age??'—'}</td>
-     <td><b>${s.meta!=null?s.meta.toFixed(2):'—'}</b></td>${metaCell(s.fit)}
+     <td data-sort-value="${s.meta??''}"><b>${formatMeta(s.meta)}</b></td>
      <td style="color:var(--muted)">${s.ca}</td><td>${s.pa}</td>
      <td>${s.wage?fmt(s.wage):'—'}</td>
      <td>${s.league_median.toFixed(0)}</td>
@@ -768,10 +847,10 @@ on('#mgo', async () => {
   const table = a.table.slice(0,10).map((r,i)=>`<tr${r.you?' style="font-weight:700"':''}>
      <td style="text-align:left">${i+1}. ${r.club}${r.you?' ← you':''}</td>
      <td>${r.xi_avg.toFixed(1)}</td></tr>`).join('');
-  STATE.shape = a.shape;
+  STATE.pitchAnalysis = SquadBoard.forPitch(a);
   const msgs = a.instructions.map(m=>{
     const mets = m.metrics ? '<div class="mets">'+Object.entries(m.metrics)
-      .map(([k,v])=>`<span class="met">${k}<b>${typeof v==='number'?fmt(v):v}</b></span>`).join('')+'</div>' : '';
+      .map(([k,v])=>`<span class="met">${k}<b>${k==='IP Meta'?formatMeta(v):typeof v==='number'?fmt(v):v}</b></span>`).join('')+'</div>' : '';
     const alts = (m.alternatives||[]).length
       ? `<div class="b" style="margin-top:8px;color:var(--muted)">Alternatives: ` +
         m.alternatives.map(x=>`${playerLink(x)} (${escapeText(x.club)}, CA ${x.ca}, ${fmt(x.wage||0)}/wk)`).join(' · ') + `</div>` : '';
@@ -790,7 +869,7 @@ on('#mgo', async () => {
      <td><span class="chip">${b.slot}</span></td>
      <td style="text-align:left">${playerLink(b)}</td>
      <td style="text-align:left">${b.club||'free agent'}${b.nation?' · '+b.nation:''}</td>
-     <td>${b.age}</td><td><b>${b.meta!=null?b.meta.toFixed(1):'—'}</b></td>
+     <td>${b.age}</td><td data-sort-value="${b.meta??''}"><b>${formatMeta(b.meta)}</b></td>
      <td style="color:var(--muted)">${b.ca}</td><td><b>${b.pa}</b></td>
      <td>${b.unrealised.toFixed(0)}%</td><td>${b.projected}</td>
      <td>${b.club ? (b.bid?fmtMoney(b.bid):'—') : 'free'}</td>
@@ -800,11 +879,11 @@ on('#mgo', async () => {
       <h3 class="grp" style="margin-top:22px">Best value in the game for this shape</h3>
       <table><thead><tr><th>Slot</th><th style="text-align:left">Player</th>
         <th style="text-align:left">Club</th><th>Age</th><th>Meta</th><th>CA</th><th>PA</th>
-        <th>Still to come</th><th>Grows to</th><th>Asking</th><th>Resale</th>
+        <th>Still to come</th><th>Grows to</th><th>Stored value</th><th>Resale</th>
         <th>Ability per £1M</th></tr></thead><tbody>${barg}</tbody></table>
       <div style="color:var(--muted);font-size:12px;margin-top:8px">
         Under-${24} only, with real potential left, ranked by ability gained per pound
-        rather than by ability. <b>Asking</b> is the stored price field; its FM27 meaning and any negotiated fee need checking in FM.${a.market && a.market.nationalities ? ' Rosebot applies a conservative nationality filter; permit eligibility must be checked in FM.' : ''} A signing at this club is priced against
+        rather than by ability. Rosebot uses stored transfer value to estimate cost.${a.market && a.market.nationalities ? ' Rosebot applies a conservative nationality filter; permit eligibility must be checked in FM.' : ''} A signing at this club is priced against
         ${fmtMoney(a.reference_fee)}, so anything cheaper than that keeps most of
         its score. <b>Resale</b> is the fraction of the fee you would expect back
         after three seasons under Rosebot's age-based model. It is not a prediction of FM's future fee. These are not holes in the squad — they are the market being wrong.
@@ -813,7 +892,7 @@ on('#mgo', async () => {
      <td><span class="chip">${x.slot}</span></td>
      <td style="text-align:left">${playerLink(x)}</td>
      <td style="text-align:left">${x.club||'—'}${x.nation?' · '+x.nation:''}</td>
-     <td>${x.age}</td><td><b>${x.meta!=null?x.meta.toFixed(1):'—'}</b></td>
+     <td>${x.age}</td><td data-sort-value="${x.meta??''}"><b>${formatMeta(x.meta)}</b></td>
      <td>${x.ca}</td><td>${x.pa}</td>
      <td>${x.wage!=null?fmt(x.wage):'—'}</td><td>${x.club_rank}</td></tr>`).join('');
   const loansIn = lrows ? `
@@ -850,36 +929,40 @@ on('#mgo', async () => {
             <button class="btn ghost on" id="phaseIP">In possession</button>
             <button class="btn ghost" id="phaseOP">Out of possession</button>
           </div>
+          <div class="pitch-options">
+            <label>Show <select id="pitchChoices"><option value="squad">${SquadBoard.squadLabel}</option><option value="assigned">Starter and backup</option></select></label>
+            ${pitchRatingControls()}
+          </div>
+          <p class="board-note" id="tacticPitchCaption"></p>
           <div id="pitch" tabindex="0" role="region" aria-label="Formation pitch; scroll horizontally to see all positions"></div><p class="scroll-hint pitch-hint">Scroll across the pitch to see every position. Select a player for details.</p>
           <div id="prov" style="font-size:12px;margin-top:8px"></div>
           <div style="color:var(--muted);font-size:12px;margin-top:6px">
             ${['rose', 'configured'].includes(a.shape_source)
               ? 'Both phases and role labels follow the configured tactic. Update the configuration when you change tactics in FM.'
               : 'Saved formations show an approximate grid. Out-of-possession movement and role labels are inferred.'}
-            Player names show Rose Bot's recommended XI, not the selected XI in FM.
-            Second name on each card is the recommended backup.
+            Each player appears in their assigned slot or their best eligible slot. Select a position to compare everyone who can cover it.
           </div>
         </div>
         <div>
           <h3 class="grp">Depth chart — ${a.depth.covered} of ${a.depth.slots} positions have cover</h3>
           <table><thead><tr><th>Slot</th><th style="text-align:left">First choice</th>
-            <th>Meta</th><th>Tactical fit</th><th>CA</th><th># in world (natural position)</th>
-            <th style="text-align:left">Backup</th><th>Meta</th><th>Tactical fit</th><th>CA</th>
+            <th>IP Meta</th><th>CA</th><th># in world (natural position)</th>
+            <th style="text-align:left">Backup</th><th>IP Meta</th><th>CA</th>
             <th style="text-align:left">The future</th><th>Age</th><th>PA</th></tr></thead><tbody>
             ${a.shape.map(s=>`<tr data-uid="${s.addr||s.uid||''}">
               <td><span class="chip">${s.in_poss}/${s.out_poss}</span></td>
               <td style="text-align:left">${s.addr?playerLink(s):'—'}${s.flags&&s.flags.length?` <span class="chip" title="${s.flags.join('; ')}">!</span>`:''}</td>
-              <td><b>${s.meta!=null?s.meta.toFixed(2):'—'}</b></td>${metaCell(s.fit)}
+              <td data-sort-value="${s.meta??''}"><b>${formatMeta(s.meta)}</b></td>
               <td style="color:var(--muted)">${s.ca||'—'}</td>${worldCell(s.world,s.tactical_world)}
               <td style="text-align:left;color:${s.cover_ok?'inherit':'var(--s2)'}">${s.backup_addr?playerLink({name:s.backup,addr:s.backup_addr}):'nobody'}${s.backup&&!s.cover_ok?' <span class="chip">too far behind</span>':''}</td>
-              <td>${s.backup_meta!=null?s.backup_meta.toFixed(2):'—'}</td>${metaCell(s.backup_fit)}
+              <td data-sort-value="${s.backup_meta??''}">${formatMeta(s.backup_meta)}</td>
               <td style="color:var(--muted)">${s.backup_ca||'—'}</td>
               <td style="text-align:left;color:${s.prospect?'inherit':'var(--muted)'}" title="${s.prospect_note||''}">${s.prospect_addr?playerLink({name:s.prospect,addr:s.prospect_addr}):'nobody coming'}</td>
               <td>${s.prospect_age??'—'}</td>
               <td>${s.prospect_pa?`<b>${s.prospect_pa}</b>`:'—'}</td></tr>`).join('')}
           </tbody></table>
           <div style="color:var(--muted);font-size:12px;margin-top:8px">
-            Meta measures attribute quality at a natural position. Selection fit uses Match Lab 13b, attacking familiarity and a bounded defensive-phase adjustment. Low defensive familiarity is flagged. It is an estimate, not a Genie Scout penalty. Shape average CA ${a.shape_avg}. Two for every position now, and one
+            Selection ranks eligible players by Meta at their in-possession position. Shape average CA ${a.shape_avg}. Two for every position now, and one
             coming${a.depth.uncovered.length ? ' — nothing behind '+a.depth.uncovered.join(', ') : ''}.
             <b>The future</b> is the best player under 22 in that position whose
             ceiling is above both men ahead of him and who has at least 12 points
@@ -892,7 +975,7 @@ on('#mgo', async () => {
         <div>
           <h3 class="grp">Best XI against the division</h3>
           <table><thead><tr><th>Slot</th><th style="text-align:left">Player</th><th>Age</th>
-            <th>Meta</th><th>Tactical fit</th><th>CA</th><th>PA</th><th>Wage</th><th>Median</th><th>Gap</th></tr></thead>
+            <th>IP Meta</th><th>CA</th><th>PA</th><th>Wage</th><th>Median</th><th>Gap</th></tr></thead>
             <tbody>${rows}</tbody></table>
         </div>
         <div>
@@ -930,7 +1013,7 @@ on('#mgo', async () => {
   if (sel) {
     sel.innerHTML = tacs.length
       ? tacs.map(t => `<option value="${t.index}"${t.index===a.tactic_index?' selected':''}>
-          ${t.rose || t.configured?'':'saved: '}${escapeText(t.name)}${t.fit!=null?' · fit '+t.fit.toFixed(0):''}</option>`).join('')
+          ${t.rose || t.configured?'':'saved: '}${escapeText(t.name)}${t.fit!=null?' · XI Meta '+formatMeta(t.fit):''}</option>`).join('')
       : '<option value="">no readable tactic</option>';
     if (!sel.dataset.bound) { sel.dataset.bound = '1'; sel.onchange = () => $('#mgo').click(); }
   }
@@ -941,7 +1024,7 @@ on('#mgo', async () => {
       pv.innerHTML = `<span style="color:var(--good)">Configured tactic: <b>${escapeText(a.shape_name)}</b>.</span>
         <span style="color:var(--muted)"> Positions and role labels were entered from the game screen.
         Active tactic detection is not yet available. Use Edit phase positions after changing tactics.
-        Ratings use the configured position and familiarity in each phase.</span>`;
+        Both phase familiarities are shown.</span>`;
     else if (a.shape_source === 'rose')
       pv.innerHTML = `<span style="color:var(--good)">Configured tactic:
         <b>${a.shape_name}</b>. Two CHF/SCF strikers, AP/SCM behind them,
@@ -1039,43 +1122,49 @@ async function openPlayer(uid){
   STATE.player=p;
   const pos = Object.entries(p.positions).filter(([,v])=>v>1)
     .map(([k,v])=>`<span class="chip">${k} ${v}</span>`).join(' ') || '<span class="chip">—</span>';
-  // GRF attribute scores by position, before familiarity,
-  // before any familiarity discount. Positions he cannot play are shown greyed
-  // so it is obvious when a high score is theoretical.
-  const canPlay = k => (p.positions[k]||0) >= 15;
-  const metas = Object.entries(p.meta||{}).filter(([k])=>canPlay(k)).sort((a,b)=>b[1]-a[1])
-    .map(([k,v])=>`<div class="att"><span class="n" style="opacity:${canPlay(k)?1:.45}">${k}${canPlay(k)?'':' (not his position)'}</span>
-      <span class="track"><span class="fill" style="width:${Math.min(100,v/(k==='GK'?100:120)*100)}%;background:var(${canPlay(k)?'--s3':'--s2'})"></span></span>
-      <span class="v">${v.toFixed(2)}</span><span class="r">Fam ${p.positions[k]}/20</span></div>`).join('');
+  const canPlay = k => (p.positions[k]||0) >= (k==='GK'?20:15);
+  function positionRows(established){
+    const rows = Object.entries(p.meta||{}).filter(([k])=>canPlay(k)===established)
+      .sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+    if(!rows.length) return '';
+    return `<table><thead><tr><th>Position</th><th>Meta</th><th>Potential Meta</th><th>Familiarity</th></tr></thead>
+      <tbody>${rows.map(([pos,meta])=>`<tr><td>${pos}</td><td data-sort-value="${meta??''}">${formatMeta(meta)}</td>
+        <td data-sort-value="${p.potential_meta?.[pos]??''}">${formatMeta(p.potential_meta?.[pos])}</td><td>${p.positions[pos]??0}/20</td></tr>`).join('')}</tbody></table>`;
+  }
+  const contributionTables = Object.entries(p.research?.contributions||{}).map(([family,rows])=>
+    `<details><summary>${escapeText(family)} · ${Object.keys(p.research.families).filter(k=>p.research.families[k]===family).join(' / ')}</summary><table><thead><tr><th>Attribute</th><th>Level</th><th>Weight</th><th>Response</th><th>Effective</th><th>Meta points</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeText(r.attribute)}</td><td>${r.level??'Incomplete'}</td><td>${r.weight}</td><td>${escapeText(r.method)}</td><td>${r.effective?.toFixed(2)??'—'}</td><td data-sort-value="${r.points??''}">${formatMeta(r.points)}</td></tr>`).join('')}</tbody></table></details>`).join('');
   const PERSON_ORDER = ['Pressure','Professionalism','Ambition','Loyalty','Adaptability',
                         'Sportsmanship','Temperament','Controversy'];
   const person = PERSON_ORDER.filter(k=>p.person && p.person[k]!=null)
     .map(k=>bar(k, p.person[k], p.person[k]*5)).join('');
   const flags = (p.flags||[]).length
     ? `<div class="note" style="border-left:3px solid var(--s2);padding-left:12px;margin-bottom:14px">
-         <b>Recruitment cautions:</b> ${p.flags.map(escapeText).join('; ')}.
+         <b>Recruitment preferences:</b> ${p.flags.map(escapeText).join('; ')}.
          These Rosebot thresholds are reasons to review the player alongside his attributes and fit.</div>` : '';
   const roles = Object.entries(p.roles).sort((a,b)=>b[1]-a[1]).slice(0,3)
     .map(([k,v])=>`<div class="att"><span class="n">${k}</span>
       <span class="track"><span class="fill" style="width:${v/20*100}%;background:var(--s2)"></span></span>
       <span class="v">${v.toFixed(1)}</span><span class="r"></span></div>`).join('');
+  const loan = squadLoan(p);
   $('#panel').innerHTML = `
     <div style="display:flex;align-items:start;gap:12px">
-      <div><h1 style="font-size:24px">${p.name || ('uid ' + p.uid)}</h1>
+      <div><h1 style="font-size:24px" class="${loan?.className||''}">${escapeText(p.name || ('uid ' + p.uid))}${loan?` <span class="loan-label">${loan.label}</span>`:''}</h1>
       <div style="color:var(--muted);font-size:12.5px;margin-top:4px">
-        uid ${p.uid} · record at ${p.addr}${p.common_name && p.full_name && p.common_name!==p.full_name ? ' · full name '+p.full_name : ''}</div></div>
+        ${escapeText(p.club)} · uid ${p.uid} · record at ${p.addr}${p.common_name && p.full_name && p.common_name!==p.full_name ? ' · full name '+p.full_name : ''}</div></div>
       <button class="btn ghost" style="margin-left:auto" onclick="document.getElementById('drawer').classList.remove('open')">Close</button>
     </div>
     <div class="tiles" style="margin:18px 0">
       <div class="tile"><div class="k">Current ability</div><div class="v">${p.ca}</div></div>
       <div class="tile"><div class="k">Potential</div><div class="v">${p.pa}</div>
         <div class="s">${Math.max(0,p.pa-p.ca)} points of headroom</div></div>
+      <div class="tile"><div class="k">Potential Meta</div><div class="v">${formatMeta(p.potential_meta?.[p.research?.position])}</div>
+        <div class="s">${p.research?.position?`At full PA · ${p.research.position} · current Meta ${formatMeta(p.research.score)}`:'No eligible position'}</div></div>
       <div class="tile"><div class="k">Age</div><div class="v">${p.age}</div><div class="s">born ${p.dob}</div></div>
       <div class="tile"><div class="k">Reputation</div><div class="v">${fmt(p.rep_current)}</div>
         <div class="s">expected ${fmt(p.rep_expected)} at this ability</div></div>
       <div class="tile"><div class="k">Value</div><div class="v">${money(p.value)}</div>
         <div class="s">stored value in GBP; not a negotiated fee</div></div>
-      <div class="tile"><div class="k">Asking price</div><div class="v">${p.asking_price==null?'Unknown':money(p.asking_price)}</div><div class="s">${p.asking_price==null?'Not yet verified for FM27':'No transfer fee for an unattached player'}</div></div>
+      <div class="tile"><div class="k">Asking price</div><div class="v">${askingPriceText(p.asking_price)}</div></div>
       <div class="tile"><div class="k">Wage</div><div class="v">${p.wage?fmt(p.wage):'—'}</div>
         <div class="s">per week, read from his contract</div></div>
       <div class="tile"><div class="k">Contract until</div><div class="v" style="font-size:20px">${p.expiry||'—'}</div></div>
@@ -1085,17 +1174,18 @@ async function openPlayer(uid){
     <h3 class="grp">Natural-position world ranks</h3>
     <p>Attribute-only Meta; compares men's players established here (15+ familiarity) in this save.</p>
     <table><tbody>${(p.natural_world||[]).map(w=>`<tr>${worldCell(w)}</tr>`).join('')}</tbody></table>
-    <details><summary>Tactical fit and ranks in Rosebot's shape</summary>
-    <p>Mean of both phase scores: attacking familiarity / 20, with a bounded 75–100% factor for a different defensive position. Rosebot estimate; not a Genie Scout rule.</p>
+    <details><summary>IP Meta and ranks in Rosebot's shape</summary>
+    <p>Ranked by IP Meta within the candidate pool. Review both positional familiarities below.</p>
     <table><tbody>${(p.tactical_world||[]).map(w=>`<tr>${worldCell(w)}</tr>`).join('')}</tbody></table></details>
-    <h3 class="grp">Match Lab 13b by established position</h3>${metas}
-    <p>Position-specific attribute index / 100. Tactical fit applies the phase familiarity adjustments.</p>
+    <h3 class="grp">Meta by established position</h3>
+    <p>Potential Meta estimates the score at full PA. Each 10 points of remaining ability adds one level to the weighted attributes, up to 20. Pressure, Important Matches and Determination keep their current levels.</p>
+    ${positionRows(true)||'<p>No established position.</p>'}
+    <details><summary>Other position profiles</summary><p>These scores show attribute quality at each position. Selection eligibility depends on familiarity.</p>${positionRows(false)||'<p>All positions are listed above.</p>'}</details>
+    <p>Best position prefers natural positions, then established outfield positions (15/20 or higher). MC uses the DM proxy.</p><details><summary>Weights and contributions · ${escapeText(p.research?.id||"")}</summary>${contributionTables}</details>
     ${(p.research?.warnings||[]).map(w=>`<p class="note">${escapeText(w)}</p>`).join('')}
 
     <h3 class="grp" style="margin-top:20px">The eight person attributes, read at +760</h3>${person}
-    <div class="note" style="margin:6px 0 18px">Pressure is the one that decides whether he
-      is a target at all: a floor at 8 catches almost all of its effect, and there is
-      nothing to gain above about 12.</div>
+    <div class="note" style="margin:6px 0 18px">Hidden-attribute and development thresholds are recruitment preferences. Pressure contributes to striker, attacking midfield and centre-back Meta.</div>
     <div class="attgrid">${Object.entries(GROUPS).map(([g,keys])=>
       `<div><h3 class="grp">${g}</h3>${keys.filter(k=>k in p.attributes)
         .map(k=>bar(k,p.attributes[k],p.raw[k])).join('')}</div>`).join('')}</div>
@@ -1115,9 +1205,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('#drawer').classLis
 <script src="/scouting.js"></script>
 <script src="/shortlist.js"></script>
 <script src="/staff.js"></script>
+<script src="/coaching.js"></script>
 <script src="/sessions.js"></script>
 <script src="/rival.js"></script>
 <script src="/experiments.js"></script>
+<script src="/squad-board.js"></script>
 <script src="/workspace.js"></script>
 <script src="/tables.js"></script>
 </body>

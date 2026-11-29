@@ -6,6 +6,8 @@ requires-python = ">=3.10"
 dependencies = [
     "psutil",
     "beautifulsoup4",
+    "cryptography",
+    "zstandard",
 ]
 
 [project.scripts]

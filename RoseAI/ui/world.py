@@ -11,16 +11,24 @@ class Rankings:
         self.boards = {}
 
     def board(self, slot, tactical=True, model="matchlab"):
-        key = (tactical, manager.slot_phases(slot), tuple(slot[1:3]) if model == "role" else (), model if tactical else "matchlab")
+        if not tactical:
+            slot = position_slot(manager.slot_phases(slot)[0])
+            model = "matchlab"
+        role = selection.role_profile(slot) if model == "matchlab" else None
+        key = (selection.MINIMUM, selection.MODEL_VERSION, engine.matchlab.PROFILE["id"], tactical,
+               manager.slot_phases(slot), selection.required_foot(slot), selection.preferred_foot(slot),
+               selection.minimum_oop_familiarity(slot),
+               selection.minimum_with_natural_partner(slot),
+               tuple(slot[1:3]) if model == "role" else (), role, slot[13] if role else 0, model)
         if key not in self.boards:
-            pool = [p for p in self.players if p.ca > 0
-                    and manager.attributes_loaded(p)
-                    and selection.eligible(p, slot, model=model if tactical else "matchlab")]
-            score = (lambda p: selection.fit(p, slot, model)) if tactical else (
-                lambda p: engine.meta_score(p, manager.slot_phases(slot)[0]))
-            pool.sort(key=lambda p: (-score(p), -p.ca, p.address))
+            pool = []
+            for p in self.players:
+                score = selection.eligible_fit(p, slot, threshold=None if tactical else 15, model=model)
+                if score is not None:
+                    pool.append((p, score))
+            pool.sort(key=lambda entry: (-entry[1], -entry[0].ca, entry[0].address))
             rows = []
-            for rank, p in enumerate(pool, 1):
+            for rank, (p, score) in enumerate(pool, 1):
                 age = None
                 if p.dob:
                     age = self.today.year - p.dob.year - (
@@ -28,7 +36,7 @@ class Rankings:
                 rows.append({'rank': rank, 'addr': '0x%x' % p.address,
                              'name': p.name or 'Unnamed player (%s)' % p.uid,
                              'club': p.club, 'age': age, 'ca': p.ca, 'pa': p.pa,
-                             'score': round(score(p), 2)})
+                             'score': score})
             self.boards[key] = (rows, {r['addr']: r for r in rows})
         return self.boards[key]
 
@@ -39,18 +47,19 @@ class Rankings:
             return None
         rank = entry['rank']
         comparison = rows[1] if rank == 1 and len(rows) > 1 else rows[0] if rank > 1 else None
-        return {'rank': rank, 'position': slot[1], 'score': entry['score'], 'population': len(rows),
+        return {'rank': rank, 'position': manager.slot_phases(slot)[0], 'score': entry['score'], 'population': len(rows),
+                **({'slot': slot[0], 'role': slot[1]} if tactical else {}),
                 'comparison': comparison, 'top10': rows[:10],
-                'metric': ('Role fit' if model == 'role' else 'Tactical fit') if tactical else 'Match Lab 13b',
-                'scope': ('Loaded save; attacking familiarity 15+; bounded defensive-transition adjustment'
-                          if tactical else 'Loaded save; familiarity 15+ in this position; attribute score only')}
+                'metric': ('Role fit' if model == 'role' else 'IP Meta') if tactical else 'Position Meta',
+                'scope': (f'Loaded save; IP Meta; minimum familiarity {selection.familiarity_rule(slot)}'
+                          if tactical else f'Loaded save; position minimum {selection.minimum(manager.slot_phases(slot)[0], 15)}/20; attribute score only')}
 
     def natural(self, player):
         position, _ = engine.best_position(player)
         return self.summary(player, position_slot(position), tactical=False) if position else None
 
     def natural_positions(self, player):
-        positions = [pos for pos in engine.ratings.POSITION_WEIGHTS
+        positions = [pos for pos in engine.matchlab.POSITIONS
                      if player.positions.get(pos, 0) == 20]
         return [s for pos in positions
                 if (s := self.summary(player, position_slot(pos), tactical=False))]

@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import career
 
 HERE = Path(__file__).resolve().parent
 
@@ -14,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 def identity(url):
     try:
         with urllib.request.urlopen(url + '/api/app', timeout=2) as response:
-            return json.load(response).get('app') == 'rosebot'
+            identity = json.load(response)
+            return identity.get('app') == 'rosebot' and identity.get('career', 'rangers') == career.PROFILE
     except (OSError, ValueError):
         return False
 
@@ -23,6 +25,8 @@ def main():
     port = int(os.environ.get('ROSE_PORT', '8766'))
     url = f'http://127.0.0.1:{port}'
     data = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'Rosebot'
+    if career.BILLERICAY:
+        data = data / career.PROFILE
     data.mkdir(parents=True, exist_ok=True)
     if not identity(url):
         # Do not mistake another application's listening port for Rosebot.

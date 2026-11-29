@@ -32,6 +32,71 @@ WING = ('AML', 'W', 'WB', ['AML'], 'Winger', 10, 76, 10, 40, ['WBL'])
 
 
 class SelectionTests(unittest.TestCase):
+    def test_billericay_amcr_accepts_a_natural_partner_in_either_phase(self):
+        import json
+        import tactic_config
+        preset = json.loads((tactic_config.DIRECTORY / 'fm27_billericay.json').read_text())
+        slots = {s[0]: s for s in tactic_config.validate(preset)}
+        slot = slots['AMCR']
+        for amc, st, expected in ((5, 20, True), (20, 5, True), (4, 20, False),
+                                  (20, 4, False), (5, 19, False), (19, 5, False),
+                                  (14, 10, True), (18, 13, True), (13, 19, False)):
+            with self.subTest(amc=amc, st=st):
+                p = player(1, {'AMC': amc, 'ST': st})
+                self.assertEqual(selection.eligible(p, slot, threshold=14), expected)
+                self.assertEqual(selection.explain(p, slot, threshold=14)['eligible'], expected)
+        striker = player(1, {'AMC': 5, 'ST': 20})
+        self.assertFalse(selection.eligible(striker, slots['AMCL'], threshold=14))
+        self.assertEqual(selection.assign([striker], [slot], pins={'AMCR': selection.player_key(striker)}), {'AMCR': striker})
+        ranks = world.Rankings([striker], datetime.date(2027, 8, 1))
+        self.assertFalse(ranks.board(slot[:12])[0])
+        self.assertTrue(ranks.board(slot)[0])
+        self.assertEqual(selection.eligible_fit(striker, slot), engine.matchlab.score(striker.raw, 'AMC'))
+        striker.raw = {}
+        self.assertFalse(selection.eligible(striker, slot))
+
+    def test_billericay_foot_rules_apply_to_both_choices_and_pins(self):
+        import json
+        import tactic_config
+        preset = json.loads((tactic_config.DIRECTORY / 'fm27_billericay.json').read_text())
+        shape = tactic_config.validate(preset)
+        rules = {s[0]: selection.required_foot(s) for s in shape if selection.required_foot(s)}
+        self.assertEqual(rules, {'WBL': 'left', 'DCR': 'right', 'AMR': 'right'})
+        for slot in (s for s in shape if s[0] in rules):
+            foot = rules[slot[0]]
+            left, right = (100, 50) if foot == 'left' else (50, 100)
+            pool = [player(i, {pos: 20 for pos in selection.phases(slot)}) for i in range(1, 5)]
+            for p, (l, r) in zip(pool, [(right, left), (left, right), (100, 100), (100, 0)]):
+                p.raw.update(LeftFoot=l, RightFoot=r)
+            chart, used = manager.depth_chart(pool, shape=[slot])
+            self.assertEqual(used, {pool[1].address, pool[2].address})
+            self.assertEqual(len(chart[slot[0]]), 2)
+            for p in pool:
+                self.assertEqual(selection.explain(p, slot)['eligible'], p.address in used)
+            with self.assertRaisesRegex(ValueError, foot + '-footed'):
+                selection.assign(pool, [slot], pins={slot[0]: selection.player_key(pool[0])})
+            ranks = world.Rankings(pool, datetime.date(2027, 6, 1))
+            self.assertEqual(len(ranks.board(slot)[0]), 2)
+            self.assertEqual(len(ranks.board(slot[:10])[0]), 4)
+
+    def test_billericay_dcr_requires_dr_for_both_choices_and_pins(self):
+        import json
+        import tactic_config
+        preset = json.loads((tactic_config.DIRECTORY / 'fm27_billericay.json').read_text())
+        slot = next(s for s in tactic_config.validate(preset) if s[0] == 'DCR')
+        pool = [player(n, {'DC': 20, 'DR': fam}) for n, fam in enumerate((0, 9, 10, 20), 1)]
+        del pool[0].positions['DR']
+        chart, used = manager.depth_chart(pool, shape=[slot])
+        self.assertEqual(used, {3, 4})
+        self.assertEqual(len(chart['DCR']), 2)
+        for p in pool:
+            self.assertEqual(selection.explain(p, slot)['eligible'], p.address in used)
+        with self.assertRaisesRegex(ValueError, 'DR is 9/20'):
+            selection.assign(pool, [slot], pins={'DCR': selection.player_key(pool[1])})
+        ranks = world.Rankings(pool, datetime.date(2027, 6, 1))
+        self.assertEqual(len(ranks.board(slot[:11])[0]), 4)
+        self.assertEqual(len(ranks.board(slot)[0]), 2)
+
     def test_exact_assignment_matches_exhaustive_optimum(self):
         rng = random.Random(17)
         for n in range(1, 5):
@@ -45,6 +110,44 @@ class SelectionTests(unittest.TestCase):
     def test_assignment_beats_greedy(self):
         self.assertEqual(selection.maximum_assignment([[100, 99], [98, 0]]), [1, 0])
 
+    def test_rangers_shadow_striker_ties_and_full_precision(self):
+        import json
+        import tactic_config
+        preset = json.loads((tactic_config.DIRECTORY / 'fm27_rangers.json').read_text())
+        slots = {s[0]: s for s in tactic_config.validate(preset)}
+        ss, left = slots['AMC'], slots['AMCL']
+        a, b = [player(n, {'AMC': 20, 'ST': fam}) for n, fam in ((1, 20), (2, 10))]
+        # The two midfield roles use the same profile. Swapping them keeps total IP Meta.
+        a.raw['Pace'] = 50
+        self.assertGreater(selection.fit(b, ss), selection.fit(a, ss))
+        self.assertEqual(selection.assign([a, b], [left, ss]), {'AMCL': b, 'AMC': a})
+        b.positions['ST'] = 20
+        self.assertIs(selection.assign([a, b], [left, ss])['AMC'], b)
+        self.assertIs(selection.assign([a, b], [left, ss], pins={'AMCL': selection.player_key(b)})['AMC'], a)
+        report = selection.explain(b, ss)
+        self.assertEqual(report['phases'][1]['striker_meta'], engine.meta_score(b, 'ST'))
+        self.assertNotIn('striker_meta', selection.explain(b, left)['phases'][1])
+        a.raw['Pace'] = b.raw['Pace'] - 1e-11
+        b.positions['ST'] = 10
+        self.assertEqual(format(selection.fit(a, ss), '.1f'), format(selection.fit(b, ss), '.1f'))
+        self.assertIs(selection.assign([a, b], [ss])['AMC'], b)
+
+    def test_rangers_uses_its_own_phase_changes_and_foot_rules(self):
+        import json
+        import tactic_config
+        preset = json.loads((tactic_config.DIRECTORY / 'fm27_rangers.json').read_text())
+        slots = {s[0]: s for s in tactic_config.validate(preset)}
+        self.assertEqual({k: selection.required_foot(s) for k, s in slots.items()
+                          if selection.required_foot(s)}, {'WBL': 'left', 'DCR': 'right'})
+        self.assertEqual({k: selection.phases(s)[1] for k, s in slots.items()
+                          if selection.minimum_oop_familiarity(s)}, {'WBR': 'DR', 'AMC': 'ST'})
+        for key in ('WBR', 'AMC'):
+            ip, oop = selection.phases(slots[key])
+            pool = [player(n, {ip: 20, oop: familiarity}) for n, familiarity in enumerate((9, 10, 12), 1)]
+            chart, used = manager.depth_chart(pool, shape=[slots[key]])
+            self.assertEqual(used, {2, 3})
+            self.assertEqual(len(chart[key]), 2)
+
     def test_winger_not_rejected_for_defensive_movement(self):
         p = player(1)
         report = selection.explain(p, WING)
@@ -52,8 +155,7 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(report['warnings'])
         weak = selection.fit(p, WING)
         p.positions['WBL'] = 20
-        self.assertGreater(selection.fit(p, WING), weak)
-        self.assertGreater(weak, selection.fit(p, WING) * .85)
+        self.assertEqual(selection.fit(p, WING), weak)
         p.positions['AML'] = 1
         self.assertFalse(selection.eligible(p, WING))
 
@@ -88,6 +190,53 @@ class SelectionTests(unittest.TestCase):
         self.assertIs(chart['AML'][1][0], a)
         with self.assertRaises(ValueError):
             manager.depth_chart([a], shape=[WING], controls={'backups': {'AML': selection.player_key(a)}})
+
+    def test_board_scores_all_three_choices_at_the_assigned_position(self):
+        choices = [player(n, {'GK': 20, 'AML': 15}) for n in (1, 2, 3)]
+        for p in choices:
+            p.raw['Reflexes'] = 99
+            p.wage, p.value, p.natural_positions = 100, 500, ['GK']
+        chart = {'AML': [(p, selection.fit(p, WING)) for p in choices[:2]]}
+        slot, = manager.shape_xi([WING], chart, {'AML': (choices[2], 140)}, lambda p: 20)
+        for p, row in zip(choices, slot['choices']):
+            self.assertEqual((row['addr'], row['ca'], row['pa']), (hex(p.address), p.ca, p.pa))
+            self.assertEqual(row['meta'], selection.fit(p, WING))
+            self.assertEqual(row['pitch_potential_meta'], selection.matchlab.potential_score(
+                p.raw, 'AML', p.ca, p.pa))
+            self.assertEqual(row['familiarity'], {'AML': 15, 'WBL': 0})
+            self.assertEqual(row['meta'], selection.matchlab.score(p.raw, 'AML'))
+            self.assertNotEqual(row['meta'], round(engine.best_position(p)[1], 2))
+        empty, = manager.shape_xi([WING], {'AML': []}, {}, lambda p: 20)
+        self.assertEqual(empty['choices'], [None, None, None])
+
+    def test_pitch_potential_meta_projects_role_attributes_and_preserves_preferred_foot(self):
+        slot = ('ST', 'P', 'CF', ['ST'], 'Poacher', 50, 80, 50, 70, ['ST'],
+                None, 0, None, .2, 'left')
+        p = player(1, {'ST': 20})
+        p.raw.update(LeftFoot=90, RightFoot=99, OffTheBall=32)
+        projected_position = selection.matchlab.potential_score(p.raw, 'ST', p.ca, p.pa)
+        projected_role = sum(p.raw[a] + 25 for a in selection.ROLE_ATTRIBUTES['P']) / 7
+        expected = .8 * projected_position + .2 * projected_role - selection.FOOT_PENALTY
+        self.assertAlmostEqual(selection.potential_fit(p, slot), expected)
+        p.pa = p.ca
+        self.assertEqual(selection.potential_fit(p, slot), selection.fit(p, slot))
+        p.pa = 0
+        self.assertIsNone(selection.potential_fit(p, slot))
+        p.pa = 150
+        del p.raw['OffTheBall']
+        self.assertIsNone(selection.potential_fit(p, slot))
+
+    def test_retained_third_keeper_must_qualify_as_a_prospect(self):
+        keepers = [player(n, {'GK': 20}) for n in (1, 2, 3)]
+        slot = manager.ROSE_SHAPE[0]
+        chart = {slot[0]: [(p, 60) for p in keepers]}
+        used = {p.address for p in keepers}
+        def prospect():
+            return manager.prospect_for(slot, keepers, chart, used, lambda p: 20,
+                                        lambda ca, pa, age: pa)[0]
+        self.assertIsNone(prospect())
+        keepers[2].pa = 170
+        self.assertIs(prospect(), keepers[2])
 
     def test_context_isolated_and_restored_after_errors(self):
         barrier = threading.Barrier(2)

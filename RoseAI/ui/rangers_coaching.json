@@ -1,0 +1,275 @@
+{
+  "date": "2027-01-04",
+  "club": "Rangers FC",
+  "manager": "No Marty No Party McCurley",
+  "workload": {
+    "at": "Average",
+    "ac": "Average",
+    "dt": "Average",
+    "dc": "Average",
+    "pt": "Average",
+    "pc": "Average",
+    "gk": "Light",
+    "fit": "Average",
+    "sp": "Light"
+  },
+  "coaches": [
+    {
+      "id": "2002113255",
+      "name": "No Marty No Party McCurley",
+      "job": "Manager",
+      "squad": "First team",
+      "assigned": {
+        "at": 3,
+        "pt": 3,
+        "pc": 2.5
+      },
+      "attributes": {
+        "Attacking": "Good",
+        "Defending": "Good",
+        "Fitness": "Good",
+        "Goalkeeping": "Average",
+        "Possession": "Very Good",
+        "Set pieces": "Good",
+        "Tactical": "Very Good",
+        "Technical": "Good",
+        "Authority": "Very Good",
+        "Determination": "Average",
+        "Motivating": "Very Good"
+      }
+    },
+    {
+      "id": "2016055",
+      "name": "Paul Sheerin",
+      "job": "Assistant manager",
+      "squad": "First team",
+      "assigned": {
+        "at": 2.5,
+        "ac": 2.5
+      },
+      "attributes": {
+        "Attacking": "Average",
+        "Defending": "Competent",
+        "Fitness": "Competent",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Average",
+        "Set pieces": "Unsuited",
+        "Tactical": "Average",
+        "Technical": "Good",
+        "Authority": "Average",
+        "Determination": "Very Good",
+        "Motivating": "Average",
+        "Tactical knowledge": "Average"
+      }
+    },
+    {
+      "id": "67052705",
+      "name": "Pepe Costa",
+      "job": "Assistant manager",
+      "squad": "First team",
+      "assigned": {
+        "dt": 2.5,
+        "dc": 2.5,
+        "pt": 3
+      },
+      "attributes": {
+        "Attacking": "Reasonable",
+        "Defending": "Good",
+        "Fitness": "Reasonable",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Average",
+        "Set pieces": "Reasonable",
+        "Tactical": "Average",
+        "Technical": "Average",
+        "Authority": "Outstanding",
+        "Determination": "Very Good",
+        "Motivating": "Outstanding"
+      }
+    },
+    {
+      "id": "4001087",
+      "name": "Jason Tindall",
+      "job": "Assistant manager",
+      "squad": "First team",
+      "assigned": {
+        "ac": 2.5,
+        "dc": 2.5,
+        "sp": 2.5
+      },
+      "attributes": {
+        "Attacking": "Average",
+        "Defending": "Very Good",
+        "Fitness": "Average",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Good",
+        "Set pieces": "Very Good",
+        "Tactical": "Average",
+        "Technical": "Average",
+        "Authority": "Average",
+        "Determination": "Good",
+        "Motivating": "Very Good"
+      }
+    },
+    {
+      "id": "4900192",
+      "name": "Allan McGregor",
+      "job": "Goalkeeping coach",
+      "squad": "First team",
+      "assigned": {
+        "gk": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "2019034",
+      "name": "Martyn Margetson",
+      "job": "Goalkeeping coach",
+      "squad": "First team",
+      "assigned": {
+        "gk": 4
+      },
+      "attributes": {}
+    },
+    {
+      "id": "2002094117",
+      "name": "Eddie Kennedy",
+      "job": "Set piece coach",
+      "squad": "First team",
+      "assigned": {
+        "sp": 2.5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "5111897",
+      "name": "James Barrow",
+      "job": "Fitness coach",
+      "squad": "First team",
+      "assigned": {
+        "fit": 3.5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "2000303254",
+      "name": "David Pozos",
+      "job": "Fitness coach",
+      "squad": "First team",
+      "assigned": {
+        "fit": 4
+      },
+      "attributes": {}
+    },
+    {
+      "id": "61092387",
+      "name": "Craig Clark",
+      "job": "Coach",
+      "squad": "First team",
+      "assigned": {
+        "at": 2.5,
+        "pc": 2
+      },
+      "attributes": {
+        "Attacking": "Average",
+        "Defending": "Average",
+        "Fitness": "Competent",
+        "Goalkeeping": "Reasonable",
+        "Possession": "Average",
+        "Set pieces": "Reasonable",
+        "Tactical": "Average",
+        "Technical": "Average",
+        "Authority": "Competent",
+        "Determination": "Good",
+        "Motivating": "Competent"
+      }
+    },
+    {
+      "id": "28121272",
+      "name": "Barry Lewtas",
+      "job": "Coach",
+      "squad": "First team",
+      "assigned": {
+        "at": 2.5,
+        "ac": 2.5,
+        "pt": 2.5
+      },
+      "attributes": {
+        "Attacking": "Good",
+        "Defending": "Good",
+        "Fitness": "Competent",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Good",
+        "Set pieces": "Reasonable",
+        "Tactical": "Good",
+        "Technical": "Good",
+        "Authority": "Very Good",
+        "Determination": "Good",
+        "Motivating": "Good"
+      }
+    },
+    {
+      "id": "2015776",
+      "name": "Craig McPherson",
+      "job": "Assistant manager",
+      "squad": "U21",
+      "assigned": {
+        "dt": 3.5
+      },
+      "attributes": {
+        "Attacking": "Reasonable",
+        "Defending": "Very Good",
+        "Fitness": "Average",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Competent",
+        "Set pieces": "Competent",
+        "Tactical": "Average",
+        "Technical": "Average",
+        "Authority": "Average",
+        "Determination": "Very Good",
+        "Motivating": "Competent"
+      }
+    },
+    {
+      "id": "2002094114",
+      "name": "Alex Paterson",
+      "job": "Goalkeeping coach",
+      "squad": "U21",
+      "assigned": {
+        "gk": 1.5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "2002094110",
+      "name": "Steven Gray",
+      "job": "Fitness coach",
+      "squad": "U21",
+      "assigned": {
+        "fit": 1.5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "2002094106",
+      "name": "Rodger McLennan",
+      "job": "Coach",
+      "squad": "U21",
+      "assigned": {
+        "pc": 2
+      },
+      "attributes": {
+        "Attacking": "Competent",
+        "Defending": "Reasonable",
+        "Fitness": "Reasonable",
+        "Goalkeeping": "Unsuited",
+        "Possession": "Reasonable",
+        "Set pieces": "Reasonable",
+        "Tactical": "Reasonable",
+        "Technical": "Reasonable",
+        "Authority": "Average",
+        "Determination": "Competent",
+        "Motivating": "Reasonable"
+      }
+    }
+  ]
+}

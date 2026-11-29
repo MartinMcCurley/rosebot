@@ -83,7 +83,8 @@ OFF_C_EXPIRY = 72        # u32, packed (year << 16) | day_of_year, same as DOB
 OFF_M_FIRST_NAME = 80
 OFF_M_LAST_NAME = 88
 OFF_M_CONTRACT = 168
-OFF_MC_TEAM = 16
+OFF_C_TEAM = 16          # employing team on a db::FULL_CONTRACT
+OFF_MC_TEAM = OFF_C_TEAM
 
 # db::TEAM, 184-byte stride. Reached from the player at +304. Confirmed by RTTI:
 # reading the vtable of that object and resolving it through the
@@ -396,6 +397,17 @@ class Player:
     raw: dict = field(default_factory=dict)         # name -> 1..100
     attributes: dict = field(default_factory=dict)  # name -> 1..20
     gender: "str | None" = None  # men / women; unknown is never assumed men
+    contract_team_addr: int = 0
+    person_shift: int = 0  # additional staff subobject before the shared person fields
+    asking_price: "int | None" = None  # populated only from a verified club-set amount
+
+    @property
+    def unattached(self):
+        return not (self.team_addr or self.contract_addr or self.club)
+
+    @property
+    def club_label(self):
+        return self.club or ('Unattached' if self.unattached else None)
 
     def age(self, as_of: "dt.date | None" = None):
         """FM does not store age; it derives it from the DOB, so we do too.

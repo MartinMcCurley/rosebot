@@ -1,9 +1,39 @@
 """Explicit selection policy and exact assignment, independent of request state."""
 import hashlib
+import json
+import career
 import ratings
 import matchlab
 
-MODEL_VERSION = 'phase-v2'
+MODEL_VERSION = 'ip-meta-2026-11-28-role-foot-v2'
+FOOT_PENALTY = 1
+POLICY_PATH = career.DATA / 'selection-policy.json'
+
+
+def validate_threshold(value):
+    if type(value) is not int or not 1 <= value <= 20:
+        raise ValueError('Minimum outfield familiarity must be a whole number from 1 to 20.')
+    return value
+
+
+def load_threshold():
+    if not POLICY_PATH.exists():
+        return 15
+    return validate_threshold(json.loads(POLICY_PATH.read_text())['minimum'])
+
+
+MINIMUM = load_threshold()
+
+
+def set_threshold(value):
+    global MINIMUM
+    validate_threshold(value)
+    POLICY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    pending = POLICY_PATH.with_suffix('.tmp')
+    pending.write_text(json.dumps({'minimum': value}), encoding='utf8')
+    pending.replace(POLICY_PATH)
+    MINIMUM = value
+
 MODELS = ('grf', 'role', 'matchlab')
 # Rosebot judgement, not FM or Genie Scout coefficients. All weights are public.
 PROFILES = {
@@ -21,6 +51,21 @@ POSITION_PROFILE = {'GK': 'Goalkeeper', 'DC': 'Centre-back', 'DL': 'Wing-back', 
                     'WBL': 'Wing-back', 'WBR': 'Wing-back', 'DM': 'Holding midfielder', 'MC': 'Central midfielder',
                     'ML': 'Winger', 'MR': 'Winger', 'AML': 'Winger', 'AMR': 'Winger', 'AMC': 'Playmaker', 'ST': 'Forward'}
 
+# Attribute membership comes from the four FM role panels supplied on 28 November.
+# The tactic's role_fit_share and equal weighting within each panel are club preferences.
+ROLE_ATTRIBUTES = {
+    'P': ('Composure', 'Concentration', 'Finishing', 'Heading', 'OffTheBall', 'Anticipation', 'Acceleration'),
+    'DLF': ('Strength', 'Composure', 'Finishing', 'OffTheBall', 'FirstTouch', 'Technique'),
+    'DM': ('Teamwork', 'Concentration', 'Tackling', 'Anticipation', 'Positioning'),
+    'DLP': ('Teamwork', 'Composure', 'Passing', 'Vision', 'Decisions', 'FirstTouch', 'Technique'),
+}
+IP_ROLES = {
+    ('ST', 'p'): 'P', ('ST', 'poacher'): 'P',
+    ('ST', 'dlf'): 'DLF', ('ST', 'deep lying forward'): 'DLF',
+    ('DM', 'dm'): 'DM', ('DM', 'defensive midfielder'): 'DM',
+    ('DM', 'dlp'): 'DLP', ('DM', 'deep lying playmaker'): 'DLP',
+}
+
 
 def player_key(p):
     """Addresses change on reload; UID alone is not unique in FM."""
@@ -30,6 +75,45 @@ def player_key(p):
 
 def phases(slot):
     return slot[3][0], slot[9][0] if len(slot) > 9 and slot[9] else slot[3][0]
+
+
+def role_profile(slot):
+    if len(slot) <= 13 or not slot[13]:
+        return None
+    label = slot[1].strip().lower().replace('-', ' ')
+    return IP_ROLES.get((slot[3][0], label))
+
+
+def role_breakdown(raw, slot):
+    role = role_profile(slot)
+    if role is None:
+        return None
+    position_meta = matchlab.score(raw, slot[3][0])
+    attributes = ROLE_ATTRIBUTES[role]
+    levels = [raw.get(a) for a in attributes]
+    role_fit = None
+    if all(matchlab.valid(v) for v in levels):
+        # FM levels have a minimum of 1/20 (5/100). Keep fractional levels.
+        role_fit = sum(max(5, v) for v in levels) / len(levels)
+    share = slot[13]
+    score = None if position_meta is None or role_fit is None else (1 - share) * position_meta + share * role_fit
+    return {'role': role, 'position_meta': position_meta, 'role_fit': role_fit,
+            'role_share': share, 'attributes': attributes, 'score': score}
+
+
+def tactical_score(raw, slot):
+    breakdown = role_breakdown(raw, slot)
+    score = breakdown['score'] if breakdown is not None else matchlab.score(raw, slot[3][0])
+    return score + foot_adjustment(raw, slot) if score is not None else None
+
+
+def potential_fit(p, slot, model='matchlab'):
+    """Full-PA Meta for the current IP assignment, with the same role and foot rules."""
+    if model != 'matchlab':
+        return None
+    attributes = matchlab.WEIGHTS[phases(slot)[0]].keys() | ROLE_ATTRIBUTES.get(role_profile(slot), ())
+    projected = matchlab.projected_attributes(p.raw, p.ca, p.pa, attributes)
+    return tactical_score(projected, slot) if projected is not None else None
 
 
 def profile(position, label):
@@ -53,48 +137,151 @@ def phase_score(p, position, label, model='matchlab'):
     return sum(p.raw[a] * w for a, w in terms.items()) / sum(terms.values()) * (1 if position == 'GK' else 1.2)
 
 
-def eligible(p, slot, threshold=15, model='matchlab'):
+def minimum(position, threshold=None):
+    return 20 if position == 'GK' else MINIMUM if threshold is None else threshold
+
+
+def required_foot(slot):
+    return slot[10] if len(slot) > 10 else None
+
+
+def preferred_foot(slot):
+    return slot[14] if len(slot) > 14 else None
+
+
+def foot_rule(slot):
+    if foot := required_foot(slot):
+        return f'Requires a {foot}-footed player.'
+    if foot := preferred_foot(slot):
+        return f'Prefers a {foot}-footed player. A weaker or unverified {foot} foot costs {FOOT_PENALTY} point of slot fit.'
+    return None
+
+
+def matches_foot(raw, foot):
+    left, right = raw.get('LeftFoot'), raw.get('RightFoot')
+    if not (matchlab.valid(left) and matchlab.valid(right)):
+        return None
+    return left >= right if foot == 'left' else right >= left
+
+
+def foot_adjustment(raw, slot):
+    foot = preferred_foot(slot)
+    return -FOOT_PENALTY if foot and matches_foot(raw, foot) is not True else 0
+
+
+def minimum_oop_familiarity(slot):
+    return slot[11] if len(slot) > 11 else 0
+
+
+def minimum_with_natural_partner(slot):
+    return slot[12] if len(slot) > 12 else None
+
+
+def familiarity_minima(slot, ip, op, ip_fam, op_fam, threshold):
+    ip_min = minimum(ip, threshold)
+    op_min = minimum_oop_familiarity(slot)
+    partner_min = minimum_with_natural_partner(slot)
+    if partner_min is not None and ip != op:
+        if op_fam == 20:
+            ip_min = min(ip_min, partner_min)
+        if ip_fam == 20:
+            op_min = min(op_min, partner_min)
+    return ip_min, op_min
+
+
+def familiarity_rule(slot, threshold=None):
     ip, op = phases(slot)
-    return (p.positions.get(ip, 0) >= threshold and
-            all(phase_score(p, pos, label, model) is not None for pos, label in ((ip, slot[1]), (op, slot[2]))))
+    rule = f'{ip} {minimum(ip, threshold)}/20'
+    if oop_min := minimum_oop_familiarity(slot):
+        rule += f' and {op} {oop_min}/20'
+    if ip != op and (partner_min := minimum_with_natural_partner(slot)):
+        rule += f', or 20/20 in either position and at least {partner_min}/20 in the other'
+    return rule
+
+
+def raw_foot_issue(raw, slot):
+    foot = required_foot(slot)
+    if foot is None:
+        return None
+    match = matches_foot(raw, foot)
+    if match is None:
+        return f'{slot[0]} requires a {foot}-footed player. Foot ratings are incomplete.'
+    if not match:
+        return f'{slot[0]} requires a {foot}-footed player.'
+    return None
+
+
+def foot_issue(p, slot):
+    return raw_foot_issue(p.raw, slot)
+
+
+def eligible_fit(p, slot, threshold=None, model='matchlab'):
+    ip, op = phases(slot)
+    ip_fam, op_fam = p.positions.get(ip, 0), p.positions.get(op, 0)
+    ip_min, op_min = familiarity_minima(slot, ip, op, ip_fam, op_fam, threshold)
+    if ip_fam >= ip_min and op_fam >= op_min and not foot_issue(p, slot):
+        return fit(p, slot, model)
+    return None
+
+
+def eligible(p, slot, threshold=None, model='matchlab'):
+    return eligible_fit(p, slot, threshold, model) is not None
 
 
 def fit(p, slot, model='matchlab'):
-    ip, op = phases(slot)
-    a, b = phase_score(p, ip, slot[1], model), phase_score(p, op, slot[2], model)
-    if a is None or b is None:
-        return 0.0
-    ip_factor = ratings.familiarity_factor(p.positions.get(ip, 0))
-    # A defensive movement is not a second natural-position requirement.
-    # Same-position phases retain the original familiarity multiplier.
-    op_factor = ip_factor if ip == op else .75 + .25 * ratings.familiarity_factor(p.positions.get(op, 0))
-    return (a * ip_factor + b * op_factor) / 2
-
-
-def explain(p, slot, model='matchlab', threshold=15):
-    ip, op = phases(slot)
-    details = []
-    for i, (pos, label) in enumerate(((ip, slot[1]), (op, slot[2]))):
-        score = phase_score(p, pos, label, model)
-        fam = p.positions.get(pos, 0)
-        factor = ratings.familiarity_factor(fam) if i == 0 or ip == op else .75 + .25 * ratings.familiarity_factor(fam)
-        details.append({'position': pos, 'role': label, 'attribute_score': round(score, 2) if score is not None else None,
-                        'familiarity': fam, 'factor': round(factor, 4),
-                        'adjusted': round(score * factor, 2) if score is not None else None,
-                        'profile': ('ratings.grf' if model == 'grf' else
-                                    'Match Lab 13b: ' + matchlab.POSITIONS[pos] if model == 'matchlab'
-                                    else profile(pos, label))})
-    reasons, warnings = [], []
-    if p.positions.get(ip, 0) < threshold:
-        reasons.append(f'{ip} familiarity {p.positions.get(ip, 0)}/20 is below {threshold}/20.')
-    if any(d['attribute_score'] is None for d in details):
-        reasons.append('Required attributes are missing; no score is invented.')
-    if ip != op and p.positions.get(op, 0) < 15:
-        warnings.append(f'Defensive phase: {op} familiarity {p.positions.get(op, 0)}/20. Review positioning, tackling and work rate in FM.')
     if model == 'matchlab':
-        warnings.extend(dict.fromkeys(w for pos in (ip, op) for w in matchlab.warnings(p.raw, pos)))
+        return tactical_score(p.raw, slot)
+    ip, _ = phases(slot)
+    score = phase_score(p, ip, slot[1], model)
+    return score + foot_adjustment(p.raw, slot) if score is not None else None
+
+
+def shadow_striker(slot, model='matchlab'):
+    return (model == 'matchlab' and phases(slot) == ('AMC', 'ST')
+            and slot[1].lower() in ('ss', 'shadow striker'))
+
+
+def assignments(p, slot, model='matchlab'):
+    ip, op = phases(slot)
+    details = [{'position': pos, 'role': role, 'familiarity': p.positions.get(pos, 0),
+             'profile': matchlab.POSITIONS[pos] if model == 'matchlab' else profile(pos, role) if model == 'role' else model}
+            for pos, role in ((ip, slot[1]), (op, slot[2]))]
+    if shadow_striker(slot, model):
+        details[1]['striker_meta'] = matchlab.score(p.raw, 'ST')
+    return details
+
+
+def explain(p, slot, model='matchlab', threshold=None):
+    ip, op = phases(slot)
+    breakdown = role_breakdown(p.raw, slot) if model == 'matchlab' else None
+    value = breakdown['score'] if breakdown is not None else phase_score(p, ip, slot[1], model)
+    adjustment = foot_adjustment(p.raw, slot)
+    if value is not None:
+        value += adjustment
+    details = assignments(p, slot, model)
+    required, oop_min = familiarity_minima(slot, ip, op, details[0]['familiarity'], details[1]['familiarity'], threshold)
+    reasons = []
+    if details[0]['familiarity'] < required:
+        reasons.append(f'{ip} familiarity {details[0]["familiarity"]}/20 is below the selection minimum of {required}/20.')
+    if value is None:
+        reasons.append('Required IP attributes are missing or invalid.')
+    if issue := foot_issue(p, slot):
+        reasons.append(issue)
+    warnings = []
+    if adjustment:
+        foot = preferred_foot(slot)
+        reason = (f'The {foot} foot is weaker' if matches_foot(p.raw, foot) is False
+                  else 'Foot ratings are incomplete')
+        warnings.append(f'{reason}. Slot fit is reduced by {FOOT_PENALTY} point.')
+    if details[1]['familiarity'] < oop_min:
+        reasons.append(f'OOP familiarity at {op} is {details[1]["familiarity"]}/20. {slot[0]} requires at least {oop_min}/20.')
+    elif ip != op and details[1]['familiarity'] < minimum(op, threshold):
+        warnings.append(f'Review OOP assignment at {op} ({details[1]["familiarity"]}/20).')
+    if model == 'matchlab':
+        warnings.extend(matchlab.warnings(p.raw, ip))
     return {'eligible': not reasons, 'reasons': reasons, 'warnings': warnings, 'phases': details,
-            'fit': round(fit(p, slot, model), 2), 'model': model}
+            'foot_rule': foot_rule(slot), 'foot_adjustment': adjustment,
+            'fit': value, 'model': model, 'minimum': required, 'role_breakdown': breakdown}
 
 
 def maximum_assignment(values):
@@ -105,7 +292,7 @@ def maximum_assignment(values):
     m = len(values[0])
     if m < n or any(len(row) != m for row in values):
         raise ValueError('Assignment needs a rectangular matrix with at least as many columns as rows.')
-    u, v, p, way = [0.] * (n + 1), [0.] * (m + 1), [0] * (m + 1), [0] * (m + 1)
+    u, v, p, way = [0] * (n + 1), [0] * (m + 1), [0] * (m + 1), [0] * (m + 1)
     for i in range(1, n + 1):
         p[0], j0 = i, 0
         mins, used = [float('inf')] * (m + 1), [False] * (m + 1)
@@ -150,14 +337,35 @@ def assign(squad, shape, model='matchlab', pins=None, excluded=()):
         if key in excluded or key in claimed:
             raise ValueError('A pinned player cannot be unavailable or pinned twice in the same selection.')
         if not eligible(p, slots[sid], model=model):
-            raise ValueError(f'{p.name} does not meet the attacking-position or attribute requirements for {sid}.')
+            reason = ' '.join(explain(p, slots[sid], model)['reasons'])
+            raise ValueError(f'{p.name} cannot be pinned at {sid}. {reason}')
         result[sid] = p
         claimed.add(key)
     remaining = [s for s in shape if s[0] not in result]
     pool = sorted((p for p in squad if player_key(p) not in excluded | claimed), key=lambda p: (-p.ca, p.address))
     # Fill as many slots as possible, then maximise total fit. Dummy columns leave holes.
-    values = [[10000 + fit(p, s, model) if eligible(p, s, model=model) else -1000000 for p in pool]
-              + [0.] * len(remaining) for s in remaining]
+    scores = [[eligible_fit(p, s, model=model) for p in pool] for s in remaining]
+    # Float denominators are powers of two. A common denominator preserves every
+    # score bit, including differences smaller than the displayed tenth of a point.
+    scale = max((v.as_integer_ratio()[1] for row in scores for v in row if v is not None), default=1)
+    ss_slots = {s[0] for s in remaining if shadow_striker(s, model)}
+    preferences = [(p.positions.get('ST', 0), matchlab.score(p.raw, 'ST') or -1)
+                   for p in pool] if ss_slots else []
+    ranks = {key: i for i, key in enumerate(sorted(set(preferences)), start=1)}
+    # All secondary ranks across the team sum to less than one primary unit.
+    stride = 1 + len(ss_slots) * len(ranks)
+    values = []
+    for slot, row in zip(remaining, scores):
+        weights = []
+        for j, score in enumerate(row):
+            if score is None:
+                weights.append(-1)
+                continue
+            num, den = score.as_integer_ratio()
+            primary = 10000 * scale + num * (scale // den)
+            secondary = ranks[preferences[j]] if slot[0] in ss_slots else 0
+            weights.append(primary * stride + secondary)
+        values.append(weights + [0] * len(remaining))
     for i, (slot, j) in enumerate(zip(remaining, maximum_assignment(values))):
         if j < len(pool) and values[i][j] > 0:
             result[slot[0]] = pool[j]

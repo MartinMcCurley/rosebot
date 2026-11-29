@@ -32,6 +32,7 @@ def connect(path=None):
                 if dt.datetime.fromtimestamp(captured).date().isoformat() == FIRST_DATE:
                     payload = json.loads(data)
                     if payload.get('players'):
+                        payload.setdefault('model_version', 'Historical GRF')
                         payload.update(source='Recorded Rangers snapshot from 11 November 2026', coverage='first team')
                         db.execute('INSERT OR IGNORE INTO session_snapshots VALUES (1, ?, ?, ?)', (stamp, captured, json.dumps(payload)))
                         break
@@ -40,13 +41,17 @@ def connect(path=None):
 
 
 def normalise(p):
-    raw = p.get('attributes', {})
+    raw = p.get('attributes') or {}
     is_staff=p.get('entity')=='staff'
-    pos, meta = (None,None) if is_staff else matchlab.best(raw, p.get('positions', {}))
+    pos, meta = (None,None) if is_staff else matchlab.best(raw, p.get('positions') or {})
     ca, pa = p.get('ca'), p.get('pa')
     ca = ca if isinstance(ca, (int, float)) and 1 <= ca <= 200 else None
     pa = pa if isinstance(pa, (int, float)) and 1 <= pa <= 200 else None
-    return {**p, 'ca': ca, 'pa': pa, 'meta': meta, 'meta_position': pos,
+    original = p.get('model_version') or p.get('model') or 'Unversioned historical snapshot'
+    if original == 'matchlab':
+        original = 'matchlab-13b-gd-v1'
+    return {**p, 'original_model': original, 'historical_meta': p.get('meta') if meta is None else None,
+            'rating_model': matchlab.PROFILE['id'] if meta is not None else original, 'ca': ca, 'pa': pa, 'meta': meta, 'meta_position': pos,
             'meta_positions': {} if is_staff else {pos: matchlab.score(raw, pos) for pos in matchlab.POSITIONS},
             'headroom': max(0, pa-ca) if ca is not None and pa is not None else None,
             'potential_used': 100*ca/pa if ca is not None and pa is not None else None}
@@ -57,8 +62,8 @@ def delta(a, b):
 
 
 def development(current, previous):
-    before = {p['key']: normalise(p) for p in previous.get('players', [])} if previous else {}
-    after = {p['key']: normalise(p) for p in current.get('players', [])} if current else {}
+    before = {p['key']: normalise({'model_version': previous.get('model_version'), **p}) for p in previous.get('players', [])} if previous else {}
+    after = {p['key']: normalise({'model_version': current.get('model_version'), **p}) for p in current.get('players', [])} if current else {}
     rows = []
     for key in dict.fromkeys([*after, *before]):
         p, old = after.get(key), before.get(key)
@@ -95,6 +100,12 @@ def report(selected=None, baseline=None, path=None, club='rangers'):
             data = data.get('celtic')
             if not data:
                 continue
+        # Existing session tables predate per-capture formula identifiers.
+        # Only known RoseBot captures can be dated to a former active model.
+        source = data.get('source', '')
+        if 'model_version' not in data and source.startswith(('Recorded Rangers snapshot', 'Archived live capture', 'Live Rangers read', 'Live Celtic read')):
+            captured_on = dt.datetime.fromtimestamp(data.get('captured', captured)).date()
+            data['model_version'] = 'Historical GRF' if captured_on < dt.date(2026, 11, 15) else 'matchlab-13b-gd-v1'
         endpoints[number] = {'stamp': stamp, 'captured': captured, **data}
         counts[number] = counts.get(number, 0) + 1
     selected = int(selected) if selected is not None else records[-1][0]
@@ -154,9 +165,9 @@ def capture(number, stamp, game_date, players, finish=False, notes=None, path=No
             raise ValueError('This session is no longer active. Reload Sessions.')
         if float(stamp) < active[1]:
             raise ValueError('Update the game read after starting this session.')
-        payload = {'date': game_date, 'players': players, 'source': 'Live Rangers read', 'coverage': 'all club teams'}
+        payload = {'model_version': matchlab.PROFILE['id'], 'date': game_date, 'players': players, 'source': 'Live Rangers read', 'coverage': 'all club teams'}
         if celtic:
-            payload['celtic'] = {'date': game_date, 'players': celtic, 'source': 'Live Celtic read', 'coverage': 'all club teams'}
+            payload['celtic'] = {'model_version': matchlab.PROFILE['id'], 'date': game_date, 'players': celtic, 'source': 'Live Celtic read', 'coverage': 'all club teams'}
         db.execute('INSERT OR IGNORE INTO session_snapshots VALUES (?, ?, ?, ?)', (number, str(stamp), float(stamp), json.dumps(payload)))
         if world is not None or staff is not None:
             import growth

@@ -124,6 +124,31 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(builds.UnsupportedBuild):
             builds.detect_build(lambda a, n: b"", 0)
 
+    def test_2710_requires_exact_fingerprint_and_all_rtti_tables(self):
+        base = 0x7ff000000000
+        profile = builds.FM27_2710
+        self.assertTrue(profile.experimental)
+        for kind in ('stamp', 'size', 'player_vtable', 'manager_vtable', 'tactics_vtable'):
+            with self.subTest(kind=kind):
+                memory, read = image(profile, base)
+                if kind.endswith('_vtable'):
+                    memory[base + getattr(profile, kind) - 8] = b''
+                else:
+                    header = bytearray(memory[base])
+                    struct.pack_into('<I', header, 136 if kind == 'stamp' else 208, 42)
+                    memory[base] = bytes(header)
+                with self.assertRaises(builds.UnsupportedBuild):
+                    builds.detect_build(read, base)
+
+    def test_2710_observed_clock_and_synthetic_next_day(self):
+        base = 0x180000000
+        # First word is observed in the desktop probe; next day is synthetic.
+        for raw, expected in ((0x07ea4b1b, '2026-10-10'), (0x07ea4b1c, '2026-10-11')):
+            def read(address, count):
+                self.assertEqual((address, count), (base + 0x58268e0, 4))
+                return struct.pack('<I', raw)
+            self.assertEqual(str(builds.read_game_date(read, base, builds.FM27_2710)), expected)
+
     def test_shifted_player_layout_rejected(self):
         valid = SimpleNamespace(ca=120, pa=150, dob=datetime.date(2000, 1, 1),
                                 positions={"ST": 20}, raw={"Pace": 75})

@@ -29,8 +29,14 @@ import career
 import sessions
 import growth
 import scouting
+import fm_shortlist
+import fm_pool
+import fm_staff
 import staff
+import coaching
 import experiment_api
+
+STATIC_ROUTES = frozenset(("/", "/index.html", "/workspace.js", "/workspace.css", "/squad-board.js", "/squad-board.css", "/scouting.js", "/shortlist.js", "/staff.js", "/coaching.js", "/coaching.css", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css", "/tables.js", "/sessions.js", "/rival.js"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # FMSuperScout uses 8765; keep the apps on separate ports.
@@ -38,9 +44,18 @@ PORT = int(os.environ.get("ROSE_PORT", "8766"))
 MANAGER_NAME = career.NAME
 ROSE = engine.Rose()
 SCOUTING = scouting.SearchIndex()
+FM_POOL = fm_pool.PlayerPool()
+FM_STAFF = fm_staff.StaffPool()
 GAME_YEAR = 2032          # legacy fallback when no save date is available
 NAMES_DIR = os.path.join(HERE, "..", "..", "names")
+if career.BILLERICAY:
+    NAMES_DIR = str(career.DATA / 'names')
 BOOK = namebook.NameBook(os.path.abspath(NAMES_DIR))
+
+
+def unavailable_in_career(path):
+    return career.BILLERICAY and (path.startswith('/api/lab/') or path in {
+        '/api/rival', '/api/sessions', '/api/staff/coaching'})
 
 
 def find_user_manager(ms):
@@ -52,12 +67,30 @@ def own_team(requested=None):
     return career.team_for(ROSE, manager.managers(ROSE), requested)
 
 
+def search_players(query, *, shortlist=False):
+    members = None
+    if ROSE.rosters is not None and query.get('club', '').strip().casefold() == career.CLUB.casefold():
+        club = ROSE.u64(own_team() + fm26.OFF_T_CLUB)
+        members = ROSE.rosters.club_members(club)
+    pool = FM_POOL.resolve(query['pool'], ROSE.loaded_at) if query.get('pool') else None
+    return SCOUTING.search(ROSE, query, BOOK.get, shortlist=shortlist, club_members=members,
+                           pool=pool)
+
 def followed_players(club_uid):
-    teams = set()
-    for team in {p.team_addr for p in ROSE.players if p.team_addr}:
-        club = ROSE.u64(team + 48)
-        if club and int.from_bytes(ROSE.read_at(club + 12, 4), 'little') == club_uid:
-            teams.add(team)
+    if ROSE.rosters is not None:
+        club = next((addr for addr in ROSE.rosters.club_teams
+                     if int.from_bytes(ROSE.read_at(addr + 12, 4), 'little') == club_uid), None)
+        if club is None:
+            return []
+        members = ROSE.rosters.club_members(club)
+        players = (p for p in ROSE.players if p.address in members)
+    else:
+        teams = set()
+        for team in {p.team_addr for p in ROSE.players if p.team_addr}:
+            club = ROSE.u64(team + 48)
+            if club and int.from_bytes(ROSE.read_at(club + 12, 4), 'little') == club_uid:
+                teams.add(team)
+        players = (p for p in ROSE.players if p.team_addr in teams)
     today = ROSE.today()
     return [{'key': selection.player_key(p), 'uid': p.uid, 'addr': hex(p.address),
              'name': who({'uid': p.uid, 'name': p.name}), 'club': 'Rangers' if club_uid == 1570 else 'Celtic',
@@ -65,7 +98,7 @@ def followed_players(club_uid):
              'ca': p.ca, 'pa': p.pa, 'positions': p.positions, 'attributes': p.raw,
              'wage': p.wage, 'value': p.value,
              'expiry': str(p.contract_expiry) if p.contract_expiry else None}
-            for p in ROSE.players if p.team_addr in teams]
+            for p in players]
 
 
 def club_rows(limit=400, min_players=16):
@@ -157,7 +190,7 @@ def advice():
     # age-capped: telling you the world's best 32-year-old is not advice, it is
     # a fact you already have and cannot act on.
     now = sorted([r for r in rows if r["ca"] >= 145 and r["surplus_now"] > 3
-                  and r["meta"] >= 55 and r["age"] <= 29],
+                  and r["meta"] is not None and r["meta"] >= 55 and r["age"] <= 29],
                  key=lambda r: -r["surplus_now"])[:4]
     for r in now:
         out.append(card("sign now", r,
@@ -199,7 +232,7 @@ def advice():
     # 350k a week is free to sign and ruinous to keep, which is not a bargain.
     exp = sorted([r for r in rows if r["years_left"] is not None
                   and r["years_left"] <= 1.0 and r["ca"] >= 135
-                  and r["meta"] >= 55 and r["age"] <= 30
+                  and r["meta"] is not None and r["meta"] >= 55 and r["age"] <= 30
                   and r["per_1k"] is not None],
                  key=lambda r: -r["per_1k"])[:4]
     for r in exp:
@@ -221,9 +254,9 @@ def advice():
         "body": ("Fact, read from memory: ability, potential, reputation, age, wage, "
                  "contract expiry, transfer value, and all 54 visible attributes plus "
                  "all 13 hidden ones. Opinion, and worth arguing with: the meta weights. "
-                 "They come from FM Match Lab Study 13b. Meta is its position-specific "
+                 "They come from the pooled community profiles. Meta is its position-specific "
                  "weighted attribute index on a 0–100 scale. "
-                 "Tactical fit separately applies Rosebot's estimated familiarity penalty. "
+                 "Selection uses the IP position. Familiarity is shown separately. "
                  "It is a model, not an exact copy of Genie Scout or the match engine. "
                  "World ranks cover eligible men's players with readable attributes in this "
                  "loaded save. Each position uses its research profile; "
@@ -265,6 +298,71 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        endpoint = urlparse(self.path).path
+        if unavailable_in_career(endpoint):
+            return self._send({'error': 'This view belongs to the Rangers career.'}, 404)
+        if endpoint in ('/api/selection-policy', '/api/snapshot-meta'):
+            origin = self.headers.get('Origin')
+            if origin and origin != 'http://' + self.headers.get('Host', ''):
+                return self._send({'error': 'Same-origin request required.'}, 403)
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                if not 0 < length <= 2_000_000:
+                    raise ValueError('Invalid request size.')
+                data = json.loads(self.rfile.read(length))
+                if endpoint == '/api/selection-policy':
+                    with ROSE.lock:
+                        selection.set_threshold(data['minimum'])
+                    return self._send({'minimum': selection.MINIMUM})
+                shape = []
+                if isinstance(data, dict):
+                    document = data.get('tactic')
+                    if document is not None:
+                        shape = tactic_config.validate(document)
+                    data = data['players']
+                if not isinstance(data, list) or len(data) > 500:
+                    raise ValueError('Expected up to 500 player snapshots.')
+                rows = []
+                for item in data:
+                    raw, positions = item['raw'], item['positions']
+                    if not isinstance(raw, dict) or not isinstance(positions, dict):
+                        raise ValueError('Invalid snapshot.')
+                    pos, score = matchlab.best(raw, positions)
+                    foot_issues = {s[0]: reason for s in shape if (reason := selection.raw_foot_issue(raw, s))}
+                    rows.append({'position': pos, 'meta': score,
+                                 'potential_meta': matchlab.potential_score(raw, pos, item.get('ca'), item.get('pa')) if pos else None,
+                                 'slot_scores': {s[0]: None if s[0] in foot_issues else selection.tactical_score(raw, s)
+                                                 for s in shape},
+                                 'slot_foot_issues': foot_issues,
+                                 'scores': {p: matchlab.score(raw, p) for p in matchlab.POSITIONS}})
+                return self._send({'id': matchlab.PROFILE['id'], 'rows': rows})
+            except (ValueError, TypeError, KeyError, OSError) as exc:
+                return self._send({'error': str(exc)}, 400)
+        if endpoint in ('/api/players/shortlist', '/api/players/fm-list', '/api/staff/fm-list'):
+            origin = self.headers.get('Origin')
+            if origin and origin != 'http://' + self.headers.get('Host', ''):
+                return self._send({'error': 'Same-origin request required.'}, 403)
+            query = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            try:
+                with ROSE.lock:
+                    if endpoint.endswith('/fm-list'):
+                        if not ROSE.players:
+                            raise ValueError('Read your FM27 save in Rosebot first.')
+                        if ROSE.build.clock_rva and engine.builds.read_game_date(
+                                ROSE.read_at, ROSE.module_base, ROSE.build) != ROSE.game_date:
+                            if not ROSE.refresh():
+                                raise ValueError(ROSE.error or 'Read the game again.')
+                        pool = FM_STAFF if endpoint == '/api/staff/fm-list' else FM_POOL
+                        return self._send(pool.load(ROSE, own_team()))
+                    if not ROSE.players or not ROSE.build or not ROSE.build.name.startswith('FM27'):
+                        raise ValueError('Read an FM27 save before exporting a shortlist.')
+                    if query.pop('snapshot', '') != str(ROSE.loaded_at):
+                        return self._send({'error': 'The game data changed. Apply your filters again.'}, 409)
+                    ids = search_players(query, shortlist=True)
+                    game_date = ROSE.today()
+                return self._send(fm_shortlist.save(ids, game_date))
+            except (ValueError, TypeError, OSError, RuntimeError) as error:
+                return self._send({'error': str(error)}, 400)
         if urlparse(self.path).path == '/api/sessions':
             origin = self.headers.get('Origin')
             if origin and origin != 'http://' + self.headers.get('Host', ''):
@@ -296,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
                             world_players.append({'key':key,'uid':player.uid,'name':player.name or str(player.uid),
                                 'club':player.club or '', 'ca':player.ca,'pa':player.pa,'attributes':player.raw,
                                 'positions':player.positions,'wage':player.wage,'expiry':str(player.contract_expiry) if player.contract_expiry else None})
-                    world_data={'date':str(ROSE.game_date),'captured':ROSE.loaded_at,'players':world_players,
+                    world_data={'model_version':matchlab.PROFILE['id'],'date':str(ROSE.game_date),'captured':ROSE.loaded_at,'players':world_players,
                                 'tracked_keys':list(tracked | {p['key'] for p in world_players}),
                                 'source':'Live world read — PA 145+ and previously tracked players', 'coverage':'PA 145+ world pool'}
                     staff_warning=None
@@ -335,6 +433,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < length <= 32768:
                     raise ValueError("Tactic configuration must be at most 32 KB.")
                 data = json.loads(self.rfile.read(length))
+                if career.BILLERICAY and (not isinstance(data, dict) or data.get('id') != 'fm27_billericay' or
+                        data.get('applies_to') != {'game': 'FM27', 'club_uid': career.CLUB_UID}):
+                    raise ValueError('Choose the Billericay Town tactic.')
                 tactic_config.save(data)
             except (ValueError, OSError) as exc:
                 return self._send({"error": str(exc)}, 400)
@@ -364,10 +465,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            if unavailable_in_career(urlparse(self.path).path):
+                return self._send({'error': 'This view belongs to the Rangers career.'}, 404)
             if urlparse(self.path).path.startswith('/api/lab/'):
                 return self._send(experiment_api.get(urlparse(self.path).path, parse_qs(urlparse(self.path).query)))
             # Readers get one consistent population; status remains available during attach.
-            if urlparse(self.path).path in ('/api/app', '/api/status', '/', '/index.html', '/workspace.js', '/workspace.css', '/scouting.js', '/shortlist.js', '/staff.js', '/filters.js', '/compact.css', '/rosebot.ico', '/sessions.js', '/rival.js', '/tables.js', '/api/sessions'):
+            path = urlparse(self.path).path
+            if path in STATIC_ROUTES or path in ('/api/app', '/api/status', '/api/sessions', '/api/staff/coaching'):
                 return self._get()
             with ROSE.lock:
                 return self._get()
@@ -381,10 +485,15 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         p = u.path
 
-        if p in ("/", "/index.html", "/workspace.js", "/workspace.css", "/scouting.js", "/shortlist.js", "/staff.js", "/filters.js", "/compact.css", "/rosebot.ico", "/experiments.js", "/experiments.css", "/tables.js", "/sessions.js", "/rival.js"):
+        if p in STATIC_ROUTES:
             path = os.path.join(HERE, p.lstrip("/") if p.endswith(('.js', '.css', '.ico')) else "index.html")
             with open(path, "rb") as f:
                 body = f.read()
+            if p in ('/', '/index.html'):
+                profile = {'club': career.CLUB, 'manager': career.NAME, 'id': career.PROFILE,
+                           'defaultTactic': career.DEFAULT_TACTIC}
+                body = body.replace(b'__ROSE_CAREER_JSON__', json.dumps(profile).encode())
+                body = body.replace(b'__ROSE_CLUB__', career.CLUB.encode())
             self.send_response(200)
             self.send_header("Content-Type", "image/x-icon" if p.endswith('.ico') else "text/javascript; charset=utf-8" if p.endswith(".js") else "text/css; charset=utf-8" if p.endswith(".css") else "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -394,6 +503,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == '/api/rival':
             own_team()
             rows = [sessions.normalise(p) for p in followed_players(1569)]
+            for row in rows:
+                row['potential_meta'] = matchlab.potential_score(
+                    row['attributes'], row['meta_position'], row['ca'], row['pa'])
             own = [sessions.normalise(p) for p in followed_players(1570)]
             def summary(players):
                 scores = sorted((p['meta'] for p in players if p['meta'] is not None), reverse=True)[:11]
@@ -411,10 +523,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(sessions.report(q.get('selected', [None])[0], q.get('baseline', [None])[0], club=q.get('club', ['rangers'])[0]))
 
         if p == '/api/app':
-            return self._send({'app': 'rosebot', 'port': PORT})
+            return self._send({'app': 'rosebot', 'port': PORT, 'career': career.PROFILE})
 
         if p == '/api/staff':
+            token = q.get('pool', [None])[0]
+            if career.BILLERICAY and not token:
+                if not FM_STAFF.token or FM_STAFF.snapshot != ROSE.loaded_at:
+                    return self._send({'available': False, 'rows': [], 'total': 0,
+                                       'message': 'Filter Staff Recruitment in FM, then load the list with Ctrl+L.'})
+                token = FM_STAFF.token
+            if token:
+                data = FM_STAFF.resolve(token, ROSE.loaded_at)
+                return self._send({**staff.query(q, ROSE, data), 'pool': token})
             return self._send(staff.query(q, ROSE))
+
+        if p == '/api/staff/coaching':
+            return self._send(coaching.report(q, ROSE.game_date))
 
         if p == "/api/status":
             return self._send({
@@ -425,6 +549,7 @@ class Handler(BaseHTTPRequestHandler):
                 "player_scope": "men", "population": ROSE.population,
                 "module_base": "0x%x" % ROSE.module_base if ROSE.module_base else None,
                 "attributes": fm26.ATTRIBUTES, "positions": fm26.POSITIONS,
+                "meta_positions": list(matchlab.POSITIONS), "meta_model": matchlab.PROFILE["id"],
                 "person_attributes": fm26.PERSON_ATTRIBUTES, "hidden_attributes": sorted(fm26.HIDDEN),
                 "scout_profiles": scouting.recruitment.PROFILES,
                 "phase": ROSE.phase, "phase_pct": ROSE.phase_pct, "busy": ROSE.busy,
@@ -449,8 +574,10 @@ class Handler(BaseHTTPRequestHandler):
                 team = own_team()
             except ValueError as error:
                 return self._send({'count': 0, 'clubs': [], 'message': str(error)})
-            rows = [{'team': hex(team), 'club': 'Rangers', 'manager': career.NAME,
-                     'n': sum(p.team_addr == team for p in ROSE.players)}]
+            senior = ROSE.rosters.team_players.get(team, ()) if ROSE.rosters else None
+            count = (sum(p.address in senior for p in ROSE.players) if senior is not None else
+                     sum(p.team_addr == team for p in ROSE.players))
+            rows = [{'team': hex(team), 'club': career.CLUB, 'manager': career.NAME, 'n': count}]
             return self._send({"count": len(rows), "clubs": rows})
 
         if p == "/api/manager":
@@ -487,7 +614,7 @@ class Handler(BaseHTTPRequestHandler):
             a['game_date'] = str(ROSE.today())
             a['profiles'] = selection.PROFILES
             a['research_profile'] = matchlab.PROFILE
-            a['club'] = 'Rangers'
+            a['club'] = career.CLUB
             return self._send(a)
 
         if p == '/api/plan':
@@ -506,7 +633,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(density())
 
         if p == "/api/players":
-            result = SCOUTING.search(ROSE, {k: v[0] for k, v in q.items()}, BOOK.get)
+            result = search_players({k: v[0] for k, v in q.items()})
+            result['snapshot'] = str(ROSE.loaded_at)
             ranks = world.for_rose(ROSE)
             by_addr = {x.address: x for x in ROSE.players}
             for row in result['rows']:
@@ -574,7 +702,7 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     return self._send({"error": "bad team key"}, 400)
             return self._send({
-                "uid": pl.uid, "key": selection.player_key(pl), "club": pl.club, "name": BOOK.get(pl.uid) or pl.name,
+                "uid": pl.uid, "key": selection.player_key(pl), "club": pl.club_label or "Unknown", "name": BOOK.get(pl.uid) or pl.name,
                 "full_name": pl.full_name, "common_name": pl.common_name,
                 "addr": "0x%x" % pl.address, "ca": pl.ca, "pa": pl.pa,
                 "dob": str(pl.dob), "age": (ROSE.today().year - pl.dob.year -
@@ -582,8 +710,8 @@ class Handler(BaseHTTPRequestHandler):
                 "height": pl.height_cm, "rep_home": pl.reputation_home,
                 "rep_current": pl.reputation_current, "rep_world": pl.reputation_world,
                 "rep_expected": int(ROSE.expected_rep(pl.ca)),
-                "value": (pl.value or None) if pl.team_addr else 0,
-                "asking_price": None if pl.team_addr else 0,
+                "value": 0 if pl.unattached else (pl.value or None),
+                "asking_price": pl.asking_price,
                 "wage": pl.wage, "expiry": str(pl.contract_expiry) if pl.contract_expiry else None,
                 "positions": pl.positions, "attributes": pl.attributes, "raw": pl.raw,
                 "role": role, "role_score": rscore,
@@ -593,7 +721,9 @@ class Handler(BaseHTTPRequestHandler):
                                    if (s := world.for_rose(ROSE).summary(pl, slot, model="matchlab"))],
                 "slot_explanations": [{"slot": slot[0], **selection.explain(pl, slot, "matchlab")} for slot in (detail_shape or [])],
                 "meta": {pos: engine.meta_score(pl, pos)
-                         for pos in engine.ratings.POSITION_WEIGHTS},
+                         for pos in matchlab.POSITIONS},
+                "potential_meta": {pos: matchlab.potential_score(pl.raw, pos, pl.ca, pl.pa)
+                                   for pos in matchlab.POSITIONS},
                 "research": matchlab.describe(pl.raw, pl.positions),
                 "person": {a: pl.attributes.get(a) for a in fm26.PERSON_ATTRIBUTES},
                 "flags": engine.filter_fails(pl),
@@ -603,8 +733,13 @@ class Handler(BaseHTTPRequestHandler):
         self._send({"error": "not found"}, 404)
 
 
+class RoseServer(ThreadingHTTPServer):
+    # Several app windows can request their scripts while the game reader is busy.
+    request_queue_size = 64
+
+
 def main():
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    srv = RoseServer(("127.0.0.1", PORT), Handler)
     url = "http://127.0.0.1:%d/" % PORT
     print("=" * 58)
     print("  Rose-bot is running at %s" % url)

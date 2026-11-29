@@ -1,5 +1,64 @@
 # FM27 compatibility and research
 
+## FM27 27.1.1+2511875 · 24 November 2026
+
+The installed and running Steam game reported PE timestamp `0x6aff57a2` and
+image size `0x1849a000`. All three RTTI checks matched the 27.1.0 profile.
+The existing clock returned 1 June 2027, matching the visible Billericay Town
+save. Attach validated the population and retained 144,106 men's records.
+The managed club UID was 4002011. Switching between phases on the squad board
+retained each slot's two ranked choices. The screenshot supplies the position
+and role in each phase. The live squad supplies the players.
+Live calendar rollover on this patch remains unverified.
+
+### Roster membership
+
+The team pointer on a player record can survive outside the team's squad list.
+In Billericay's 1 June 2027 save, 29 records pointed at the first team. Its
+forward roster contained 12 players, matching the senior count displayed in FM.
+The other two Billericay lists contained eight players and one player.
+Titus Hill-Seekings had a first-team pointer, no contract and no roster entry.
+
+On this build, club +24 holds the vector of teams and team +56 holds the
+vector of player addresses. Rosebot reads both on attach and refresh. The
+Billericay selection pool is the union of the club's lists, including its
+younger players. Across 29,659 team lists in this save, 21 team-linked men's
+records had no roster entry or contract, including the 17 extra Billericay
+records. Some players appear in multiple lists, so the reader checks all
+lists before excluding an unlisted, contractless record. A free agent needs
+no team listing. A player with a contract stays in world search and still
+needs a roster entry to qualify for this club's selection.
+
+## 22 November 2026: 27.1.0+2505117 experimental support
+
+The desktop probe and installed PE both identify fingerprint
+`(0x6af5c68f, 0x18878000)`. RTTI moved to player RVA `0x4e893d8`
+(offset 0), human manager RVA `0x4e21778` (offset 1088), and tactics
+RVA `0x4f199c8` (offset 0). These addresses alone do not validate field layouts.
+The live diagnostic retained 159,683 men's player records, 82 associated with
+Rangers, with no invalid CA/PA. Every one of the 107 players tracked in the
+spreadsheet matched the previous 10 October capture for CA, PA, raw attributes,
+positions, DOB and wages. Four non-contract players had changed heights;
+those heights are not exported to the sheet. Finance reads are consistent with
+the earlier capture (zero transfer budget; wage ceiling 561,985).
+
+Clock RVA `0x58268e0` contained `0x07ea4b1b`, matching the user's displayed
+10 October 2026. It is the only matching candidate in writable, non-executable
+data (`.bss`). The other three date-shaped candidates were executable `.tls`
+bytes and were excluded. This supports an experimental profile, following the
+same limited-validation approach as 2503222. A live day transition has **not**
+been checked; automated next-day tests verify decoding only, not live movement.
+Do not describe this as fully validated production support.
+
+Run `python agent/validate_fm27_2710.py --date YYYY-MM-DD` on the desktop,
+using the date actually displayed in FM and keeping the save paused. This
+isolated diagnostic requires a unique writable, non-executable calendar
+candidate, checks RTTI and the Rangers manager/club, and saves a dated validation
+report and player snapshot in `.rosebot`. It does not register a build profile,
+write to FM, or advance the save. Compare reported fields with FM and verify
+the same calendar address on a second date before promoting the experimental
+profile to fully validated support. The diagnostic never modifies profile registration.
+
 ## 12 November 2026: corrected Rangers phase configuration
 
 The user's screenshot and clarification supersede the earlier same-position
@@ -11,10 +70,10 @@ striker (CFD) occupies the left striker spot. Both wing-backs become full-backs
 labels are BGK in possession and SK out of possession.
 
 `tactics/fm27_rangers.json` now records these position transitions, coordinates
-and labels. GRF tactical fit therefore uses AMC/MC for the outer AM slots,
+and labels. The configured transitions are AMC/MC for the outer AM slots,
 AMC/ST for the central slot, and WBL/DL and WBR/DR for the wide defenders.
 Role labels describe the screenshot; they do not add FM role-specific weights
-to the GRF model. This is user-supplied configuration, not active tactic decoding.
+to Meta. This is user-supplied configuration, not active tactic decoding.
 
 ## 12 November 2026: 27.0.1+2503222
 
@@ -89,7 +148,7 @@ Checked 30 October 2026 on Windows Steam FM27 `27.0.0+2486695`.
   during this upgrade. Unsupported layouts fail before player decoding.
 - The UI engine and live CLI use the selected player address. Manager and tactic
   readers use the same profile. Finance field offsets are separate by build.
-- The existing 968-byte player parser and GRF rating system are retained.
+- The existing 968-byte player parser is retained. The historical GRF reader remains available.
   Parsed population checks reject implausible ability, date and attribute data.
 - Automatic selection falls back to the sole employed human manager when the
   configured manager name does not match. Multiple employed humans are not guessed.
@@ -104,7 +163,7 @@ Checked 30 October 2026 on Windows Steam FM27 `27.0.0+2486695`.
 - Explicit, validated phase configurations live in `tactics/*.json`, scoped to
   game and club UID. Rangers (club 1570) defaults to the observed 3-2-5. The
   **Edit phase positions** dialog changes both phases and persists them locally.
-  GRF scoring is unchanged. Labels do not introduce undocumented role weights.
+  The active scoring formula is documented in [community positional Meta](matchlab_ratings.md). Labels do not introduce undocumented role weights.
 - Reputation values outside 1..10,000 no longer enter the market curve or chart.
   The live population contained 1,248 invalid reputations, including 65,535
   sentinels. These poisoned an early CA bucket and flattened the entire monotonic
@@ -197,7 +256,7 @@ backend for fixtures, histories and other data that live memory does not yet exp
 Run `python -m unittest discover -s agent -p "test_*.py"` (23 passing tests). The build
 tests cover rebasing, both profiles, unknown builds, wrong manager subobjects,
 unreadable headers and shifted player records. The existing rating tests protect
-the user's GRF scoring and eligibility rules.
+the active positional Meta and selection policy.
 
 Additional checks cover time-bit masking, leap-year/date validation, rescan after
 a day change, rejected malformed tactics, club/game scoping and dual-phase wing

@@ -45,7 +45,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(report['next_number'], 2)
         self.assertIsNone(report['active'])
         self.assertEqual(report['rows'][0]['ca'], 100)
-        self.assertAlmostEqual(report['rows'][0]['meta'], 60)
+        self.assertAlmostEqual(report['rows'][0]['meta'], matchlab.score(player()['attributes'], 'MC'))
         self.assertEqual(report['sessions'][0]['played_on'], '2026-11-11')
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('DELETE FROM snapshots')
@@ -90,7 +90,8 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(result['sessions'][0]['captures'], 1)
         self.assertEqual(result['sessions'][1]['notes'], 'Beat Celtic')
         self.assertEqual(result['rows'][0]['deltas']['ca'], 1)
-        self.assertAlmostEqual(result['rows'][0]['meta_development'], 1)
+        self.assertAlmostEqual(result['rows'][0]['meta_development'],
+                               matchlab.score(player(raw=61)['attributes'], 'MC') - matchlab.score(player()['attributes'], 'MC'))
         self.assertTrue(result['coverage_changed'])
         with self.assertRaises(ValueError): sessions.capture(2, 999, '2026-12-03', [player()], path=self.path)
 
@@ -114,15 +115,17 @@ class SessionTests(unittest.TestCase):
 
 
 class CareerTests(unittest.TestCase):
-    def test_only_named_manager_at_rangers_in_fm27(self):
+    def test_only_named_manager_at_the_selected_club_in_fm27(self):
         rose=SimpleNamespace(build=SimpleNamespace(name='FM27 27.0.1'), u64=lambda a: 500,
-                             read_at=lambda a,n: (1570).to_bytes(4,'little'))
+                             read_at=lambda a,n: career.CLUB_UID.to_bytes(4,'little'))
         managers=[{'name':'Gary', 'team':'0x200'}, {'name':'No Marty No Party McCurley','team':'0x100'}]
         self.assertEqual(career.team_for(rose, managers),256)
         with self.assertRaises(ValueError): career.team_for(rose,managers,512)
         with self.assertRaises(ValueError): career.team_for(rose,managers[:1])
-        rose.read_at=lambda a,n: (1569).to_bytes(4,'little')
-        with self.assertRaises(ValueError): career.team_for(rose,managers)
+        for other_club in {1569, 1570, 4002011} - {career.CLUB_UID}:
+            rose.read_at=lambda a,n: other_club.to_bytes(4,'little')
+            with self.assertRaises(ValueError): career.team_for(rose,managers)
+        rose.read_at=lambda a,n: career.CLUB_UID.to_bytes(4,'little')
         rose.build.name='FM26'
         with self.assertRaises(ValueError): career.team_for(rose,managers)
 

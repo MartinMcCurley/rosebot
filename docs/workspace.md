@@ -1,23 +1,23 @@
 # Club workspace
 
-The app separates Overview, Squad & tactics, Recruitment, Shortlist & compare,
-Player search and Changes. These are local planning tools; nothing writes to FM.
+The Rangers home screen brings the formation, depth chart, club roster and club analysis together.
+Use **Club analysis** to jump to budgets, selection warnings, expiring contracts and a filterable
+summary by rated tactical slot. Search and Sessions use community positional Meta. Tactical
+rankings use the active slot’s in-possession score. Celtic has its own tab.
 
 ## Selection
 
-The `phase-v2` policy lives in `RoseAI/ui/selection.py`. Match Lab 13b supplies
-all active attribute scores and selection fit. Tactical fit is the mean of the
-two phase scores:
+Selection starts from each player's in-possession positional Meta. The Rangers 2-4-1-3
+gives the highlighted FM attributes a 20% share for P, DLF, DM and DLP.
+The scoring notes describe the formula and evidence. [Tactical and positional Meta](matchlab_ratings.md)
+Squad selection settings control the outfield familiarity minimum, initially 15/20.
+The goalkeeper minimum is 20/20. The candidate panel lists both actual positions,
+familiarity values and reasons for exclusion or OOP suitability review.
 
-- Attacking factor: attacking-position familiarity / 20.
-- Different defensive position: 0.75 + 0.25 × defensive familiarity / 20.
-- Same position in both phases: the attacking factor for both.
-
-These are explicit Rosebot assumptions, not empirically measured FM penalties.
-Starting players need familiarity 15+ in the attacking position and all attributes
-required by the chosen scoring model. Low familiarity in a different defensive
-position produces a warning. Recruitment may use a stricter attacking threshold.
-The candidate panel reports both phase scores, factors, exclusions and warnings.
+In the Rangers 2-4-1-3, DCL and WBL require the left foot to be at least
+as strong as the right. DCR and WBR require the reverse. Both foot ratings
+must be known. Equal ratings qualify on either side. A slot stays vacant
+when no eligible player is available.
 
 An exact assignment algorithm first maximises filled XI positions, then total fit.
 The candidate order breaks equal-score ties deterministically using CA and address.
@@ -27,7 +27,7 @@ invalid or conflicting decisions report an error rather than silently overriding
 the user's choice. Injuries and suspensions are not automatically detected.
 
 Historical role/GRF implementations remain in source control. The app always
-uses Match Lab 13b and does not expose an alternative model selector.
+uses the community positional model and does not expose an alternative model selector.
 
 Tactics remain explicitly configured. Update phase positions when changing tactics
 in FM. An analysis carries its own shape and model; concurrent requests cannot
@@ -47,7 +47,7 @@ of sale proceeds must be reflected in the entered costs; they are not decoded.
 
 Save candidates, dismiss recommendations with a reason, and compare up to three
 players including squad incumbents. Saved comparisons are dated snapshots. Refresh
-a profile to update it; fit from a different tactic or model is labelled stale.
+a profile to update its attributes. Saved raw attributes are rescored for the current IP position. Incomplete snapshots retain their source label.
 
 ## Martin's Rangers workspace and Celtic watch
 

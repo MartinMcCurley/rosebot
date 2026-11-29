@@ -144,19 +144,22 @@ def snapshot():
         return _cache
 
 
-def query(params, rose):
-    try:
-        data = snapshot()
-    except (OSError, ValueError, TypeError, KeyError) as error:
-        return {'available': False, 'rows': [], 'total': 0,
-                'message': 'Staff snapshot unavailable. Fetch data in FMSuperScout and reload Staff.',
-                'detail': str(error)}
+def query(params, rose, data=None):
+    if data is None:
+        try:
+            data = snapshot()
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            return {'available': False, 'rows': [], 'total': 0,
+                    'message': 'Staff snapshot unavailable. Fetch data in FMSuperScout and reload Staff.',
+                    'detail': str(error)}
     get = lambda key, default='': (params.get(key) or [default])[0]
     page = max(0, int(get('page', '0')))
     team = int(get('team', '0') or '0', 0)
-    counts = Counter(data['players'].get(str(p.uid)) for p in rose.players if p.team_addr == team)
-    counts.pop(None, None)
-    default_club = counts.most_common(1)[0][0] if counts else ''
+    default_club = data.get('default_club', '')
+    if 'players' in data:
+        counts = Counter(data['players'].get(str(p.uid)) for p in rose.players if p.team_addr == team)
+        counts.pop(None, None)
+        default_club = counts.most_common(1)[0][0] if counts else ''
     club = get('club', default_club or '*')
     needle, job = get('search').casefold().strip(), get('job')
     attribute = get('attribute')
@@ -185,6 +188,6 @@ def query(params, rose):
     return {'available': True, 'rows': rows[page * 100:(page + 1) * 100], 'total': len(rows),
             'population': len(data['rows']), 'page': page, 'page_size': 100,
             'clubs': sorted({r['club'] for r in data['rows'] if r['club']}),
-            'jobs': sorted({r['job'] for r in data['rows']}), 'attributes': list(ATTRS.values()),
+            'jobs': sorted({r['job'] for r in data['rows'] if r['job']}), 'attributes': list(ATTRS.values()),
             'default_club': default_club, 'selected_club': club, 'source': data['source'],
             'live_date': live_date, 'date_mismatch': bool(live_date and live_date != data['source']['date'])}

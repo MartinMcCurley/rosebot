@@ -21,6 +21,7 @@ from ctypes import POINTER, Structure, byref, sizeof
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "rose_scanner"))
 import fm26  # noqa: E402
 import builds  # noqa: E402
+import rosters  # noqa: E402
 import weights  # noqa: E402
 import ratings  # noqa: E402
 import matchlab  # noqa: E402
@@ -90,11 +91,8 @@ def find_fm():
 
 
 # ---------------------------------------------------------------- roles
-# LEGACY. These weights are judgement - what a good footballer looks like to a
-# person watching football. They are kept only so the new numbers can be shown
-# against the old ones; nothing ranks on them any more. See weights.py and
-# meta_score() below for what actually decides the team now, and the note on
-# meta_score for why the two disagree so violently.
+# Descriptive role ratings are retained for historical comparisons.
+# Active selection and recruitment quality use matchlab.score.
 ROLES = {
     "Ball-playing CB": {"Tackling": 3, "Marking": 3, "Heading": 3, "JumpingReach": 2,
                         "Strength": 2, "Positioning": 3, "Composure": 2, "Passing": 3,
@@ -141,22 +139,16 @@ def role_score(player, role):
 
 # ------------------------------------------------------- the meta score
 def meta_score(player, position):
-    """Active Match Lab 13b attribute index, on a 0–100 scale."""
-    return matchlab.score(player.raw, position) or 0.0
+    """Attribute quality at the requested position, or None for incomplete data."""
+    return matchlab.score(player.raw, position)
 
 
 def position_fit(player, position):
-    return meta_score(player, position) * ratings.familiarity_factor(
-        player.positions.get(position, 0))
+    return meta_score(player, position)
 
 
 def filter_fails(player):
-    """Which of the hard filters this player misses, as readable reasons.
-
-    These are thresholds rather than gradients, which is why they are not in
-    the weighted sum. Pressure is the sharpest: two thirds of its 27% win-rate
-    effect happens between 1 and 6, so it is a gate, not a slider.
-    """
+    """Flag recruitment preferences on displayed attribute levels."""
     out = []
     for attr, (lo, hi) in weights.FILTERS.items():
         v = player.attributes.get(attr)
@@ -170,19 +162,7 @@ def filter_fails(player):
 
 
 def best_position(player):
-    """Attribute quality at a natural position; established fallback if needed.
-
-    Familiarity chooses the eligible position pool, never discounts Meta.
-    Stable position order breaks equal attribute scores.
-    """
-    pool = [pos for pos in ratings.POSITION_WEIGHTS
-            if player.positions.get(pos, 0) >= 15
-            and matchlab.score(player.raw, pos) is not None]
-    if not pool:
-        return None, 0.0
-    natural = [pos for pos in pool if player.positions.get(pos, 0) == 20]
-    pos = max(natural or pool, key=lambda pos: meta_score(player, pos))
-    return pos, meta_score(player, pos)
+    return matchlab.best(player.raw, player.positions)
 
 
 def best_role(player):
@@ -211,12 +191,14 @@ class Rose:
         self.exe = None
         self.module_base = None
         self.players = []
+        self.rosters = None
         self.population = {"men": 0, "women": 0, "unknown": 0}
         self.loaded_at = None
         self.attached_at = None      # when the last FULL sweep happened
         self.sweep_id = 0            # bumped only by a full attach, not by refresh
         self._addrs = []             # every db::ACTUAL_PLAYER address the sweep found
         self._vtable = 0
+        self._player_staff_addrs = []
         self.last_refresh = None     # what changed the last time we updated
         self.error = None
         self.game_date = None        # the in-game clock, derived at attach
@@ -234,8 +216,10 @@ class Rose:
         with self.lock:
             self.error = None
             self.players = []
+            self.rosters = None
             self.population = {"men": 0, "women": 0, "unknown": 0}
             self._addrs = []
+            self._player_staff_addrs = []
             self.human_managers = []
             self.game_date = None
             self.date_source = "unavailable"
@@ -270,6 +254,9 @@ class Rose:
                     "players": ((base + self.build.player_vtable).to_bytes(8, "little"), 8, None),
                     "managers": ((base + self.build.manager_vtable).to_bytes(8, "little"), 8, None),
                 }
+                if self.build.player_staff_vtable:
+                    needle = (base + self.build.player_staff_vtable).to_bytes(8, 'little')
+                    needles['player_staff'] = (needle, 8, None)
                 found = self._sweep(h, needles, "Scanning the game's memory")
 
                 if not found["players"]:
@@ -278,12 +265,18 @@ class Rose:
                     return False
                 self.phase, self.phase_pct = "Reading player records", 0
                 players = self._parse_players(h, found["players"])
+                self._player_staff_addrs = found.get('player_staff', [])
+                player_staff = self._read_player_staff(h)
+                self._read_names(h, player_staff)
+                self._read_contracts(h, player_staff)
+                self._read_clubs(h, player_staff)
+                players.extend(player_staff)
                 builds.validate_players(players)
                 if not players:
                     self.error = "Found player records but none of them parsed."
                     return False
                 self.pid, self.exe, self.module_base = pid, exe, base
-                self.players = self._men_only(players)
+                self.players = self._snapshot_players(h, players)
                 self._addrs = sorted(found["players"])
                 self._vtable = base + self.build.player_vtable
                 self.loaded_at = time.time()
@@ -398,6 +391,7 @@ class Rose:
                     self.busy = False
                     return self.attach()
 
+                fresh.extend(self._read_player_staff(h))
                 builds.validate_players(fresh)
 
                 # names do not change; carrying them over saves three pointer
@@ -421,7 +415,7 @@ class Rose:
                 self._read_clubs(h, fresh)
 
                 was_date = self.game_date
-                self.players = self._men_only(fresh)
+                self.players = self._snapshot_players(h, fresh)
                 self._addrs = alive
                 self.game_date = self._read_game_date(h, fresh)
                 self.phase, self.phase_pct = "Fitting the market curve", 95
@@ -802,6 +796,33 @@ class Rose:
         self._read_clubs(h, out)
         return out
 
+    def _snapshot_players(self, handle, players):
+        players = self._men_only(players)
+        if self.build.roster_offsets:
+            self.rosters = rosters.Membership.read(
+                lambda addr, size: self._read(handle, addr, size), players, self.build.roster_offsets)
+            retained = self.rosters.retained(players)
+            self.population['unlisted_team_records'] = len(players) - len(retained)
+            return retained
+        self.rosters = None
+        return players
+
+    def _read_player_staff(self, h):
+        """Player/coaches have the same playing fields and a later person subobject."""
+        if not self._player_staff_addrs:
+            return []
+        shift = 896 - 648
+        expected = (self.module_base + self.build.player_staff_vtable).to_bytes(8, 'little')
+        out = []
+        for address in self._player_staff_addrs:
+            data = self._read(h, address, fm26.RECORD_SIZE + shift)
+            if len(data) != fm26.RECORD_SIZE + shift or data[:8] != expected:
+                continue
+            player = fm26.parse_record(data[:648] + data[896:], address, self.build.player_gender_offset)
+            player.person_shift = shift
+            out.append(player)
+        return out
+
     def _men_only(self, players):
         """Scope every consumer before rankings, recruitment or market fitting.
 
@@ -847,7 +868,7 @@ class Rose:
         """Resolve first name and surname for every player, from memory."""
         rd = lambda a, n: self._read(h, a, n)
         for pl in players:
-            base = pl.address
+            base = pl.address + pl.person_shift
             pl.first_name = fm26.read_name(rd, base + fm26.OFF_FIRST_NAME)
             pl.last_name = fm26.read_name(rd, base + fm26.OFF_LAST_NAME)
             pl.common_name = fm26.read_name(rd, base + fm26.OFF_COMMON_NAME)
@@ -879,6 +900,7 @@ class Rose:
             blk = blocks.get(p.contract_addr)
             if blk:
                 p.wage, p.contract_expiry = fm26.decode_contract(blk)
+                p.contract_team_addr = int.from_bytes(blk[fm26.OFF_C_TEAM:fm26.OFF_C_TEAM + 8], 'little')
 
     # ------------------------------------------------- the "market" model
     def _fit_market(self):

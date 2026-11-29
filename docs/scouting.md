@@ -24,17 +24,23 @@ milestone improves the browser over the population it already reads.
   conditions, selects the reference's best natural/established Meta position,
   and ranks matching candidates. Other filters can then narrow replacements.
 
-Match Lab 13b ratings, club analysis, shortlist and player comparison workflows are
+community positional Meta ratings, club analysis, shortlist and player comparison workflows are
 available. No new memory offsets or game writes are introduced.
 Position scores are cached within a reader snapshot and invalidated when the
 population or snapshot timestamp changes after Attach or Update.
 
 Search shows **Value** and **Asking price** by default. Both headers sort the
 whole matching population before pagination, with unknowns last in either direction.
-Value is the stored GBP amount; FM27 has no independently verified asking-price
-field yet, so contracted players show Unknown. The value is never copied into
-asking price. Unattached players show zero transfer fee. The profile uses the
-same distinction.
+Value is the stored transfer value in GBP. Asking price stays blank in Search
+and on the profile whenever a club-set amount cannot be verified. This includes
+unattached players, who have no selling club. The Unattached filter and club
+label require both the team and the employment contract to be absent.
+
+In FM27 27.1.1, Hereford's transfer-listed Aaron Skinner had a stored value of
+£13,662. Recruitment displayed £13,750 and the profile displayed £14K.
+The candidate signed player field at +568 was unset for Skinner and across
+the scanned save. The installed build also distinguishes calculated asking
+prices by interested club. Neither field establishes a guaranteed accepted bid.
 
 Player names open profiles from results, rank comparisons and top tens, saved
 targets, comparison headings, transfer plans, recommendations, tactic candidates,
@@ -52,7 +58,7 @@ Current wages do not predict the contract a player will demand. Affordability
 and similarity do not establish willingness to join.
 
 Similarity is a Rosebot estimate, **not Genie's algorithm**. It uses the positive
-Match Lab 13b coefficients for the selected position, excluding hidden traits and
+community positional Meta coefficients for the selected position, excluding hidden traits and
 feet from the attribute component. Raw 1–100 differences are divided by 99.
 The weighted RMS distance doubles squared penalties for attribute shortfalls.
 The final score is `max(0, 100 × (1 − .70 × attribute_distance − .15 ×
@@ -66,7 +72,7 @@ than a memory address, and reports a missing reference after changing saves.
 
 ## Recruitment workbench expansion
 
-Search uses Match Lab 13b exclusively. Legacy saved searches are migrated away
+Search uses community positional Meta exclusively. Legacy saved searches are migrated away
 from custom/role rating settings. The historical calculation API is retained
 for reproducibility, but those models are not selectable in the app.
 
@@ -80,7 +86,7 @@ moves are assessed together against the club budget.
 
 Recruitment score is a preference model on a 0–100 scale:
 
-- 40% current quality: Match Lab 13b at the selected or best established position.
+- 40% current quality: community positional Meta at the selected or best established position.
 - 20% potential capacity: PA/2, not projected development.
 - 15% age preference: 100 at 18 or younger, decreasing by five per year.
 - 25% cost efficiency: `100 / (1 + commitment / cost_benchmark)`.
@@ -97,7 +103,12 @@ deltas against the first player. Green favours higher attributes except injury
 proneness, dirtiness and controversy, where lower is preferred. Tactical context
 can change which attributes matter; this is not an automatic overall winner.
 
-Shortlists can be exported and imported as versioned **Rosebot JSON snapshots**.
+After applying player filters in **Search**, click **Export all to shortlist** to save
+every matching FM27 player across all pages. In Football Manager, open **Shortlists**
+and load the named `.fmf` from the FM27 shortlists folder in Documents. The export
+includes each FM UID once. Repeated exports get separate filenames.
+
+Saved targets on Rosebot's **Shortlist** tab can also be exported and imported as versioned **Rosebot JSON snapshots**.
 This is not Football Manager `.fmf` interchange. Imports are limited to 500
 players and 2 MB, validate all records before merging, and preserve existing
 targets on identity collisions. Imported addresses and tactical selection scores
@@ -116,7 +127,7 @@ traits, injuries, transfer interest, staff and club facilities. Offset research
 alone is not a completed user-facing feature.
 
 Role-specific potential search, calibrated development probabilities and rates,
-cross-career statistics, scheduled snapshots, FM shortlist interchange,
+cross-career statistics, scheduled snapshots, importing FM shortlists into Rosebot,
 overlays remain future milestones. Existing heuristic
 projections and manual snapshots are not substitutes for those capabilities.
 

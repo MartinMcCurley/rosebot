@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import re
 
+import career
 import tactic
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "tactics"
@@ -18,6 +19,9 @@ def validate(data):
         raise ValueError("Tactic id must contain 1–60 lowercase letters, digits, underscores or hyphens.")
     if not isinstance(name, str) or not name.strip() or len(name) > 100:
         raise ValueError("A tactic needs a name of at most 100 characters.")
+    role_share = data.get("role_fit_share", 0)
+    if type(role_share) not in (int, float) or not 0 <= role_share <= 1:
+        raise ValueError("role_fit_share must be a number between 0 and 1.")
     slots = data.get("slots")
     if not isinstance(slots, list) or len(slots) != 11:
         raise ValueError("A tactic must have exactly eleven slots.")
@@ -29,6 +33,20 @@ def validate(data):
         if not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", sid) or sid in ids:
             raise ValueError("Slot ids must be unique, short letters/numbers.")
         ids.add(sid)
+        foot = slot.get("required_foot")
+        if foot not in (None, "left", "right"):
+            raise ValueError(f"{sid}: required_foot must be left or right.")
+        preferred = slot.get("preferred_foot")
+        if preferred not in (None, "left", "right"):
+            raise ValueError(f"{sid}: preferred_foot must be left or right.")
+        if foot and preferred:
+            raise ValueError(f"{sid}: choose either required_foot or preferred_foot.")
+        oop_min = slot.get("minimum_oop_familiarity")
+        if oop_min is not None and (type(oop_min) is not int or not 1 <= oop_min <= 20):
+            raise ValueError(f"{sid}: minimum_oop_familiarity must be a whole number from 1 to 20.")
+        partner_min = slot.get("minimum_with_natural_partner")
+        if partner_min is not None and (type(partner_min) is not int or not 1 <= partner_min <= 20):
+            raise ValueError(f"{sid}: minimum_with_natural_partner must be a whole number from 1 to 20.")
         phases = []
         for phase in ("ip", "oop"):
             item = slot.get(phase, {})
@@ -46,9 +64,16 @@ def validate(data):
         ip, op = phases
         if (ip["position"] == "GK") != (op["position"] == "GK"):
             raise ValueError("The goalkeeper must stay in goal in both phases.")
+        restrictions = (foot, oop_min) if oop_min is not None else (foot,) if foot else ()
+        if partner_min is not None:
+            restrictions = (foot, oop_min or 0, partner_min)
+        if role_share or preferred:
+            restrictions = (foot, oop_min or 0, partner_min, role_share)
+        if preferred:
+            restrictions += (preferred,)
         shape.append((sid, ip["role"], op["role"], [ip["position"]],
                       tactic.ROLE[ip["position"]], ip["x"], ip["y"],
-                      op["x"], op["y"], [op["position"]]))
+                      op["x"], op["y"], [op["position"]]) + restrictions)
     if sum(s[3] == ["GK"] for s in shape) != 1:
         raise ValueError("Exactly one goalkeeper is required.")
     applies = data.get("applies_to", {})
@@ -75,6 +100,7 @@ def load_for(rose, team):
                                 "usable": True, "count": 11, "keepers": 1, "addr": None})
         except (ValueError, OSError) as exc:
             errors.append(f"{path.name}: {exc}")
+    presets.sort(key=lambda preset: preset["index"] != career.DEFAULT_TACTIC)
     return presets, errors
 
 

@@ -11,6 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "RoseAI/ui"))
 import manager
+import selection
 import tactic_config
 
 
@@ -36,6 +37,44 @@ class TacticConfigurationTests(unittest.TestCase):
         override.start()
         self.addCleanup(override.stop)
 
+    def test_rangers_2413_phase_roles_and_meta_positions(self):
+        path = ROOT / "tactics/fm27_rangers_2413.json"
+        document = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(document["applies_to"], {"game": "FM27", "club_uid": 1570})
+        slots = {slot[0]: slot for slot in tactic_config.validate(document)}
+        # FM position, Meta profile, in-possession role, out-of-possession role.
+        expected = {
+            "GK": ("GK", "GK", "GK", "GK"),
+            "DCL": ("DC", "CB", "BCB", "CB"), "DCR": ("DC", "CB", "BCB", "CB"),
+            "WBL": ("WBL", "FB", "AWB", "WB"), "WBR": ("WBR", "FB", "AWB", "WB"),
+            "DML": ("DM", "DM", "DM", "DM"), "DMR": ("DM", "DM", "DLP", "DM"),
+            "AMC": ("AMC", "AM", "FR", "AM"),
+            "STL": ("ST", "ST", "DLF", "CFD"), "ST": ("ST", "ST", "P", "CFD"),
+            "STR": ("ST", "ST", "DLF", "CFD"),
+        }
+        self.assertEqual(slots.keys(), expected.keys())
+        self.assertEqual({sid: foot for sid, slot in slots.items() if (foot := selection.required_foot(slot))},
+                         {'DCL': 'left', 'DCR': 'right', 'WBL': 'left', 'WBR': 'right'})
+        self.assertFalse(any(selection.preferred_foot(slot) for slot in slots.values()))
+        for sid, (position, profile, ip_role, oop_role) in expected.items():
+            with self.subTest(slot=sid):
+                slot = slots[sid]
+                self.assertEqual(manager.slot_phases(slot), (position, position))
+                self.assertEqual(slot[1:3], (ip_role, oop_role))
+                self.assertEqual(manager.engine.matchlab.POSITIONS[manager.slot_position(slot)], profile)
+
+        markers = {s["id"]: s for s in document["slots"]}
+        for phase in ("ip", "oop"):
+            for line in (("DCL", "DCR"), ("WBL", "DML", "DMR", "WBR"), ("STL", "ST", "STR")):
+                xs = [markers[sid][phase]["x"] for sid in line]
+                self.assertEqual(xs, sorted(set(xs)))
+        for wide, pivot in (("WBL", "DML"), ("WBR", "DMR")):
+            self.assertGreater(markers[wide]["ip"]["y"], markers[pivot]["ip"]["y"])
+            self.assertEqual(markers[wide]["oop"]["y"], markers[pivot]["oop"]["y"])
+        for forward in ("STL", "STR"):
+            self.assertGreater(markers["ST"]["ip"]["y"], markers[forward]["ip"]["y"])
+            self.assertEqual(markers["ST"]["oop"]["y"], markers[forward]["oop"]["y"])
+
     def test_wingers_remain_eligible_with_defensive_phase_warning(self):
         shape = tactic_config.validate(self.doc)
         slot = next(s for s in shape if s[0] == "AML")
@@ -47,7 +86,7 @@ class TacticConfigurationTests(unittest.TestCase):
             weak_fit = manager.slot_fit(player, slot)
             player.positions["WBL"] = 20
             self.assertTrue(manager.slot_eligible(player, slot))
-            self.assertGreater(manager.slot_fit(player, slot), weak_fit)
+            self.assertEqual(manager.slot_fit(player, slot), weak_fit)
 
     def test_rejects_incomplete_ambiguous_and_invalid_phases(self):
         bad = []
@@ -60,6 +99,16 @@ class TacticConfigurationTests(unittest.TestCase):
         for document in bad:
             with self.assertRaises(ValueError):
                 tactic_config.validate(document)
+
+    def test_rejects_invalid_or_simultaneous_foot_rules(self):
+        for rules in ({'preferred_foot': 'both'}, {'preferred_foot': False},
+                      {'preferred_foot': 'left', 'required_foot': 'right'},
+                      {'preferred_foot': 'left', 'required_foot': 'left'}):
+            with self.subTest(rules=rules):
+                doc = copy.deepcopy(self.doc)
+                doc['slots'][1].update(rules)
+                with self.assertRaisesRegex(ValueError, 'preferred_foot'):
+                    tactic_config.validate(doc)
 
     def test_preset_cannot_silently_apply_to_another_club_or_game(self):
         rose = SimpleNamespace(build=SimpleNamespace(name="FM27 test"),

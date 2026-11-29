@@ -1,4 +1,4 @@
-# Legacy PL2.1 reference/export only. Active ratings are in ratings.py and weights/ratings.grf.
+# Legacy PL2.1 reference/export only. Active positional Meta is in matchlab.py.
 """Match-engine attribute weights for FM26: the Premier League 2.1 formula.
 
 SOURCE OF TRUTH, hand-maintained. Since 10 September 2026 Rose-bot rates
@@ -110,17 +110,7 @@ def weights_for(position):
     return dict(GK_WEIGHTS if position == "GK" else PL21_OUTFIELD)
 
 
-# Filters, not weights. A player either clears these or he is not a target.
-# They are gates Rose-bot applies on top of the score, and PL 2.1's own thread
-# argues for the same kind of absolute floor (Professionalism 8 in particular).
-#
-#   Pressure          sharply non-linear; most of the damage is between 1 and 6
-#   InjuryProneness   PL 2.1 already charges for it; this keeps the worst out
-#   Professionalism   a gate on development as well as a weight
-#   Determination     a gate on growth
-#   NaturalFitness    squad-wide floor
-#
-# Values are on the 1-20 displayed scale.
+# Recruitment preferences on displayed levels. Their exact thresholds are club policy.
 FILTERS = {
     "Pressure": (8, None),
     "InjuryProneness": (None, 10),

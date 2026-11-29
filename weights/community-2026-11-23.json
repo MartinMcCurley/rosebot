@@ -1,0 +1,101 @@
+{
+  "id": "composite-2026-11-23-home-isotonic-v1",
+  "linear_id": "composite-2026-11-23-linear-v1",
+  "label": "Community positional Meta · 23 Nov 2026",
+  "source": "https://fm-arena.com/threads/fm27-match-engine-what-we-know-so-far.122/post-614",
+  "method": "16 November pooled coefficients with 22 November outfield home win-rate curves. Goalkeepers use linear attributes.",
+  "limitations": "MC uses the DM proxy. Central and wide attacking midfield share a pooled profile. The combined index has no independent match validation.",
+  "position_profiles": {
+    "GK": "GK",
+    "DC": "CB",
+    "DL": "FB",
+    "DR": "FB",
+    "WBL": "FB",
+    "WBR": "FB",
+    "DM": "DM",
+    "MC": "DM",
+    "ML": "AM",
+    "MR": "AM",
+    "AML": "AM",
+    "AMR": "AM",
+    "AMC": "AM",
+    "ST": "ST"
+  },
+  "profiles": {
+    "ST": {
+      "Pace": 100,
+      "Acceleration": 92,
+      "JumpingReach": 79,
+      "Anticipation": 46,
+      "Stamina": 43,
+      "Finishing": 37,
+      "Balance": 32,
+      "Strength": 30,
+      "Concentration": 23,
+      "ImportantMatches": 22,
+      "Dribbling": 20,
+      "Pressure": 18,
+      "Heading": 14
+    },
+    "AM": {
+      "Pace": 100,
+      "Acceleration": 80,
+      "JumpingReach": 50,
+      "Strength": 49,
+      "Stamina": 45,
+      "Anticipation": 36,
+      "Dribbling": 35,
+      "Finishing": 33,
+      "Concentration": 27,
+      "LongShots": 25,
+      "Pressure": 24,
+      "Balance": 19,
+      "Determination": 18,
+      "Heading": 16
+    },
+    "FB": {
+      "Pace": 100,
+      "Acceleration": 83,
+      "Stamina": 61,
+      "Dribbling": 41,
+      "Anticipation": 34,
+      "JumpingReach": 33,
+      "Concentration": 30,
+      "Strength": 28,
+      "ImportantMatches": 21,
+      "LongShots": 20,
+      "Balance": 19
+    },
+    "DM": {
+      "Acceleration": 100,
+      "Pace": 64,
+      "Stamina": 49,
+      "JumpingReach": 38,
+      "Strength": 33,
+      "Agility": 25,
+      "Anticipation": 24
+    },
+    "CB": {
+      "JumpingReach": 100,
+      "Acceleration": 86,
+      "Pace": 62,
+      "Balance": 34,
+      "Stamina": 33,
+      "Anticipation": 30,
+      "Concentration": 20,
+      "Strength": 20,
+      "WorkRate": 16,
+      "ImportantMatches": 15,
+      "Pressure": 14
+    },
+    "GK": {
+      "Agility": 100,
+      "Reflexes": 91,
+      "AerialReach": 30,
+      "Acceleration": 21,
+      "Concentration": 18,
+      "ImportantMatches": 11,
+      "Anticipation": 10
+    }
+  }
+}

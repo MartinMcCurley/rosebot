@@ -13,7 +13,7 @@ import recruitment
 
 fm26 = engine.fm26
 ATTRIBUTES = tuple(fm26.ATTRIBUTES + fm26.PERSON_ATTRIBUTES)
-SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'value', 'asking_price', 'wage', 'pos', 'world',
+SORTS = {'name', 'club', 'age', 'ca', 'pa', 'headroom', 'meta', 'potential_meta', 'value', 'asking_price', 'wage', 'pos', 'world',
          'expiry', 'similarity', 'scout_rating', 'recruitment_score', 'commitment'} | set(ATTRIBUTES)
 SIMILARITY_NOTE = (
     'Rosebot similarity estimate, not Genie Scout\'s algorithm: 100 means matching '
@@ -84,7 +84,7 @@ class SearchIndex:
         self.stamp = None
         self.scores = {}
 
-    def search(self, rose, query, name_override=lambda uid: None):
+    def search(self, rose, query, name_override=lambda uid: None, *, shortlist=False, club_members=None, pool=None):
         if self.players is not rose.players or self.stamp != rose.loaded_at:
             self.players, self.stamp = rose.players, rose.loaded_at
             self.scores = {}
@@ -92,10 +92,11 @@ class SearchIndex:
         if query.get('sort') == 'world':
             import world
             ranks = world.for_rose(rose)
-        return search(rose.players, rose.today(), query, name_override, self.scores, ranks)
+        return search(rose.players, rose.today(), query, name_override, self.scores, ranks,
+                      shortlist=shortlist, club_members=club_members, pool=pool)
 
 
-def search(players, today, q, name_override=lambda uid: None, scores=None, ranks=None):
+def search(players, today, q, name_override=lambda uid: None, scores=None, ranks=None, *, shortlist=False, club_members=None, pool=None):
     """q contains scalar query-string values. Filter first, paginate last."""
     config = recruitment.settings(q)
     ranges = {field: bounds(q, lower, upper, maximum) for field, lower, upper, maximum in (
@@ -103,6 +104,7 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
         ('pa', 'minpa', 'maxpa', 200), ('headroom', 'mingap', 'maxgap', 200),
         ('value', 'minvalue', 'maxvalue', 1e12), ('wage', 'minwage', 'maxwage', 1e9),
         ('meta', 'minmeta', 'maxmeta', 1000),
+        ('potential_meta', 'minpotentialmeta', 'maxpotentialmeta', 100),
         ('scout_rating', 'minrating', 'maxrating', 100),
         ('recruitment_score', 'minrecruitment', 'maxrecruitment', 100),
         ('commitment', 'mincommitment', 'maxcommitment', 1e12))}
@@ -125,7 +127,7 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
     if len(columns) > 12 or any(a not in ATTRIBUTES for a in columns):
         raise ValueError('Choose up to 12 known attribute columns.')
     pos = q.get('pos', '')
-    if pos and pos not in engine.ratings.POSITION_WEIGHTS:
+    if pos and pos not in engine.matchlab.POSITIONS:
         raise ValueError('Unknown position.')
     sort = q.get('sort', 'meta')
     if sort not in SORTS:
@@ -160,33 +162,54 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
     # The memory reader exposes the abbreviated "Ranger" label in this save.
     if club in ('rangers', 'rangers fc'):
         club = 'ranger'
+
+    def add_potential(row, player):
+        position = row['meta_pos']
+        cache_key = (engine.matchlab.PROFILE['id'], player.address, position, 'potential')
+        if row['meta'] is None:
+            value = None
+        elif scores is not None and cache_key in scores:
+            value = scores[cache_key]
+        else:
+            value = engine.matchlab.potential_score(player.raw, position, player.ca, player.pa)
+            if scores is not None:
+                scores[cache_key] = value
+        row['potential_meta'] = value
+
+    # Ranking and filtering need the whole population. For ordinary browsing
+    # project only the visible page, which can be small relative to the pool.
+    potential_range = ranges['potential_meta']
+    rank_potential = sort == 'potential_meta' or potential_range != (None, None)
     results = []
     for p in players:
+        if pool is not None and p.address not in pool:
+            continue
         if reference is not None and p.address == reference.address:
             continue
         name = name_override(p.uid) or p.name or f'uid {p.uid}'
         if term and not (str(p.uid).startswith(term) or term in name.casefold() or
                          term in (p.full_name or '').casefold()):
             continue
-        if club and club not in (p.club or '').casefold():
+        if club_members is not None and p.address not in club_members:
             continue
-        if pos and p.positions.get(pos, 0) < 15:
+        if club_members is None and club and club not in (p.club_label or '').casefold():
             continue
-        if config['positions'] and not any(p.positions.get(position, 0) >= 15 for position in config['positions']):
+        if pos and p.positions.get(pos, 0) < selection.minimum(pos, 15):
+            continue
+        if config['positions'] and not any(p.positions.get(position, 0) >= selection.minimum(position, 15) for position in config['positions']):
             continue
         age = (today.year - p.dob.year - ((today.month, today.day) < (p.dob.month, p.dob.day))) if p.dob else None
         ca, pa = (p.ca if 1 <= p.ca <= 200 else None), (p.pa if 1 <= p.pa <= 200 else None)
         row = {'addr': hex(p.address), 'address': p.address, 'uid': p.uid, 'key': selection.player_key(p),
-               'name': name, 'club': p.club, 'age': age, 'ca': ca, 'pa': pa,
+               'name': name, 'club': p.club_label, 'age': age, 'ca': ca, 'pa': pa,
                'headroom': max(0, pa-ca) if ca is not None and pa is not None else None,
-               'value': (p.value or None) if p.team_addr else 0, 'wage': p.wage,
-               # FM27 exposes a stored value, not a separately verified asking price.
-               'asking_price': None if p.team_addr else 0,
+               'value': 0 if p.unattached else (p.value or None), 'wage': p.wage,
+               'asking_price': p.asking_price,
                'expiry': str(p.contract_expiry) if p.contract_expiry else None,
                'positions': p.positions, 'pos': '/'.join(p.natural_positions) or '-'}
         if any(not in_range(row[field], limits) for field, limits in ranges.items() if field in row):
             continue
-        if contract == 'free' and p.team_addr or contract == 'contracted' and not p.contract_addr:
+        if contract == 'free' and not p.unattached or contract == 'contracted' and not p.contract_addr:
             continue
         if contract == 'expiring' and not (p.contract_expiry and 0 <= (p.contract_expiry - today).days <= 365):
             continue
@@ -194,7 +217,7 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
             continue
         if any(not in_range(attribute_value(p, a), limits) for a, limits in attr_ranges.items()):
             continue
-        score_key = (p.address, pos)
+        score_key = (engine.matchlab.PROFILE["id"], p.address, pos)
         if scores is not None and score_key in scores:
             mp, score = scores[score_key]
         else:
@@ -210,6 +233,10 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
             row['world'] = rank['rank'] if rank else None
         if not in_range(row['meta'], ranges['meta']):
             continue
+        if rank_potential:
+            add_potential(row, p)
+            if not in_range(row['potential_meta'], potential_range):
+                continue
         row.update(recruitment.evaluate(p, row, config, explain=False))
         if any(not in_range(row[field], ranges[field]) for field in ('scout_rating', 'recruitment_score', 'commitment')):
             continue
@@ -230,11 +257,15 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
     known = sorted((r for r in results if r.get(sort) is not None),
                    key=sort_value, reverse=direction == 'desc')
     results = known + [r for r in results if r.get(sort) is None]
+    if shortlist:
+        return [row['uid'] for row in results]
     total = len(results)
     offset = min(offset, ((total - 1) // limit) * limit) if total else 0
     page = results[offset:offset + limit]
     for row in page:
         player = row.pop('_player')
+        if not rank_potential:
+            add_potential(row, player)
         row['score_breakdown'] = recruitment.evaluate(player, row, config)['score_breakdown']
         row['attributes'] = {a: attribute_value(player, a) for a in columns}
     return {'total': total, 'loaded': len(players), 'offset': offset, 'limit': limit, 'rows': page,

@@ -1,10 +1,10 @@
-"""Ratings from the user's Genie Scout coefficient file.
+"""Historical comparison using the user's Genie Scout coefficient file.
 
 The GRF stores coefficients, not Genie's complete proprietary rating algorithm.
 We use its signed linear sum, normalized against perfect attributes, multiplied
 by the record's Weight/100. Negative coefficients penalize high values. No PL2.1
 interactions are added. A Weight of 120 permits a maximum of 120, not 100.
-Positional familiarity is a separate, explicit Rosebot adjustment.
+The familiarity helper here reproduces older reports. Current Meta uses matchlab.py.
 """
 from pathlib import Path
 import grf

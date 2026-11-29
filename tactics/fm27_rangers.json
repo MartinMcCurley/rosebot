@@ -54,6 +54,7 @@
     },
     {
       "id": "DCR",
+      "required_foot": "right",
       "ip": {
         "x": 70,
         "role": "OCB",
@@ -69,6 +70,7 @@
     },
     {
       "id": "WBL",
+      "required_foot": "left",
       "ip": {
         "x": 10,
         "role": "WB",
@@ -84,6 +86,7 @@
     },
     {
       "id": "WBR",
+      "minimum_oop_familiarity": 10,
       "ip": {
         "x": 90,
         "role": "WB",
@@ -129,6 +132,7 @@
     },
     {
       "id": "AMC",
+      "minimum_oop_familiarity": 10,
       "ip": {
         "x": 50,
         "role": "SS",

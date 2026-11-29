@@ -428,7 +428,7 @@ def rank_tactics(rose, team_addr, squad, score):
                  "fit": None}
         if shape:
             try:
-                entry["fit"] = round(score(shape), 1)
+                entry["fit"] = score(shape)
             except Exception:
                 entry["fit"] = None
         out.append(entry)

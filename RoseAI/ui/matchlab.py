@@ -1,51 +1,151 @@
-"""Versioned Study 13b comparison index, separate from the user's GRF."""
+"""Community positional Meta. Input attributes use the reader's common 1..100 scale."""
 import json
 import math
+from bisect import bisect_right
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parents[2] / 'weights' / 'matchlab-13b.json'
-PROFILE = json.loads(PATH.read_text(encoding='utf-8'))
+DIRECTORY = Path(__file__).resolve().parents[2] / 'weights'
+PROFILE = json.loads((DIRECTORY / 'community-2026-11-23.json').read_text(encoding='utf8'))
+EVIDENCE = json.loads((DIRECTORY / 'harvestgreen-v4-home.json').read_text(encoding='utf8'))
 POSITIONS = PROFILE['position_profiles']
-WEIGHTS = {pos: {a: w for a, w in PROFILE['profiles'][family].items() if w > 0}
-           for pos, family in POSITIONS.items()}
+WEIGHTS = {pos: PROFILE['profiles'][family] for pos, family in POSITIONS.items()}
+LEVELS = EVIDENCE['levels']
+
+
+def isotonic(values, counts):
+    """Pool adjacent violating blocks, retaining their observation weights."""
+    blocks = []
+    for value, count in zip(values, counts, strict=True):
+        blocks.append((value, count, 1))
+        while len(blocks) > 1 and blocks[-2][0] > blocks[-1][0]:
+            right, nr, kr = blocks.pop()
+            left, nl, kl = blocks.pop()
+            blocks.append(((left * nl + right * nr) / (nl + nr), nl + nr, kl + kr))
+    return [mean for mean, _, length in blocks for _ in range(length)]
+
+
+def knots(record):
+    if record['use_curve']:
+        fitted = isotonic(record['home_delta'], EVIDENCE['fitted_level_n'])
+        span = fitted[-1] - fitted[0]
+        if span > 0:
+            return [1 + 19 * ((v - fitted[0]) / span) for v in fitted]
+    return None
+
+
+CURVES = {a: curve for a, r in EVIDENCE['attributes'].items() if (curve := knots(r))}
 
 
 def valid(value):
-    return isinstance(value, (int, float)) and math.isfinite(value) and 1 <= value <= 100
+    return type(value) in (int, float) and math.isfinite(value) and 1 <= value <= 100
 
 
-def score(raw, position):
-    """0-100 attribute index; preserve sub-precision and reject missing data."""
-    terms = WEIGHTS[position]
-    if any(not valid(raw.get(a)) for a in terms):
+def effective(raw_value, curve):
+    x = max(1., raw_value / 5)
+    if not curve:
+        return x
+    i = min(bisect_right(LEVELS, x) - 1, len(LEVELS) - 2)
+    t = (x - LEVELS[i]) / (LEVELS[i + 1] - LEVELS[i])
+    return curve[i] + t * (curve[i + 1] - curve[i])
+
+
+def terms_for(position, linear):
+    for a, w in WEIGHTS[position].items():
+        yield a, w, None if linear or position == 'GK' else CURVES.get(a)
+
+
+# Game records store bytes. Precompute exact evaluations at every byte to avoid
+# fitting/interpolating repeatedly during world rankings. Fractional inputs use
+# the same interpolation directly and are never rounded to a table index.
+def compile_terms(position, linear):
+    return [(a, weight, curve, tuple(weight * effective(v, curve) for v in range(101)))
+            for a, weight, curve in terms_for(position, linear)]
+
+
+TABLES = {(p, linear): compile_terms(p, linear) for p in POSITIONS for linear in (False, True)}
+TOTALS = {p: sum(weights.values()) for p, weights in WEIGHTS.items()}
+
+
+def score(raw, position, *, linear=False):
+    total = 0.
+    for attr, weight, curve, table in TABLES[position, linear]:
+        value = raw.get(attr)
+        if type(value) is int and 1 <= value <= 100:
+            total += table[value]
+        elif valid(value):
+            total += weight * effective(value, curve)
+        else:
+            return None
+    return 5 * total / TOTALS[position]
+
+
+def projected_attributes(raw, ca, pa, attributes):
+    """Apply the full-PA growth scenario to the requested scoring inputs."""
+    if any(type(n) not in (int, float) or not 1 <= n <= 200 for n in (ca, pa)):
         return None
-    return sum(max(5.0, raw[a]) * w for a, w in terms.items()) / sum(terms.values())
+    if pa <= ca:
+        return raw
+    # Ten ability points buy one displayed attribute level in this scenario.
+    # One displayed level spans five raw points. Keep fractional gains for scoring.
+    gain = (pa - ca) / 2
+    projected = raw.copy()
+    for attr in attributes:
+        value = raw.get(attr)
+        if not valid(value):
+            return None
+        projected[attr] = value if attr in ('Determination', 'ImportantMatches', 'Pressure') else min(100, value + gain)
+    return projected
+
+
+def potential_score(raw, position, ca, pa):
+    """Estimate Meta at full PA in the given position under uniform attribute growth."""
+    if position not in WEIGHTS:
+        return None
+    projected = projected_attributes(raw, ca, pa, WEIGHTS[position])
+    return score(projected, position) if projected is not None else None
 
 
 def best(raw, positions):
-    """Prefer natural positions; established positions only if none are scorable."""
-    pool = [(pos, value) for pos in POSITIONS if positions.get(pos, 0) >= 15
-            and (value := score(raw, pos)) is not None]
-    natural = [item for item in pool if positions[item[0]] == 20]
-    return max(natural or pool, key=lambda item: item[1], default=(None, None))
+    """Prefer scorable natural positions, then established outfield positions."""
+    for lower in (20, 15):
+        pool = [(pos, s) for pos in POSITIONS if (positions.get(pos) or 0) >= (20 if pos == 'GK' else lower)
+                and (s := score(raw, pos)) is not None]
+        if pool:
+            return max(pool, key=lambda item: item[1])
+    return None, None
 
 
 def warnings(raw, position):
     result = []
+    if position == 'MC':
+        result.append('MC uses the defensive-midfield proxy.')
     if position != 'GK':
         wr = raw.get('WorkRate')
         if not valid(wr):
-            result.append('Work Rate unknown: the below-9 suitability check is unavailable.')
-        elif max(1, wr / 5) < 9:
-            result.append('Work Rate below 9: review suitability; the linear study weights do not model this floor.')
-    if any(valid(raw.get(a)) and raw[a] / 5 < 9 for a in ('Acceleration', 'Pace') if a in WEIGHTS[position]):
-        result.append('Speed below 9: the linear index may understate the downside in this range.')
+            result.append('Work Rate unavailable for suitability review.')
+        elif wr < 45:
+            result.append('Low Work Rate (below 9). Review suitability for this assignment.')
+    return result
+
+
+def contributions(raw, position):
+    result = []
+    denominator = sum(WEIGHTS[position].values())
+    for attr, weight, curve in terms_for(position, False):
+        value = raw.get(attr)
+        level = max(1., value / 5) if valid(value) else None
+        adjusted = effective(value, curve) if level is not None else None
+        result.append(dict(attribute=attr, level=level, weight=weight, effective=adjusted,
+                           method='Home win-rate curve' if curve else 'Linear',
+                           points=5 * weight * adjusted / denominator if adjusted is not None else None))
     return result
 
 
 def describe(raw, positions):
     pos, value = best(raw, positions)
     return {'id': PROFILE['id'], 'label': PROFILE['label'], 'source': PROFILE['source'],
-            'position': pos, 'score': round(value, 2) if value is not None else None,
-            'scores': {p: round(s, 2) if (s := score(raw, p)) is not None else None for p in POSITIONS},
+            'position': pos, 'score': value, 'families': POSITIONS,
+            'contributions': {f: contributions(raw, p) for f, p in
+                              {family: code for code, family in POSITIONS.items()}.items()},
+            'scores': {p: score(raw, p) for p in POSITIONS},
             'warnings': warnings(raw, pos) if pos else []}

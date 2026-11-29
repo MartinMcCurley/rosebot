@@ -1,6 +1,6 @@
 import sys,pickle,json,pathlib
 sys.path.insert(0,str(pathlib.Path('RoseAI/ui').resolve()))
-import engine,manager,world,ratings
+import engine,manager,world,matchlab
 x=pickle.loads(pathlib.Path('agent/results/ratings_snapshot.pkl').read_bytes())
 ps=x['players']; squad=[p for p in ps if p.team_addr in x['clubteams']]
 ranks=world.Rankings(ps,x['date'])
@@ -13,7 +13,7 @@ for label,sid in groups:
     for p in members:
         w=ranks.summary(p,slot); used.add(p.address)
         age=x['date'].year-p.dob.year-((x['date'].month,x['date'].day)<(p.dob.month,p.dob.day)) if p.dob else None
-        arr.append({'name':p.name,'age':age,'ca':p.ca,'pa':p.pa,'meta':round(engine.best_position(p)[1],2),'fit':round(manager.slot_fit(p,slot),2),'world':ranks.natural(p),'natural_world':ranks.natural_positions(p),'tactical_world':w,'meta_pos':engine.best_position(p)[0],'phase_familiarity':' / '.join('%s %d/20'%(pos,p.positions.get(pos,0)) for pos in manager.slot_phases(slot)),'natural':'/'.join(p.natural_positions),'squad':'First team' if p.team_addr==int(x['manager']['team'],16) else 'Other club squad','wage':p.wage,'asking':manager.asking_price(p),'expiry':str(p.contract_expiry) if p.contract_expiry else '', 'uid':str(p.uid),'addr':hex(p.address)})
+        arr.append({'name':p.name,'age':age,'ca':p.ca,'pa':p.pa,'meta':round(manager.slot_fit(p,slot),2),'fit':round(manager.slot_fit(p,slot),2),'world':ranks.natural(p),'natural_world':ranks.natural_positions(p),'tactical_world':w,'meta_pos':manager.slot_position(slot),'phase_familiarity':' / '.join('%s %d/20'%(pos,p.positions.get(pos,0)) for pos in manager.slot_phases(slot)),'natural':'/'.join(p.natural_positions),'squad':'First team' if p.team_addr==int(x['manager']['team'],16) else 'Other club squad','wage':p.wage,'asking':manager.asking_price(p),'expiry':str(p.contract_expiry) if p.contract_expiry else '', 'uid':str(p.uid),'addr':hex(p.address)})
     sections.append({'label':label,'sid':sid,'players':arr,'population':len(board)})
     tops.append({'label':label,'sid':sid,'rows':board[:10],'population':len(board)})
 unassigned=[]
@@ -21,12 +21,12 @@ for p in squad:
     if p.address not in used:
         age=x['date'].year-p.dob.year-((x['date'].month,x['date'].day)<(p.dob.month,p.dob.day)) if p.dob else None
         unassigned.append({'name':p.name,'age':age,'ca':p.ca,'pa':p.pa,'meta':round(engine.best_position(p)[1],2) if engine.best_position(p)[0] else None,'fit':None,'world':ranks.natural(p),'natural_world':ranks.natural_positions(p),'tactical_world':None,'meta_pos':engine.best_position(p)[0],'phase_familiarity':'','natural':'/'.join(p.natural_positions),'squad':'First team' if p.team_addr==int(x['manager']['team'],16) else 'Other club squad','wage':p.wage,'asking':manager.asking_price(p),'expiry':str(p.contract_expiry) if p.contract_expiry else '', 'uid':str(p.uid),'addr':hex(p.address)})
-sections.append({'label':'Unassigned - no established fit in both phases','sid':'none','players':unassigned,'population':0})
+sections.append({'label':'Unassigned - no eligible IP position','sid':'none','players':unassigned,'population':0})
 tactical_tops=tops; tops=[]
-for pos in ratings.POSITION_WEIGHTS:
+for pos in matchlab.POSITIONS:
     board,_=ranks.board(world.position_slot(pos),tactical=False)
     tops.append({'label':pos,'sid':pos,'rows':board[:10],'population':len(board)})
-data={'date':str(x['date']),'count':len(squad),'total_players':len(ps),'sections':sections,'tops':tops,'tactical_tops':tactical_tops,'manager':x['manager']}
+data={'model_version':engine.matchlab.PROFILE['id'],'date':str(x['date']),'count':len(squad),'total_players':len(ps),'sections':sections,'tops':tops,'tactical_tops':tactical_tops,'manager':x['manager']}
 pathlib.Path('agent/results/ratings_sheet.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
 checks=[]
 for p in ps:

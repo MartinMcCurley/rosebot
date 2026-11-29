@@ -1,0 +1,642 @@
+{
+  "source": "https://pixeldrain.com/u/DKugc2pW",
+  "sha256": "42bda5e03bc298d294e5f912634784bbef56eba543d0c1e3b47e164c974436ae",
+  "sheet": "主场Home",
+  "metric": "home win-rate difference from the common level-12 baseline",
+  "levels": [
+    1,
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "baseline": {
+    "wins": 673,
+    "n": 1710,
+    "cell": "对手强度 Opponent strength!B26"
+  },
+  "fitted_level_n": [
+    1710,
+    1710,
+    1710,
+    1710,
+    1710,
+    1710
+  ],
+  "attributes": {
+    "Pace": {
+      "home_delta": [
+        -0.317544,
+        -0.225146,
+        -0.126316,
+        0.0,
+        0.081871,
+        0.164327
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.481871,
+      "endpoint_ci95_halfwidth": 0.0252,
+      "use_curve": true,
+      "source_rows": [
+        7,
+        121
+      ]
+    },
+    "Acceleration": {
+      "home_delta": [
+        -0.291228,
+        -0.221637,
+        -0.11462,
+        0.0,
+        0.095906,
+        0.180702
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.47193,
+      "endpoint_ci95_halfwidth": 0.025847,
+      "use_curve": true,
+      "source_rows": [
+        8,
+        122
+      ]
+    },
+    "Stamina": {
+      "home_delta": [
+        -0.174269,
+        -0.098246,
+        -0.039766,
+        0.0,
+        0.076608,
+        0.091228
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.265497,
+      "endpoint_ci95_halfwidth": 0.028722,
+      "use_curve": true,
+      "source_rows": [
+        9,
+        123
+      ]
+    },
+    "JumpingReach": {
+      "home_delta": [
+        -0.118129,
+        -0.105263,
+        -0.051462,
+        0.0,
+        0.043275,
+        0.11345
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.231579,
+      "endpoint_ci95_halfwidth": 0.029655,
+      "use_curve": true,
+      "source_rows": [
+        10,
+        124
+      ]
+    },
+    "Anticipation": {
+      "home_delta": [
+        -0.130994,
+        -0.108187,
+        -0.036842,
+        0.0,
+        0.066667,
+        0.076023
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.207018,
+      "endpoint_ci95_halfwidth": 0.029433,
+      "use_curve": true,
+      "source_rows": [
+        11,
+        125
+      ]
+    },
+    "Pressure": {
+      "home_delta": [
+        -0.160234,
+        -0.048538,
+        -0.025146,
+        0.0,
+        0.043275,
+        0.045029
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.205263,
+      "endpoint_ci95_halfwidth": 0.028852,
+      "use_curve": true,
+      "source_rows": [
+        12,
+        126
+      ]
+    },
+    "Strength": {
+      "home_delta": [
+        -0.108772,
+        -0.095322,
+        -0.034503,
+        0.0,
+        0.066082,
+        0.056725
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.165497,
+      "endpoint_ci95_halfwidth": 0.029707,
+      "use_curve": true,
+      "source_rows": [
+        13,
+        127
+      ]
+    },
+    "Concentration": {
+      "home_delta": [
+        -0.083626,
+        -0.064912,
+        -0.032749,
+        0.0,
+        0.028655,
+        0.07076
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.154386,
+      "endpoint_ci95_halfwidth": 0.030076,
+      "use_curve": true,
+      "source_rows": [
+        14,
+        128
+      ]
+    },
+    "Dribbling": {
+      "home_delta": [
+        -0.063743,
+        -0.042105,
+        -0.022222,
+        0.0,
+        0.033918,
+        0.054971
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.118713,
+      "endpoint_ci95_halfwidth": 0.03026,
+      "use_curve": true,
+      "source_rows": [
+        15,
+        129
+      ]
+    },
+    "Finishing": {
+      "home_delta": [
+        -0.038596,
+        -0.048538,
+        -0.025146,
+        0.0,
+        0.031579,
+        0.067251
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.105848,
+      "endpoint_ci95_halfwidth": 0.030549,
+      "use_curve": true,
+      "source_rows": [
+        16,
+        130
+      ]
+    },
+    "Balance": {
+      "home_delta": [
+        -0.057895,
+        -0.07193,
+        -0.011111,
+        0.0,
+        0.021053,
+        0.047953
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.105848,
+      "endpoint_ci95_halfwidth": 0.030298,
+      "use_curve": true,
+      "source_rows": [
+        17,
+        131
+      ]
+    },
+    "WorkRate": {
+      "home_delta": [
+        -0.111696,
+        -0.026316,
+        -0.01345,
+        0.0,
+        0.015789,
+        -0.007018
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.104678,
+      "endpoint_ci95_halfwidth": 0.029317,
+      "use_curve": true,
+      "source_rows": [
+        18,
+        132
+      ]
+    },
+    "Agility": {
+      "home_delta": [
+        -0.07193,
+        -0.043275,
+        -0.004094,
+        0.0,
+        0.009357,
+        0.016374
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.088304,
+      "endpoint_ci95_halfwidth": 0.02999,
+      "use_curve": true,
+      "source_rows": [
+        19,
+        133
+      ]
+    },
+    "Consistency": {
+      "home_delta": [
+        -0.039181,
+        -0.045614,
+        0.000336,
+        0.0,
+        0.026316,
+        0.045029
+      ],
+      "nonbaseline_n": 8513,
+      "endpoint_delta": 0.084211,
+      "endpoint_ci95_halfwidth": 0.030472,
+      "use_curve": false,
+      "source_rows": [
+        20,
+        134
+      ]
+    },
+    "LongShots": {
+      "home_delta": [
+        -0.036257,
+        -0.036257,
+        -0.042105,
+        0.0,
+        0.037427,
+        0.034503
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.07076,
+      "endpoint_ci95_halfwidth": 0.030453,
+      "use_curve": true,
+      "source_rows": [
+        22,
+        136
+      ]
+    },
+    "Determination": {
+      "home_delta": [
+        -0.042105,
+        -0.02924,
+        -0.007602,
+        0.0,
+        0.024561,
+        0.016374
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.05848,
+      "endpoint_ci95_halfwidth": 0.030304,
+      "use_curve": true,
+      "source_rows": [
+        23,
+        137
+      ]
+    },
+    "Heading": {
+      "home_delta": [
+        -0.004971,
+        -0.021637,
+        0.017836,
+        0.0,
+        0.016082,
+        0.026608
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.031579,
+      "endpoint_ci95_halfwidth": 0.037561,
+      "use_curve": false,
+      "source_rows": [
+        27,
+        141
+      ]
+    },
+    "ImportantMatches": {
+      "home_delta": [
+        -0.019298,
+        -0.022807,
+        0.011696,
+        0.0,
+        0.015789,
+        0.010526
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.029825,
+      "endpoint_ci95_halfwidth": 0.030469,
+      "use_curve": false,
+      "source_rows": [
+        29,
+        143
+      ]
+    },
+    "Vision": {
+      "home_delta": [
+        -0.042105,
+        0.002924,
+        -0.004094,
+        0.0,
+        0.011111,
+        0.030409
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.072515,
+      "endpoint_ci95_halfwidth": 0.030379,
+      "use_curve": false,
+      "source_rows": [
+        21,
+        135
+      ]
+    },
+    "LeftFoot": {
+      "home_delta": [
+        -0.050292,
+        -0.047953,
+        -0.026316,
+        0.0,
+        0.001754,
+        0.004678
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.054971,
+      "endpoint_ci95_halfwidth": 0.030151,
+      "use_curve": false,
+      "source_rows": [
+        24,
+        138
+      ]
+    },
+    "Decisions": {
+      "home_delta": [
+        -0.023392,
+        -0.016959,
+        0.009942,
+        0.0,
+        -0.00117,
+        0.021053
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.044444,
+      "endpoint_ci95_halfwidth": 0.030497,
+      "use_curve": false,
+      "source_rows": [
+        25,
+        139
+      ]
+    },
+    "Composure": {
+      "home_delta": [
+        -0.026901,
+        -0.030994,
+        -0.000585,
+        0.0,
+        0.00117,
+        0.007018
+      ],
+      "nonbaseline_n": 8550,
+      "endpoint_delta": 0.033918,
+      "endpoint_ci95_halfwidth": 0.030384,
+      "use_curve": false,
+      "source_rows": [
+        26,
+        140
+      ]
+    },
+    "Marking": {
+      "home_delta": [
+        -0.026023,
+        0.016959,
+        -0.004971,
+        0.0,
+        -0.004094,
+        0.004678
+      ],
+      "nonbaseline_n": 6270,
+      "endpoint_delta": 0.030702,
+      "endpoint_ci95_halfwidth": 0.037204,
+      "use_curve": false,
+      "source_rows": [
+        28,
+        142
+      ]
+    },
+    "Bravery": {
+      "home_delta": [
+        -0.004094,
+        0.016959,
+        -0.013743,
+        0.0,
+        0.03538,
+        0.012573
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.016667,
+      "endpoint_ci95_halfwidth": 0.037473,
+      "use_curve": false,
+      "source_rows": [
+        30,
+        144
+      ]
+    },
+    "Positioning": {
+      "home_delta": [
+        -0.01462,
+        -0.016374,
+        -0.00848,
+        0.0,
+        -0.018129,
+        -0.005848
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.008772,
+      "endpoint_ci95_halfwidth": 0.037228,
+      "use_curve": false,
+      "source_rows": [
+        31,
+        145
+      ]
+    },
+    "Passing": {
+      "home_delta": [
+        -0.001462,
+        -0.006725,
+        -0.016374,
+        0.0,
+        0.003801,
+        0.005556
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.007018,
+      "endpoint_ci95_halfwidth": 0.037442,
+      "use_curve": false,
+      "source_rows": [
+        32,
+        146
+      ]
+    },
+    "Tackling": {
+      "home_delta": [
+        0.00117,
+        -0.019883,
+        0.009942,
+        0.0,
+        -0.001462,
+        0.005556
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.004386,
+      "endpoint_ci95_halfwidth": 0.037464,
+      "use_curve": false,
+      "source_rows": [
+        33,
+        147
+      ]
+    },
+    "Aggression": {
+      "home_delta": [
+        -0.011111,
+        -0.001462,
+        0.004678,
+        0.0,
+        0.008187,
+        -0.007602
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": 0.003509,
+      "endpoint_ci95_halfwidth": 0.037246,
+      "use_curve": false,
+      "source_rows": [
+        34,
+        148
+      ]
+    },
+    "Technique": {
+      "home_delta": [
+        0.01345,
+        -0.002339,
+        0.037135,
+        0.0,
+        -0.006725,
+        0.012573
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": -0.000877,
+      "endpoint_ci95_halfwidth": 0.037612,
+      "use_curve": false,
+      "source_rows": [
+        35,
+        149
+      ]
+    },
+    "Teamwork": {
+      "home_delta": [
+        -0.004094,
+        0.025731,
+        0.009064,
+        0.0,
+        0.00731,
+        -0.00848
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": -0.004386,
+      "endpoint_ci95_halfwidth": 0.037301,
+      "use_curve": false,
+      "source_rows": [
+        36,
+        150
+      ]
+    },
+    "FirstTouch": {
+      "home_delta": [
+        0.017836,
+        0.014327,
+        -0.005848,
+        0.0,
+        0.022222,
+        0.010819
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": -0.007018,
+      "endpoint_ci95_halfwidth": 0.037631,
+      "use_curve": false,
+      "source_rows": [
+        37,
+        151
+      ]
+    },
+    "Crossing": {
+      "home_delta": [
+        0.010819,
+        0.015205,
+        0.008187,
+        0.0,
+        -0.019883,
+        -0.01462
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": -0.025439,
+      "endpoint_ci95_halfwidth": 0.037365,
+      "use_curve": false,
+      "source_rows": [
+        38,
+        152
+      ]
+    },
+    "OffTheBall": {
+      "home_delta": [
+        0.028363,
+        0.018713,
+        -0.01462,
+        0.0,
+        0.005556,
+        -0.000585
+      ],
+      "nonbaseline_n": 5700,
+      "endpoint_delta": -0.028947,
+      "endpoint_ci95_halfwidth": 0.037609,
+      "use_curve": false,
+      "source_rows": [
+        39,
+        153
+      ]
+    },
+    "Flair": {
+      "home_delta": [
+        0.026901,
+        0.021345,
+        0.008187,
+        0.0,
+        0.004678,
+        -0.019006
+      ],
+      "nonbaseline_n": 6270,
+      "endpoint_delta": -0.045906,
+      "endpoint_ci95_halfwidth": 0.034146,
+      "use_curve": false,
+      "source_rows": [
+        40,
+        154
+      ]
+    }
+  },
+  "count_basis": "Table 4 reports five nonbaseline levels together. For complete fitted rows, 8550 = 5 × 1710. Each knot is compatible with an integer win count at this denominator. The level-12 baseline is shared. Individual counts for incomplete series are not inferred."
+}

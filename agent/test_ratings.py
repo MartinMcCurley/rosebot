@@ -31,7 +31,7 @@ class RatingsTests(unittest.TestCase):
         a=player(1,1); b=player(2,200); a.raw['Reflexes']=50.01
         self.assertGreater(manager.slot_rating(a,manager.ROSE_SHAPE[0]),manager.slot_rating(b,manager.ROSE_SHAPE[0]))
         b.positions['GK']=15
-        self.assertAlmostEqual(manager.slot_fit(b,manager.ROSE_SHAPE[0]),engine.meta_score(b,'GK')*.75)
+        self.assertAlmostEqual(manager.slot_fit(b,manager.ROSE_SHAPE[0]),engine.meta_score(b,'GK'))
     def test_world_same_uid_top_and_rest(self):
         a=player(1,101); b=player(2,100)
         w=world.Rankings([a,b],datetime.date(2033,5,20)); slot=manager.ROSE_SHAPE[0]
@@ -41,8 +41,8 @@ class RatingsTests(unittest.TestCase):
         self.assertEqual(w.summary(b,slot)['rank'],2)
     def test_no_position_fallback(self):
         p=player(positions={'GK':1,'ST':1})
-        self.assertEqual(engine.best_position(p),(None,0))
-        self.assertEqual(manager.best_slot_for(p),(None,0))
+        self.assertEqual(engine.best_position(p),(None,None))
+        self.assertEqual(manager.best_slot_for(p),(None,None))
     def test_depth_and_prospect(self):
         a=player(1,100);b=player(2,90)
         chart,used=manager.depth_chart([a,b]);self.assertEqual(len(used),2)
@@ -53,7 +53,7 @@ class RatingsTests(unittest.TestCase):
         w=world.Rankings([a,b],datetime.date(2033,5,20))
         slot=world.position_slot('WBR')
         self.assertEqual(w.summary(a,slot,tactical=False)['rank'],1)
-        self.assertEqual(w.summary(a,slot)['rank'],2)
+        self.assertEqual(w.summary(a,slot)['rank'],1)
         self.assertEqual(w.natural(a)['position'],'DR')
         self.assertEqual([r['position'] for r in w.natural_positions(a)],['DR'])
         self.assertEqual(engine.best_position(a),('DR',engine.meta_score(a,'DR')))
@@ -62,7 +62,7 @@ class RatingsTests(unittest.TestCase):
         before=engine.best_position(a)[1]
         a.positions['WBR']=19
         self.assertEqual(engine.best_position(a)[1],before)
-        self.assertLess(engine.position_fit(a,'WBR'),before)
+        self.assertEqual(engine.position_fit(a,'WBR'),before)
 
 if __name__=='__main__':
     html=pathlib.Path('RoseAI/ui/index.html').read_text(encoding='utf-8')

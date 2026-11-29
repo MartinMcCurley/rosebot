@@ -2,7 +2,7 @@
 
 Open **Experiments** in Rosebot to compare recommendations using the native
 FM Tactics Lab engine. This research workspace is independent of the default
-Match Lab 13b ratings. It never writes to the running game or changes rating
+community positional Meta ratings. It never writes to the running game or changes rating
 weights automatically.
 
 The adapter targets [FM Tactics Lab v1114](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1114),
@@ -60,7 +60,7 @@ the snapshot date. A shortlist target also needs its own verified profile.
 
 | Experiment | Baseline and changes |
 | --- | --- |
-| XI selection | GRF vs role profiles vs Match Lab 13b, each assigning an XI from the same active roster and phase positions |
+| XI selection | GRF vs role profiles vs community positional Meta, each assigning an XI from the same active roster and phase positions |
 | Attributes | Current XI vs one attribute at a time at explicit target levels |
 | Familiarity | Current XI vs explicit positional familiarity levels, with ability attributes held fixed |
 | Replacement | Current XI vs one starter replaced by each candidate's complete profile |

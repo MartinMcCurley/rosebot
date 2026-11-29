@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'RoseAI/ui'))
 import engine
 import manager
-import ratings
+import matchlab
 import selection
 import tactic_config
 import world
@@ -20,21 +20,17 @@ def build(snapshot, config):
         raise ValueError("Sheet export requires a verified men's-only snapshot; rescan first.")
     squad = [p for p in ps if p.team_addr in snapshot['clubteams']]
     shape = tactic_config.validate(config)
-    slots = {s[0]: s for s in shape}
-    groups = [('Goalkeeper | 1 place', 'GK'), ('Left wing-back | 1 place', 'WBL'),
-              ('Centre-backs | 3 places', 'DC'), ('Right wing-back | 1 place', 'WBR'),
-              ('Defensive midfielder | 1 place', 'DM'),
-              ('Central attacking midfielders | 3 places', 'AMC'), ('Striker | 1 place', 'ST')]
     ranks = world.Rankings(ps, today)
     used, sections, tactical = set(), [], []
 
     def row(p, slot=None):
-        meta_pos, meta = engine.best_position(p)
+        meta_pos, meta = (slot[3][0], manager.slot_fit(p, slot)) if slot else engine.best_position(p)
         return {'name': p.name or f'Unnamed player ({p.uid})',
                 'age': today.year-p.dob.year-((today.month,today.day)<(p.dob.month,p.dob.day)) if p.dob else None,
                 'ca': p.ca, 'pa': p.pa if 1 <= p.pa <= 200 else None,
-                'meta': round(meta, 2) if meta_pos else None,
-                'fit': round(manager.slot_fit(p,slot), 2) if slot else None,
+                'meta': round(meta, 2) if meta is not None else None,
+                'fit': round(meta, 2) if slot and meta is not None else None,
+                'role_breakdown': selection.role_breakdown(p.raw, slot) if slot else None,
                 'world': ranks.natural(p), 'natural_world': ranks.natural_positions(p),
                 'tactical_world': ranks.summary(p,slot) if slot else None,
                 'meta_pos': meta_pos, 'natural': '/'.join(p.natural_positions),
@@ -44,18 +40,20 @@ def build(snapshot, config):
                 'expiry': str(p.contract_expiry) if p.contract_expiry else '',
                 'uid': str(p.uid), 'addr': hex(p.address)}
 
-    for label, sid in groups:
-        slot = slots[sid]
+    for slot in shape:
+        sid, ip_role, oop_role = slot[:3]
+        label = f'{sid} | {ip_role} IP / {oop_role} OOP'
         board, _ = ranks.board(slot)
         members = sorted((p for p in squad if manager.slot_eligible(p,slot)),
                          key=lambda p:(-manager.slot_fit(p,slot),-p.ca,p.address))
         used.update(p.address for p in members)
-        sections.append({'label': label, 'sid': sid, 'players': [row(p,slot) for p in members], 'population':len(board)})
-        tactical.append({'label':label, 'sid':sid, 'rows':board[:10], 'population':len(board)})
+        section = {'label': label, 'sid': sid, 'population': len(board), 'foot_rule': selection.foot_rule(slot)}
+        sections.append({**section, 'players': [row(p, slot) for p in members]})
+        tactical.append({**section, 'rows': board[:10]})
     sections.append({'label':'Unassigned | no established fit in target shape', 'sid':'none',
                      'players':[row(p) for p in sorted(squad,key=lambda p:(-p.ca,p.address)) if p.address not in used], 'population':0})
     tops = []
-    for pos in ratings.POSITION_WEIGHTS:
+    for pos in matchlab.POSITIONS:
         board, _ = ranks.board(world.position_slot(pos), tactical=False)
         tops.append({'label':pos, 'sid':pos, 'rows':board[:10], 'population':len(board)})
     for group in tops + tactical:
@@ -71,7 +69,8 @@ def build(snapshot, config):
         for summary in [entry['world'], entry['tactical_world']] + entry['natural_world']:
             if summary:
                 summary.pop('top10', None)
-    return {'date':str(today), 'count':len(squad), 'first_team_count':len(first_team),
+    return {'model_version':engine.matchlab.PROFILE['id'], 'selection_version':selection.MODEL_VERSION,
+            'date':str(today), 'count':len(squad), 'first_team_count':len(first_team),
             'total_players':len(ps), 'sections':sections, 'tops':tops,
             'tactical_tops':tactical, 'manager':snapshot['manager'], 'xi':xi,
             'build':snapshot['build'], 'formation':config['name'], 'player_scope':'men'}

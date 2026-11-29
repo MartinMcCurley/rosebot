@@ -30,7 +30,7 @@ Staff uses its export date, not the later live player date. My club for staff
 requires a club inferred from shared player IDs; it does not silently broaden to
 all staff when that mapping is unavailable.
 
-Match Lab 13b is the only active player rating and selection model. Historical
+Community positional Meta is the only active player rating and selection model. Historical
 model preferences are migrated. No transfer-interest, transfer-list, gender,
 competition or agreement filters are invented where the data has not been
 verified. Staff records are explicitly a snapshot, not live staff memory.

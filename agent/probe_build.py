@@ -18,6 +18,25 @@ import builds
 import memkit
 
 
+def image_sections(read, base):
+    """Describe PE section ownership; date-shaped instructions are not clocks."""
+    header = read(base, 16384)
+    builds.fingerprint(read, base)
+    pe = struct.unpack_from('<I', header, 60)[0]
+    count = struct.unpack_from('<H', header, pe + 6)[0]
+    optlen = struct.unpack_from('<H', header, pe + 20)[0]
+    sections = []
+    for i in range(count):
+        off = pe + 24 + optlen + i * 40
+        name = header[off:off + 8].rstrip(b'\0').decode('ascii', errors='replace')
+        size, rva = struct.unpack_from('<II', header, off + 8)
+        flags = struct.unpack_from('<I', header, off + 36)[0]
+        sections.append({'name': name, 'rva': rva, 'size': size,
+                         'writable': bool(flags & 0x80000000),
+                         'executable': bool(flags & 0x20000000)})
+    return sections
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat,
@@ -62,6 +81,7 @@ def main():
         report = {"process": exe, "fingerprint": [hex(v) for v in
                   builds.fingerprint(process.read, base)], "versions": versions,
                   "classes": classes}
+        sections = image_sections(process.read, base)
         try:
             build = builds.detect_build(process.read, base)
             date = builds.read_game_date(process.read, base, build)
@@ -82,13 +102,20 @@ def main():
                     continue
                 raw = process.u32(at)
                 if raw is not None and raw & 0x1ff == day:
-                    candidates.append({"rva": hex(at - base), "raw": hex(raw)})
+                    section = next((s for s in sections
+                                    if s['rva'] <= at - base < s['rva'] + s['size']), {})
+                    candidates.append({"rva": hex(at - base), "raw": hex(raw),
+                                       "section": section.get('name'),
+                                       "writable": section.get('writable', False),
+                                       "executable": section.get('executable', True)})
+            report['expected_date'] = str(args.date)
             report["clock_candidates"] = candidates
             report["clock_note"] = "Candidates only. Verify across different game dates before adding to a profile."
         output = json.dumps(report, indent=2)
+        # Preserve the diagnostic on stdout even if the requested path is wrong.
+        print(output, flush=True)
         if args.output:
             args.output.write_text(output + "\n", encoding="utf-8")
-        print(output)
 
 
 if __name__ == "__main__":
