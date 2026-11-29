@@ -24,7 +24,8 @@ const ShortlistTools = (() => {
         ca:numeric(p.ca,0,200),pa:numeric(p.pa,0,200),age:numeric(p.age,0,120),
         value:numeric(p.value,0,1e12),wage:numeric(p.wage,0,1e9),expiry:string(p.expiry,10),
         model_version:string(p.model_version,100),model:string(p.model,40),captured:string(p.captured,40),attributes:map(p.attributes,1,20),raw:map(p.raw,1,100),
-        positions:map(p.positions,0,20),meta:map(p.meta,0,1000),imported:true};
+        positions:map(p.positions,0,20),meta:map(p.meta,0,Infinity),meta_scale:string(p.meta_scale,100),
+        meta_snapshot:string(p.meta_snapshot,64),imported:true};
     });
   }
   function encode(players, scope) {

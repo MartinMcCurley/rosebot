@@ -40,33 +40,48 @@ class SearchTests(unittest.TestCase):
         model = selection.matchlab
         self.assertEqual(set(ROLE), set(model.POSITIONS))
         p = player(7, positions=dict.fromkeys(ROLE, 20))
-        profile = model.describe(p.raw, p.positions)
         saved = sessions.normalise({'attributes': p.raw, 'positions': p.positions})
         ranks = world.Rankings([p], TODAY)
+        profile = model.describe(p.raw, p.positions, scale_score=ranks.position_score)
         natural = {r['position']: r['score'] for r in ranks.natural_positions(p)}
         for position in model.POSITIONS:
             with self.subTest(position=position):
                 slot = world.position_slot(position)
                 expected = model.score(p.raw, position)
                 row, = self.search([p], pos=position)['rows']
-                self.assertEqual(row['meta'], expected)
-                self.assertEqual(row['potential_meta'], model.potential_score(p.raw, position, p.ca, p.pa))
+                self.assertEqual(row['meta'], 99)
+                self.assertAlmostEqual(row['potential_meta'], 99 * model.potential_score(p.raw, position, p.ca, p.pa) / expected)
                 self.assertEqual(selection.fit(p, slot), expected)
-                self.assertEqual(ranks.summary(p, slot)['score'], expected)
-                self.assertEqual(natural[position], expected)
-                self.assertEqual(profile['scores'][position], expected)
+                self.assertEqual(ranks.summary(p, slot)['score'], 99)
+                self.assertEqual(natural[position], 99)
+                self.assertEqual(profile['scores'][position], 99)
+                self.assertAlmostEqual(sum(term['points'] for term in profile['contributions'][position]), 99)
                 self.assertEqual(saved['meta_positions'][position], expected)
 
     def search(self, players, **query):
         return scouting.search(players, TODAY, query)
+
+    def test_anchor_uses_whole_loaded_position_even_when_the_search_is_filtered(self):
+        target = player(1, club='Rangers', positions={'DL': 20, 'DR': 20})
+        left_leader = player(2, club='Ajax', positions={'DL': 20}, raw=dict.fromkeys(scouting.ATTRIBUTES, 95))
+        unqualified = player(3, club='Ajax', positions={'DL': 14}, raw=dict.fromkeys(scouting.ATTRIBUTES, 100))
+        players = [target, left_leader, unqualified]
+        left, = self.search(players, pos='DL', club='Rangers')['rows']
+        raw_score = selection.matchlab.score(target.raw, 'DL')
+        leader = selection.matchlab.score(left_leader.raw, 'DL')
+        self.assertAlmostEqual(left['meta'], 99 * raw_score / leader)
+        self.assertEqual(self.search(players, pos='DL', minmeta=99, club='Rangers')['rows'], [])
+        # Identical left/right attribute weights, distinct eligible populations.
+        best, = scouting.search(players, TODAY, {}, pool={target.address})['rows']
+        self.assertEqual((best['meta_pos'], best['meta']), ('DR', 99))
+        self.assertEqual(self.search(players, sort='meta')['rows'][0]['meta'], 99)
 
     def test_potential_meta_sorts_and_filters_full_pool_in_current_position(self):
         players = [player(1, ca=120, pa=120), player(2, ca=120, pa=180), player(3, pa=0)]
         rows = self.search(players, sort='potential_meta')['rows']
         self.assertEqual([r['uid'] for r in rows], [2, 1, 3])
         self.assertIsNone(rows[-1]['potential_meta'])
-        self.assertEqual(rows[0]['potential_meta'], scouting.engine.matchlab.potential_score(
-            players[1].raw, rows[0]['meta_pos'], players[1].ca, players[1].pa))
+        self.assertGreater(rows[0]['potential_meta'], 99)
         self.assertEqual(rows[0]['meta'], rows[1]['meta'])
         self.assertEqual(rows[1]['potential_meta'], rows[1]['meta'])
         for direction, order in [('asc', [1, 2, 3]), ('desc', [2, 1, 3])]:
@@ -74,7 +89,7 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(self.search(players, **q)['rows'][0]['uid'], order[0])
             self.assertEqual(scouting.search(players, TODAY, q, shortlist=True), order)
         for bound in ('minpotentialmeta', 'maxpotentialmeta'):
-            self.assertEqual(self.search(players, **{bound: '0' if bound.startswith('min') else '100'})['total'], 2)
+            self.assertEqual(self.search(players, **{bound: '0' if bound.startswith('min') else '200'})['total'], 2)
         threshold = str(rows[0]['potential_meta'])
         self.assertEqual([r['uid'] for r in self.search(players, minpotentialmeta=threshold)['rows']], [2])
 
@@ -82,9 +97,9 @@ class SearchTests(unittest.TestCase):
         p = player(41, positions={'AMC':15,'DM':20})
         row, = scouting.search([p], TODAY, {'pos':'AMC'})['rows']
         slot = ('AMCL','CHM','DM',['AMC'],'',0,0,0,0,['DM'])
-        self.assertEqual(row['meta'],selection.fit(p,slot))
+        self.assertEqual(row['meta'],99)
         self.assertEqual(row['meta_pos'],'AMC')
-        self.assertEqual(row['score_breakdown']['Current quality']['score'], round(row['meta'],2))
+        self.assertEqual(row['score_breakdown']['Underlying attribute quality']['score'], round(selection.fit(p,slot),2))
         del p.raw['Pressure']
         incomplete, = scouting.search([p], TODAY, {'pos':'AMC'})['rows']
         self.assertIsNone(incomplete['meta'])
@@ -189,7 +204,7 @@ class SearchTests(unittest.TestCase):
                       {'limit':'1.5'}, {'limit':'201'}, {'attributes':'[]'},
                       {'attributes':'{"NoSuchAttribute":{"min":15}}'},
                       {'attributes':'{"Pace":{"min":21}}'}, {'sort':'nope'},
-                      {'minpotentialmeta':'101'}, {'minpotentialmeta':'80','maxpotentialmeta':'70'},
+                      {'minpotentialmeta':'inf'}, {'minpotentialmeta':'80','maxpotentialmeta':'70'},
                       {'direction':'nope'}, {'expiry_before':'bad'}, {'similar':'missing'}):
             with self.subTest(query=query), self.assertRaises(ValueError): self.search([player(1)],**query)
 
@@ -238,7 +253,9 @@ class SearchApiTests(unittest.TestCase):
         p = player(1)
         legacy = {'raw': p.raw, 'positions': p.positions}
         snapshots = [legacy, {**legacy, 'ca': 100, 'pa': 160}, {**legacy, 'positions': {}}]
-        with server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http:
+        rose = scouting.engine.Rose()
+        rose.players, rose.loaded_at = [p], 1
+        with patch.object(server, 'ROSE', rose), server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http:
             thread = threading.Thread(target=http.serve_forever, daemon=True)
             thread.start()
             try:
@@ -252,9 +269,21 @@ class SearchApiTests(unittest.TestCase):
         self.assertIsNone(old['potential_meta'])
         self.assertEqual(old['meta'], projected['meta'])
         self.assertGreater(projected['potential_meta'], projected['meta'])
-        self.assertEqual(projected['potential_meta'], server.matchlab.potential_score(
-            p.raw, projected['position'], 100, 160))
+        self.assertEqual(projected['meta'], 99)
+        self.assertAlmostEqual(projected['potential_meta'], 99 * server.matchlab.potential_score(
+            p.raw, projected['position'], 100, 160) / server.matchlab.score(p.raw, projected['position']))
         self.assertIsNone(ineligible['potential_meta'])
+
+    def test_offline_snapshot_has_no_invented_world_benchmark(self):
+        import server
+        p = player(1)
+        with patch.object(server, 'ROSE', scouting.engine.Rose()):
+            response = server.snapshot_scores([{'raw': p.raw, 'positions': p.positions, 'ca': p.ca, 'pa': p.pa}])
+        self.assertIsNone(response['snapshot'])
+        row, = response['rows']
+        self.assertIsNone(row['meta'])
+        self.assertIsNone(row['potential_meta'])
+        self.assertTrue(all(s is None for s in row['scores'].values()))
 
     def test_population_paging_validation_and_existing_chart_metadata(self):
         import server

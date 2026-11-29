@@ -4,7 +4,11 @@ RoseBot adopted the Gegenpress summary from Study 13b on 15 November. Its coeffi
 
 ## Score and selection
 
-`Meta = 5 × Σ(weight × effective_attribute) / Σ(weight)`. The maximum is 100 and the minimum for complete attributes is 5. These are index points. Missing, nonfinite or invalid required values make the position unavailable. An omitted attribute means “not included in this evidence model.” Descriptive roles, CA, PA, reputation, price and positional familiarity do not enter the sum.
+The underlying attribute index is `5 × Σ(weight × effective_attribute) / Σ(weight)`. Complete attributes yield 5–100 index points. Missing, nonfinite or invalid required values make the position unavailable. CA, PA, reputation, price and positional familiarity do not enter this sum.
+
+**Live Meta** is `99 × player index / highest eligible current index` in the loaded save. Each position has its own leader, including positions that share attribute weights. A positional leaderboard includes outfield players with at least 15 familiarity and goalkeepers with 20. A tactical slot compares the final role-weighted, foot-adjusted score against the best player eligible under that slot's selection rules. A missing benchmark leaves the rating unavailable. Rankings use full precision. Selection still optimises the underlying tactical scores, and session development measures underlying attribute changes on a fixed scale.
+
+Current and projected scores use the same current leader. A projection above 99 means the player could surpass that leader under the full-PA growth assumption.
 
 **Potential Meta** estimates the same positional score if the player reaches full PA. RoseBot assumes each 10 points of remaining ability adds one displayed level to each weighted attribute, capped at 20. Pressure, Important Matches and Determination retain their current values. The calculation keeps fractional gains and uses the usual position weights and response curves. Zero headroom gives the current score. Missing ability or required attributes leave the estimate blank. Actual development depends on which attributes improve.
 

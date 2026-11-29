@@ -410,7 +410,7 @@ def derive_shape(tac):
     return out
 
 
-def rank_tactics(rose, team_addr, squad, score):
+def rank_tactics(rose, team_addr, squad, score, *, include_shape=False):
     """Every saved tactic, with the eleven-player ones scored against the squad.
 
     FM does not record which tactic is selected (see the module docstring), so
@@ -427,6 +427,8 @@ def rank_tactics(rose, team_addr, squad, score):
                  "slots": [s[0] for s in shape] if shape else [],
                  "fit": None}
         if shape:
+            if include_shape:
+                entry["shape"] = shape
             try:
                 entry["fit"] = score(shape)
             except Exception:

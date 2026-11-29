@@ -134,6 +134,7 @@ def report(kind, selected=None, baseline=None, path=None, search='', staff_club=
         items.append({**item,'captures':1 if data else 0,'game_date':data.get('date'),'captured':data.get('captured'),
                       'source':data.get('source'),'coverage':data.get('coverage'),'generated':data.get('generated')})
     return {**base,'club':kind,'sessions':items,'selected':selected,'baseline':baseline,'rows':rows,
+            'meta_scale':None if kind=='staff' else base['meta_scale'],
             'comparison_available':bool(current and previous and not repeated), 'baseline_missing':bool(baseline is not None and not previous),
             'stale_source':repeated,'coverage_changed':False,'population':population,'total':total,'offset':offset,
             'sort':sort,'direction':direction,'page_size':100,'reference_only':selected==0}

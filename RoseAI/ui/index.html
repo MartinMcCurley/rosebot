@@ -318,8 +318,9 @@ function roleBreakdownText(info) {
   const positional = percent.format(1 - info.role_share) + ' positional Meta (' + formatMeta(info.position_meta) + ')';
   const role = percent.format(info.role_share) + ' ' + info.role + ' fit (' + formatMeta(info.role_fit) + ')';
   const attributes = info.attributes.map(a => a.replace(/([a-z])([A-Z])/g, '$1 $2')).join(', ');
-  return positional + ' + ' + role + ' = ' + formatMeta(info.score, 'Incomplete') +
-    ' IP Meta. Role attributes (equal weight) · ' + attributes + '.';
+  const foot = info.foot_adjustment ? ' − ' + formatMeta(Math.abs(info.foot_adjustment)) + ' for foot preference' : '';
+  return positional + ' + ' + role + foot + ' = ' + formatMeta(info.score, 'Incomplete') +
+    ' IP Meta. Both components use the slot benchmark. Role attributes (equal weight) · ' + attributes + '.';
 }
 const pitchRatingLabels = {ability:'CA / PA', meta:'Meta / Potential Meta'};
 function pitchRatingControls() {
@@ -1131,8 +1132,8 @@ async function openPlayer(uid){
       <tbody>${rows.map(([pos,meta])=>`<tr><td>${pos}</td><td data-sort-value="${meta??''}">${formatMeta(meta)}</td>
         <td data-sort-value="${p.potential_meta?.[pos]??''}">${formatMeta(p.potential_meta?.[pos])}</td><td>${p.positions[pos]??0}/20</td></tr>`).join('')}</tbody></table>`;
   }
-  const contributionTables = Object.entries(p.research?.contributions||{}).map(([family,rows])=>
-    `<details><summary>${escapeText(family)} · ${Object.keys(p.research.families).filter(k=>p.research.families[k]===family).join(' / ')}</summary><table><thead><tr><th>Attribute</th><th>Level</th><th>Weight</th><th>Response</th><th>Effective</th><th>Meta points</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeText(r.attribute)}</td><td>${r.level??'Incomplete'}</td><td>${r.weight}</td><td>${escapeText(r.method)}</td><td>${r.effective?.toFixed(2)??'—'}</td><td data-sort-value="${r.points??''}">${formatMeta(r.points)}</td></tr>`).join('')}</tbody></table></details>`).join('');
+  const contributionTables = Object.entries(p.research?.contributions||{}).map(([pos,rows])=>
+    `<details><summary>${escapeText(pos)} · ${escapeText(p.research.families[pos])}</summary><table><thead><tr><th>Attribute</th><th>Level</th><th>Weight</th><th>Response</th><th>Effective</th><th>Meta points</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeText(r.attribute)}</td><td>${r.level??'Incomplete'}</td><td>${r.weight}</td><td>${escapeText(r.method)}</td><td>${r.effective?.toFixed(2)??'—'}</td><td data-sort-value="${r.points??''}">${formatMeta(r.points)}</td></tr>`).join('')}</tbody></table></details>`).join('');
   const PERSON_ORDER = ['Pressure','Professionalism','Ambition','Loyalty','Adaptability',
                         'Sportsmanship','Temperament','Controversy'];
   const person = PERSON_ORDER.filter(k=>p.person && p.person[k]!=null)
@@ -1178,7 +1179,7 @@ async function openPlayer(uid){
     <p>Ranked by IP Meta within the candidate pool. Review both positional familiarities below.</p>
     <table><tbody>${(p.tactical_world||[]).map(w=>`<tr>${worldCell(w)}</tr>`).join('')}</tbody></table></details>
     <h3 class="grp">Meta by established position</h3>
-    <p>Potential Meta estimates the score at full PA. Each 10 points of remaining ability adds one level to the weighted attributes, up to 20. Pressure, Important Matches and Determination keep their current levels.</p>
+    <p>The best eligible player in the loaded save scores 99 at each position. Potential Meta uses the same benchmark and can exceed 99 at full PA. Each 10 points of remaining ability adds one level to the weighted attributes, up to 20. Pressure, Important Matches and Determination keep their current levels.</p>
     ${positionRows(true)||'<p>No established position.</p>'}
     <details><summary>Other position profiles</summary><p>These scores show attribute quality at each position. Selection eligibility depends on familiarity.</p>${positionRows(false)||'<p>All positions are listed above.</p>'}</details>
     <p>Best position prefers natural positions, then established outfield positions (15/20 or higher). MC uses the DM proxy.</p><details><summary>Weights and contributions · ${escapeText(p.research?.id||"")}</summary>${contributionTables}</details>

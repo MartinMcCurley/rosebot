@@ -172,7 +172,7 @@ const SquadBoard = (() => {
         <div class="squad-information">
           <section id="positionDepth" aria-label="Selected position depth"></section>
           <section class="roster-panel"><h2>Club players</h2>
-            <p class="board-note">IP Meta is scored at the assigned slot. Other players are rated at their best eligible slot in this tactic.</p>
+            <p class="board-note">The best eligible player in the loaded save scores 99 for each tactical slot. Potential Meta on the pitch uses the same slot benchmark.</p>
             <div id="clubSquad"></div></section>
         </div>
       </div>`;

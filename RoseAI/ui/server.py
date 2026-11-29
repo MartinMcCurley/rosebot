@@ -19,6 +19,7 @@ import fm26    # noqa: E402
 import names as namebook  # noqa: E402
 import manager  # noqa: E402
 import world  # noqa: E402
+import anchors
 import tactic_config  # noqa: E402
 import tactic  # noqa: E402
 import selection
@@ -65,6 +66,50 @@ def find_user_manager(ms):
 
 def own_team(requested=None):
     return career.team_for(ROSE, manager.managers(ROSE), requested)
+
+
+def detail_shape(team, selected):
+    if team is None:
+        return manager.ROSE_SHAPE
+    team = int(str(team), 0)
+    if selected == 'rose':
+        return manager.ROSE_SHAPE
+    if str(selected).isdigit():
+        saved = next((t for t in tactic.for_team(ROSE, team) if t['index'] == int(selected)), None)
+        return tactic.derive_shape(saved) if saved else []
+    presets, _ = tactic_config.load_for(ROSE, team)
+    if str(selected).startswith('config:'):
+        return next((t['shape'] for t in presets if t['index'] == selected), [])
+    return presets[0]['shape'] if presets else manager.DEFAULT_SHAPE
+
+
+def snapshot_scores(data):
+    ranks = world.for_rose(ROSE)
+    shape = []
+    if isinstance(data, dict):
+        if data.get('tactic') is not None:
+            shape = tactic_config.validate(data['tactic'])
+        elif data.get('team') and ROSE.players:
+            team = own_team(int(str(data['team']), 0))
+            shape = detail_shape(team, data['tactic_index']) if data.get('tactic_index') is not None else manager.DEFAULT_SHAPE
+        data = data['players']
+    if not isinstance(data, list) or len(data) > 500:
+        raise ValueError('Expected up to 500 player snapshots.')
+    rows = []
+    for item in data:
+        raw, positions = item['raw'], item['positions']
+        if not isinstance(raw, dict) or not isinstance(positions, dict):
+            raise ValueError('Invalid snapshot.')
+        pos, score = ranks.best(raw, positions)
+        foot_issues = {s[0]: reason for s in shape if (reason := selection.raw_foot_issue(raw, s))}
+        rows.append({'position': pos, 'meta': score,
+                     'potential_meta': ranks.position_score(matchlab.potential_score(raw, pos, item.get('ca'), item.get('pa')), pos),
+                     'slot_scores': {s[0]: None if s[0] in foot_issues else ranks.slot_score(selection.tactical_score(raw, s), s)
+                                     for s in shape},
+                     'slot_foot_issues': foot_issues,
+                     'scores': {p: ranks.position_score(matchlab.score(raw, p), p) for p in matchlab.POSITIONS}})
+    return {'id': matchlab.PROFILE['id'], 'meta_scale': anchors.SCALE_ID,
+            'snapshot': str(ROSE.loaded_at) if ROSE.players else None, 'rows': rows}
 
 
 def search_players(query, *, shortlist=False):
@@ -166,6 +211,7 @@ def advice():
     if not ROSE.players:
         return []
     rows = decorate(ROSE.scored(GAME_YEAR))
+    ranks = world.for_rose(ROSE)
     import statistics
     _pk = [r["per_1k"] for r in rows if r["per_1k"] and r["ca"] >= 120]
     NORM = statistics.median(_pk) if _pk else 0.0
@@ -195,11 +241,11 @@ def advice():
     for r in now:
         out.append(card("sign now", r,
             "Sign now: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
-            "Ability %d, and %.0f Meta as a %s. His "
+            "Ability %d, and %.1f Meta as a %s. His "
             "reputation of %s corresponds to about %.0f ability in Rosebot's "
             "reputation model, a gap of %.0f points. This is a scouting signal; "
             "it does not establish the transfer fee or availability."
-            % (r["ca"], r["meta"], r["meta_pos"], f"{r['rep']:,}",
+            % (r["ca"], ranks.position_score(r["meta"], r["meta_pos"]), r["meta_pos"], f"{r['rep']:,}",
                r["market_ca"], r["surplus_now"])))
 
     # --- invest: already a real footballer, and years of growth still to come
@@ -238,13 +284,13 @@ def advice():
     for r in exp:
         out.append(card("expiring", r,
             "Contract running down: %s, %s, age %d" % (who(r), r["pos"], r["age"]),
-            "Ability %d, %.0f Meta as a %s, on %s a week - "
+            "Ability %d, %.1f Meta as a %s, on %s a week - "
             "and his deal expires %s, "
             "about %.1f years away. That is %.1f points of ability per thousand a week, "
             "against a median of %.1f for players of real squad quality. Investigate "
             "a deal near expiry in FM: renewal, compensation, signing fees and wage "
             "demands can change the total cost."
-            % (r["ca"], r["meta"], r["meta_pos"],
+            % (r["ca"], ranks.position_score(r["meta"], r["meta_pos"]), r["meta_pos"],
                ("%s" % f"{r['wage']:,}") if r["wage"] else "an unknown wage",
                r["expiry"], r["years_left"], r["per_1k"], NORM)))
 
@@ -254,8 +300,8 @@ def advice():
         "body": ("Fact, read from memory: ability, potential, reputation, age, wage, "
                  "contract expiry, transfer value, and all 54 visible attributes plus "
                  "all 13 hidden ones. Opinion, and worth arguing with: the meta weights. "
-                 "They come from the pooled community profiles. Meta is its position-specific "
-                 "weighted attribute index on a 0–100 scale. "
+                 "They come from the pooled community profiles. The best eligible player in the "
+                 "loaded save scores 99 at each position. Potential Meta uses that same benchmark. "
                  "Selection uses the IP position. Familiarity is shown separately. "
                  "It is a model, not an exact copy of Genie Scout or the match engine. "
                  "World ranks cover eligible men's players with readable attributes in this "
@@ -314,28 +360,9 @@ class Handler(BaseHTTPRequestHandler):
                     with ROSE.lock:
                         selection.set_threshold(data['minimum'])
                     return self._send({'minimum': selection.MINIMUM})
-                shape = []
-                if isinstance(data, dict):
-                    document = data.get('tactic')
-                    if document is not None:
-                        shape = tactic_config.validate(document)
-                    data = data['players']
-                if not isinstance(data, list) or len(data) > 500:
-                    raise ValueError('Expected up to 500 player snapshots.')
-                rows = []
-                for item in data:
-                    raw, positions = item['raw'], item['positions']
-                    if not isinstance(raw, dict) or not isinstance(positions, dict):
-                        raise ValueError('Invalid snapshot.')
-                    pos, score = matchlab.best(raw, positions)
-                    foot_issues = {s[0]: reason for s in shape if (reason := selection.raw_foot_issue(raw, s))}
-                    rows.append({'position': pos, 'meta': score,
-                                 'potential_meta': matchlab.potential_score(raw, pos, item.get('ca'), item.get('pa')) if pos else None,
-                                 'slot_scores': {s[0]: None if s[0] in foot_issues else selection.tactical_score(raw, s)
-                                                 for s in shape},
-                                 'slot_foot_issues': foot_issues,
-                                 'scores': {p: matchlab.score(raw, p) for p in matchlab.POSITIONS}})
-                return self._send({'id': matchlab.PROFILE['id'], 'rows': rows})
+                with ROSE.lock:
+                    payload = snapshot_scores(data)
+                return self._send(payload)
             except (ValueError, TypeError, KeyError, OSError) as exc:
                 return self._send({'error': str(exc)}, 400)
         if endpoint in ('/api/players/shortlist', '/api/players/fm-list', '/api/staff/fm-list'):
@@ -502,11 +529,20 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == '/api/rival':
             own_team()
-            rows = [sessions.normalise(p) for p in followed_players(1569)]
-            for row in rows:
-                row['potential_meta'] = matchlab.potential_score(
-                    row['attributes'], row['meta_position'], row['ca'], row['pa'])
-            own = [sessions.normalise(p) for p in followed_players(1570)]
+            ranks = world.for_rose(ROSE)
+            def live_rows(club_uid):
+                result = []
+                for player in followed_players(club_uid):
+                    row = sessions.normalise(player)
+                    raw = row['attributes']
+                    pos, score = ranks.best(raw, row['positions'])
+                    row.update(meta_position=pos, meta=score, meta_scale=anchors.SCALE_ID,
+                               meta_positions={p: ranks.position_score(v, p) for p, v in row['meta_positions'].items()},
+                               potential_meta=ranks.position_score(matchlab.potential_score(raw, pos, row['ca'], row['pa']), pos))
+                    result.append(row)
+                return result
+            rows = live_rows(1569)
+            own = live_rows(1570)
             def summary(players):
                 scores = sorted((p['meta'] for p in players if p['meta'] is not None), reverse=True)[:11]
                 return {'players': len(players), 'top11_meta': sum(scores)/len(scores) if scores else None,
@@ -549,7 +585,7 @@ class Handler(BaseHTTPRequestHandler):
                 "player_scope": "men", "population": ROSE.population,
                 "module_base": "0x%x" % ROSE.module_base if ROSE.module_base else None,
                 "attributes": fm26.ATTRIBUTES, "positions": fm26.POSITIONS,
-                "meta_positions": list(matchlab.POSITIONS), "meta_model": matchlab.PROFILE["id"],
+                "meta_positions": list(matchlab.POSITIONS), "meta_model": matchlab.PROFILE["id"], "meta_scale": anchors.SCALE_ID,
                 "person_attributes": fm26.PERSON_ATTRIBUTES, "hidden_attributes": sorted(fm26.HIDDEN),
                 "scout_profiles": scouting.recruitment.PROFILES,
                 "phase": ROSE.phase, "phase_pct": ROSE.phase_pct, "busy": ROSE.busy,
@@ -686,21 +722,9 @@ class Handler(BaseHTTPRequestHandler):
             # Detail ratings must use the same phases as the selected analysis.
             team_key = (q.get("team") or [""])[0]
             selected = (q.get("tactic") or [""])[0]
-            detail_shape = manager.ROSE_SHAPE
-            if team_key:
-                try:
-                    detail_team = int(team_key, 16) if team_key.startswith("0x") else int(team_key)
-                    presets, _ = tactic_config.load_for(ROSE, detail_team)
-                    if selected.startswith("config:"):
-                        detail_shape = next((t["shape"] for t in presets if t["index"] == selected), [])
-                    elif selected.isdigit():
-                        saved = next((t for t in tactic.for_team(ROSE, detail_team)
-                                      if t["index"] == int(selected)), None)
-                        detail_shape = tactic.derive_shape(saved) if saved else []
-                    elif not selected and presets:
-                        detail_shape = presets[0]["shape"]
-                except ValueError:
-                    return self._send({"error": "bad team key"}, 400)
+            shape = detail_shape(team_key or None, selected)
+            ranks = world.for_rose(ROSE)
+            research = matchlab.describe(pl.raw, pl.positions, scale_score=ranks.position_score)
             return self._send({
                 "uid": pl.uid, "key": selection.player_key(pl), "club": pl.club_label or "Unknown", "name": BOOK.get(pl.uid) or pl.name,
                 "full_name": pl.full_name, "common_name": pl.common_name,
@@ -716,15 +740,14 @@ class Handler(BaseHTTPRequestHandler):
                 "positions": pl.positions, "attributes": pl.attributes, "raw": pl.raw,
                 "role": role, "role_score": rscore,
                 "roles": {r: engine.role_score(pl, r) for r in engine.ROLES},
-                "natural_world": world.for_rose(ROSE).natural_positions(pl),
-                "tactical_world": [s for slot in (detail_shape or [])
-                                   if (s := world.for_rose(ROSE).summary(pl, slot, model="matchlab"))],
-                "slot_explanations": [{"slot": slot[0], **selection.explain(pl, slot, "matchlab")} for slot in (detail_shape or [])],
-                "meta": {pos: engine.meta_score(pl, pos)
-                         for pos in matchlab.POSITIONS},
-                "potential_meta": {pos: matchlab.potential_score(pl.raw, pos, pl.ca, pl.pa)
+                "natural_world": ranks.natural_positions(pl),
+                "tactical_world": [s for slot in (shape or [])
+                                   if (s := ranks.summary(pl, slot))],
+                "slot_explanations": [{"slot": slot[0], **ranks.explanation(selection.explain(pl, slot), slot)} for slot in (shape or [])],
+                "meta": research['scores'], "meta_scale": anchors.SCALE_ID, "snapshot": str(ROSE.loaded_at),
+                "potential_meta": {pos: ranks.position_score(matchlab.potential_score(pl.raw, pos, pl.ca, pl.pa), pos)
                                    for pos in matchlab.POSITIONS},
-                "research": matchlab.describe(pl.raw, pl.positions),
+                "research": research,
                 "person": {a: pl.attributes.get(a) for a in fm26.PERSON_ATTRIBUTES},
                 "flags": engine.filter_fails(pl),
                 "hidden": sorted(fm26.HIDDEN),

@@ -90,8 +90,9 @@ Sessions compares a selected endpoint to any earlier session for either club, wi
 CA, PA, remaining PA minus CA, CA/PA percentage, Meta, growth percentage, raw
 attribute changes and a player trajectory. Stable player keys survive address
 changes. Both endpoints are rescored with the same current Match Lab weights;
-Meta development fixes the earlier player's position so retraining does not masquerade
-as attribute growth. PA is ability headroom, not a projection of future Meta.
+Meta development uses the underlying attribute index and fixes the earlier player's
+position. Changes in the world leader or in a player's position cannot create
+attribute growth. Live Meta uses the loaded world's positional or tactical leader as 99.
 Newly tracked players are not automatically described as new signings; the first
 Rangers baseline covers fewer teams than future reads. The Sessions view works
 without an attached game, but capturing requires the verified live Rangers save.

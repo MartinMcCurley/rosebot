@@ -52,10 +52,14 @@ seeds are frozen, results persist across interruptions, and evidence includes
 validation uncertainty. Research comparisons do not change the default ratings.
 See [setup, controls and current save-reader limitations](docs/experiments.md).
 
-The default Meta is the best attribute score among a player's natural positions
-(20 familiarity), with an established-position (15+) fallback if none are natural.
-Selecting a position in the player browser shows that position's attribute score.
-Meta never includes a familiarity multiplier.
+The best eligible player in the loaded save scores **99 Meta** at each position.
+RoseBot divides a player's weighted attribute score by the leader's score, then
+multiplies by 99. Potential Meta uses the same current leader and can exceed 99.
+Search prefers the highest Meta among natural positions (20 familiarity), with
+an established outfield position (15+) as fallback. Selecting a position in
+Search shows that position's rating. Tactical ratings use the eligible leader
+for that slot's roles, familiarity and foot rules. Session development uses the
+underlying attribute index so a change of leader cannot look like player growth.
 
 For Rangers’ 2-4-1-3, the two deep-lying forwards, poacher, defensive midfielder
 and deep-lying playmaker use 80% positional Meta and 20% fit to the attributes

@@ -1,25 +1,19 @@
 """One ranking policy for the UI and spreadsheet, over the loaded save."""
-import engine
-import manager
+import anchors
 import selection
 
 
-class Rankings:
+class Rankings(anchors.Anchors):
     def __init__(self, players, today):
-        self.players = players
+        super().__init__(players)
         self.today = today
         self.boards = {}
 
     def board(self, slot, tactical=True, model="matchlab"):
         if not tactical:
-            slot = position_slot(manager.slot_phases(slot)[0])
+            slot = position_slot(selection.phases(slot)[0])
             model = "matchlab"
-        role = selection.role_profile(slot) if model == "matchlab" else None
-        key = (selection.MINIMUM, selection.MODEL_VERSION, engine.matchlab.PROFILE["id"], tactical,
-               manager.slot_phases(slot), selection.required_foot(slot), selection.preferred_foot(slot),
-               selection.minimum_oop_familiarity(slot),
-               selection.minimum_with_natural_partner(slot),
-               tuple(slot[1:3]) if model == "role" else (), role, slot[13] if role else 0, model)
+        key = ('slot', self.slot_key(slot, model)) if tactical else ('position', slot[0])
         if key not in self.boards:
             pool = []
             for p in self.players:
@@ -27,6 +21,12 @@ class Rankings:
                 if score is not None:
                     pool.append((p, score))
             pool.sort(key=lambda entry: (-entry[1], -entry[0].ca, entry[0].address))
+            leader = pool[0][1] if pool else None
+            if model == 'matchlab':
+                if tactical:
+                    self.slot_leaders[key[1]] = leader
+                else:
+                    self.position_leaders[slot[0]] = leader
             rows = []
             for rank, (p, score) in enumerate(pool, 1):
                 age = None
@@ -36,7 +36,7 @@ class Rankings:
                 rows.append({'rank': rank, 'addr': '0x%x' % p.address,
                              'name': p.name or 'Unnamed player (%s)' % p.uid,
                              'club': p.club, 'age': age, 'ca': p.ca, 'pa': p.pa,
-                             'score': score})
+                             'score': anchors.scale(score, leader) if model == 'matchlab' else score})
             self.boards[key] = (rows, {r['addr']: r for r in rows})
         return self.boards[key]
 
@@ -47,19 +47,37 @@ class Rankings:
             return None
         rank = entry['rank']
         comparison = rows[1] if rank == 1 and len(rows) > 1 else rows[0] if rank > 1 else None
-        return {'rank': rank, 'position': manager.slot_phases(slot)[0], 'score': entry['score'], 'population': len(rows),
+        return {'rank': rank, 'position': selection.phases(slot)[0], 'score': entry['score'], 'population': len(rows),
                 **({'slot': slot[0], 'role': slot[1]} if tactical else {}),
                 'comparison': comparison, 'top10': rows[:10],
                 'metric': ('Role fit' if model == 'role' else 'IP Meta') if tactical else 'Position Meta',
                 'scope': (f'Loaded save; IP Meta; minimum familiarity {selection.familiarity_rule(slot)}'
-                          if tactical else f'Loaded save; position minimum {selection.minimum(manager.slot_phases(slot)[0], 15)}/20; attribute score only')}
+                          if tactical else f'Loaded save; position minimum {selection.minimum(selection.phases(slot)[0], 15)}/20; attribute score only')}
+
+    def anchored_phases(self, phases):
+        return [{**phase, 'striker_meta': self.position_score(phase['striker_meta'], 'ST')}
+                if 'striker_meta' in phase else phase for phase in phases]
+
+    def explanation(self, report, slot, model='matchlab'):
+        """Express every term of the role/foot arithmetic in the same slot units."""
+        if model != 'matchlab' or report is None:
+            return report
+        leader = self.slot_leader(slot, model)
+        result = {**report, 'fit': anchors.scale(report['fit'], leader),
+                  'foot_adjustment': anchors.scale(report['foot_adjustment'], leader),
+                  'phases': self.anchored_phases(report['phases'])}
+        if breakdown := report['role_breakdown']:
+            result['role_breakdown'] = {**breakdown, 'position_meta': anchors.scale(breakdown['position_meta'], leader),
+                                        'role_fit': anchors.scale(breakdown['role_fit'], leader),
+                                        'foot_adjustment': result['foot_adjustment'], 'score': result['fit']}
+        return result
 
     def natural(self, player):
-        position, _ = engine.best_position(player)
+        position, _ = self.best(player.raw, player.positions)
         return self.summary(player, position_slot(position), tactical=False) if position else None
 
     def natural_positions(self, player):
-        positions = [pos for pos in engine.matchlab.POSITIONS
+        positions = [pos for pos in selection.matchlab.POSITIONS
                      if player.positions.get(pos, 0) == 20]
         return [s for pos in positions
                 if (s := self.summary(player, position_slot(pos), tactical=False))]
@@ -71,6 +89,8 @@ def position_slot(position):
 
 def for_rose(rose):
     cached = getattr(rose, '_world_rankings', None)
-    if cached is None or cached.players is not rose.players or cached.today != rose.today():
+    stamp = getattr(rose, 'loaded_at', None)
+    if cached is None or cached.players is not rose.players or cached.today != rose.today() or cached.snapshot != stamp:
         cached = rose._world_rankings = Rankings(rose.players, rose.today())
+        cached.snapshot = stamp
     return cached

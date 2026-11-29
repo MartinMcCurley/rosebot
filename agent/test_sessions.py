@@ -57,6 +57,14 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(report['sessions'][0]['captures'], 0)
         self.assertIsNone(report['sessions'][0]['captured'])
 
+    def test_world_benchmark_movement_is_excluded_from_development(self):
+        before = {**player(), 'meta': 99.0, 'meta_scale': 'world-best-99-v1'}
+        after = {**before, 'meta': 95.0}
+        row, = sessions.development({'players':[after]}, {'players':[before]})
+        self.assertEqual(row['meta'], matchlab.score(after['attributes'], 'MC'))
+        self.assertEqual(row['meta_development'], 0)
+        self.assertEqual(row['meta_growth_pct'], 0)
+
     def test_celtic_keeps_its_own_provenance_and_session_progress(self):
         self.seed()
         stamp = dt.datetime(2026,11,11,13,11).timestamp()

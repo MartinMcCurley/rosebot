@@ -264,12 +264,14 @@ class RangersRoleTests(unittest.TestCase):
                 self.assertEqual(ranks.summary(a, slot_a)['rank'], 1)
                 for slot in (slot_a, slot_b):
                     result = ranks.summary(b, slot)
-                    self.assertEqual(result['score'], selection.fit(b, slot))
+                    leader = max(selection.fit(p, slot) for p in (a, b))
+                    self.assertAlmostEqual(result['score'], 99 * selection.fit(b, slot) / leader)
+                    self.assertEqual(result['top10'][0]['score'], 99)
                     self.assertEqual((result['slot'], result['role']), (slot[0], slot[1]))
                 self.assertEqual(ranks.summary(b, slot_b)['rank'], 1)
                 half = (*slot_b[:13], .5)
-                self.assertEqual(ranks.summary(b, half)['score'], selection.fit(b, half))
-                self.assertEqual(ranks.summary(b, slot_b, tactical=False)['score'], engine.meta_score(b, pos))
+                self.assertEqual(ranks.summary(b, half)['score'], ranks.slot_score(selection.fit(b, half), half))
+                self.assertEqual(ranks.summary(b, slot_b, tactical=False)['score'], 99)
 
     def test_incomplete_inputs_scale_floor_and_role_edits(self):
         slot = self.slots['DMR']

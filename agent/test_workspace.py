@@ -197,16 +197,17 @@ class SelectionTests(unittest.TestCase):
             p.raw['Reflexes'] = 99
             p.wage, p.value, p.natural_positions = 100, 500, ['GK']
         chart = {'AML': [(p, selection.fit(p, WING)) for p in choices[:2]]}
-        slot, = manager.shape_xi([WING], chart, {'AML': (choices[2], 140)}, lambda p: 20)
+        ranks = world.Rankings(choices, datetime.date.today())
+        slot, = manager.shape_xi([WING], chart, {'AML': (choices[2], 140)}, lambda p: 20, ranks)
         for p, row in zip(choices, slot['choices']):
             self.assertEqual((row['addr'], row['ca'], row['pa']), (hex(p.address), p.ca, p.pa))
-            self.assertEqual(row['meta'], selection.fit(p, WING))
-            self.assertEqual(row['pitch_potential_meta'], selection.matchlab.potential_score(
-                p.raw, 'AML', p.ca, p.pa))
+            self.assertEqual(row['meta'], ranks.slot_score(selection.fit(p, WING), WING))
+            potential = selection.matchlab.potential_score(p.raw, 'AML', p.ca, p.pa)
+            self.assertEqual(row['pitch_potential_meta'], ranks.slot_score(potential, WING))
             self.assertEqual(row['familiarity'], {'AML': 15, 'WBL': 0})
-            self.assertEqual(row['meta'], selection.matchlab.score(p.raw, 'AML'))
-            self.assertNotEqual(row['meta'], round(engine.best_position(p)[1], 2))
-        empty, = manager.shape_xi([WING], {'AML': []}, {}, lambda p: 20)
+            self.assertEqual(row['meta'], 99)
+            self.assertGreater(row['pitch_potential_meta'], 99)
+        empty, = manager.shape_xi([WING], {'AML': []}, {}, lambda p: 20, ranks)
         self.assertEqual(empty['choices'], [None, None, None])
 
     def test_pitch_potential_meta_projects_role_attributes_and_preserves_preferred_foot(self):

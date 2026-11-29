@@ -105,11 +105,18 @@ def potential_score(raw, position, ca, pa):
     return score(projected, position) if projected is not None else None
 
 
-def best(raw, positions):
+def best(raw, positions, *, scale_score=None):
     """Prefer scorable natural positions, then established outfield positions."""
     for lower in (20, 15):
-        pool = [(pos, s) for pos in POSITIONS if (positions.get(pos) or 0) >= (20 if pos == 'GK' else lower)
-                and (s := score(raw, pos)) is not None]
+        pool = []
+        for pos in POSITIONS:
+            if (positions.get(pos) or 0) < (20 if pos == 'GK' else lower):
+                continue
+            value = score(raw, pos)
+            if scale_score is not None:
+                value = scale_score(value, pos)
+            if value is not None:
+                pool.append((pos, value))
         if pool:
             return max(pool, key=lambda item: item[1])
     return None, None
@@ -141,11 +148,20 @@ def contributions(raw, position):
     return result
 
 
-def describe(raw, positions):
-    pos, value = best(raw, positions)
+def describe(raw, positions, *, scale_score=None):
+    pos, value = best(raw, positions, scale_score=scale_score)
+    scores = {p: score(raw, p) for p in POSITIONS}
+    if scale_score is None:
+        breakdown = {f: contributions(raw, p) for f, p in
+                     {family: code for code, family in POSITIONS.items()}.items()}
+    else:
+        scores = {p: scale_score(s, p) for p, s in scores.items()}
+        # Positions sharing weights can have different world leaders.
+        breakdown = {p: contributions(raw, p) for p in POSITIONS}
+        for p, terms in breakdown.items():
+            for term in terms:
+                term['points'] = scale_score(term['points'], p)
     return {'id': PROFILE['id'], 'label': PROFILE['label'], 'source': PROFILE['source'],
             'position': pos, 'score': value, 'families': POSITIONS,
-            'contributions': {f: contributions(raw, p) for f, p in
-                              {family: code for code, family in POSITIONS.items()}.items()},
-            'scores': {p: score(raw, p) for p in POSITIONS},
+            'contributions': breakdown, 'scores': scores,
             'warnings': warnings(raw, pos) if pos else []}

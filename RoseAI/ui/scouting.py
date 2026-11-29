@@ -10,6 +10,7 @@ import math
 import engine
 import selection
 import recruitment
+import world
 
 fm26 = engine.fm26
 ATTRIBUTES = tuple(fm26.ATTRIBUTES + fm26.PERSON_ATTRIBUTES)
@@ -88,10 +89,7 @@ class SearchIndex:
         if self.players is not rose.players or self.stamp != rose.loaded_at:
             self.players, self.stamp = rose.players, rose.loaded_at
             self.scores = {}
-        ranks = None
-        if query.get('sort') == 'world':
-            import world
-            ranks = world.for_rose(rose)
+        ranks = world.for_rose(rose)
         return search(rose.players, rose.today(), query, name_override, self.scores, ranks,
                       shortlist=shortlist, club_members=club_members, pool=pool)
 
@@ -99,12 +97,14 @@ class SearchIndex:
 def search(players, today, q, name_override=lambda uid: None, scores=None, ranks=None, *, shortlist=False, club_members=None, pool=None):
     """q contains scalar query-string values. Filter first, paginate last."""
     config = recruitment.settings(q)
+    if ranks is None:
+        ranks = world.Rankings(players, today)
     ranges = {field: bounds(q, lower, upper, maximum) for field, lower, upper, maximum in (
         ('age', 'minage', 'maxage', 120), ('ca', 'minca', 'maxca', 200),
         ('pa', 'minpa', 'maxpa', 200), ('headroom', 'mingap', 'maxgap', 200),
         ('value', 'minvalue', 'maxvalue', 1e12), ('wage', 'minwage', 'maxwage', 1e9),
-        ('meta', 'minmeta', 'maxmeta', 1000),
-        ('potential_meta', 'minpotentialmeta', 'maxpotentialmeta', 100),
+        ('meta', 'minmeta', 'maxmeta', math.inf),
+        ('potential_meta', 'minpotentialmeta', 'maxpotentialmeta', math.inf),
         ('scout_rating', 'minrating', 'maxrating', 100),
         ('recruitment_score', 'minrecruitment', 'maxrecruitment', 100),
         ('commitment', 'mincommitment', 'maxcommitment', 1e12))}
@@ -153,7 +153,7 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
         reference = matches[0] if matches else None
         if reference is None:
             raise ValueError('Similarity reference is not in this loaded save. Open a player again.')
-        pos = pos or engine.best_position(reference)[0]
+        pos = pos or ranks.best(reference.raw, reference.positions)[0]
         if not pos or similarity(reference, reference, pos) is None:
             raise ValueError('Reference has incomplete data for similarity at this position.')
     elif sort == 'similarity':
@@ -171,7 +171,8 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
         elif scores is not None and cache_key in scores:
             value = scores[cache_key]
         else:
-            value = engine.matchlab.potential_score(player.raw, position, player.ca, player.pa)
+            value = ranks.position_score(
+                engine.matchlab.potential_score(player.raw, position, player.ca, player.pa), position)
             if scores is not None:
                 scores[cache_key] = value
         row['potential_meta'] = value
@@ -219,16 +220,18 @@ def search(players, today, q, name_override=lambda uid: None, scores=None, ranks
             continue
         score_key = (engine.matchlab.PROFILE["id"], p.address, pos)
         if scores is not None and score_key in scores:
-            mp, score = scores[score_key]
+            mp, score, raw_quality = scores[score_key]
         else:
-            mp, score = (pos, engine.meta_score(p, pos)) if pos else engine.best_position(p)
+            if pos:
+                raw_quality = engine.meta_score(p, pos)
+                mp, score = pos, ranks.position_score(raw_quality, pos)
+            else:
+                mp, score = ranks.best(p.raw, p.positions)
+                raw_quality = engine.best_position(p)[1]
             if scores is not None:
-                scores[score_key] = (mp, score)
-        row.update(meta_pos=mp, meta=score if mp else None)
+                scores[score_key] = (mp, score, raw_quality)
+        row.update(meta_pos=mp, meta=score, raw_quality=raw_quality)
         if sort == 'world':
-            import world
-            if ranks is None:
-                ranks = world.Rankings(players, today)
             rank = ranks.summary(p, world.position_slot(mp), tactical=False) if mp else None
             row['world'] = rank['rank'] if rank else None
         if not in_range(row['meta'], ranges['meta']):

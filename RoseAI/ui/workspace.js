@@ -144,9 +144,9 @@ const Workspace = window.Workspace = (() => {
     const range=FilterDesk.range;
     const definitions={
       tactics:{title:'Find candidates',fields:[...FilterDesk.playerFields('IP Meta'),{key:'slot',label:'Tactical slot',type:'select',group:'Tactical fit',options:[]}],quick:playerQuick(),onChange:renderTacticCandidates,note:'Filters narrow the candidate table. Your complete formation stays visible below.'},
-      recruitment:{title:'Recommendations',fields:[{key:'search',label:'Name or club',type:'text'},{key:'slot',label:'Tactical slot',type:'select',group:'Position',options:[]},{key:'kind',label:'Move',type:'select',group:'Availability',options:[['buy','Transfer'],['loan-in','Loan']]},range('fit','IP Meta',100),range('value','Stored fee (£)',1e12,'Financial'),range('wage','Wage / week (£)',1e9,'Financial')],onChange:renderRecommendations,note:'Filters apply to recommended moves. The transfer plan and budget totals include every planned move.'},
-      shortlist:{title:'Saved targets',fields:[...FilterDesk.playerFields(),range('value','Stored fee (£)',1e12,'Financial')],quick:playerQuick(),onChange:renderSaved,note:'Filters use saved player snapshots. Open a profile to refresh it. Comparisons and exports include your full selection.'},
-      history:{title:'Player changes',fields:[{key:'search',label:'Name or club',type:'text'},{key:'kind',label:'Change',type:'select',group:'Change type',options:[['updated','Tracked'],['joined squad','Newly tracked'],['left squad','No longer tracked'],['baseline','Baseline']]}],onChange:()=>Sessions.filter(),note:'Compare saved session endpoints. PA is ability headroom, not a prediction of future Meta.'}
+      recruitment:{title:'Recommendations',fields:[{key:'search',label:'Name or club',type:'text'},{key:'slot',label:'Tactical slot',type:'select',group:'Position',options:[]},{key:'kind',label:'Move',type:'select',group:'Availability',options:[['buy','Transfer'],['loan-in','Loan']]},range('fit','IP Meta'),range('value','Stored fee (£)',1e12,'Financial'),range('wage','Wage / week (£)',1e9,'Financial')],onChange:renderRecommendations,note:'Filters apply to recommended moves. The transfer plan and budget totals include every planned move.'},
+      shortlist:{title:'Saved targets',fields:[...FilterDesk.playerFields(),range('value','Stored fee (£)',1e12,'Financial')],quick:playerQuick(),onChange:renderSaved,note:'Filters use the saved attributes. Current and Potential Meta share the loaded save’s world benchmark. Open a player to refresh their attributes.'},
+      history:{title:'Player changes',fields:[{key:'search',label:'Name or club',type:'text'},{key:'kind',label:'Change',type:'select',group:'Change type',options:[['updated','Tracked'],['joined squad','Newly tracked'],['left squad','No longer tracked'],['baseline','Baseline']]}],onChange:()=>Sessions.filter(),note:'Compare saved sessions using raw Meta to measure attribute development.'}
     };
     for(const [id,config] of Object.entries(definitions)){
       const view=$(`[data-view="${id}"]`);
@@ -288,7 +288,7 @@ const Workspace = window.Workspace = (() => {
     content.querySelectorAll('[data-pin-player]').forEach(b=>b.onclick=()=>{dialog.close();setPin(sid,'pins',b.dataset.pinPlayer)});
     dialog.showModal();
   }
-  function compactPlayer(p){return {key:p.key,uid:p.uid,addr:p.addr,name:p.name,club:p.club,ca:p.ca,pa:p.pa,age:p.age,value:p.value,wage:p.wage,expiry:p.expiry,positions:p.positions,attributes:p.attributes,raw:p.raw,meta:p.meta,slot_explanations:p.slot_explanations,model_version:p.research?.id??p.model_version,model:p.model??STATE.analysis?.model,tactic:p.tactic??STATE.analysis?.tactic_index,captured:p.captured??STATE.status?.game_date??''}}
+  function compactPlayer(p){return {key:p.key,uid:p.uid,addr:p.addr,name:p.name,club:p.club,ca:p.ca,pa:p.pa,age:p.age,value:p.value,wage:p.wage,expiry:p.expiry,positions:p.positions,attributes:p.attributes,raw:p.raw,meta:p.meta,meta_scale:p.meta_scale,meta_snapshot:p.snapshot??p.meta_snapshot,slot_explanations:p.slot_explanations,model_version:p.research?.id??p.model_version,model:p.model??STATE.analysis?.model,tactic:p.tactic??STATE.analysis?.tactic_index,captured:p.captured??STATE.status?.game_date??''}}
   function storePlayer(p){const d=data(),item=compactPlayer(p),i=d.shortlist.findIndex(x=>x.key===p.key);if(i<0)d.shortlist.push(item);else d.shortlist[i]=item;persist();renderSaved();notice(p.name+' saved to your shortlist.')}
   function comparePlayer(p){const d=data();if(d.compare.some(x=>x.key===p.key))return;if(d.compare.length===3){notice('Remove a comparison before adding another player; up to three can be compared.');return}d.compare.push(compactPlayer(p));persist();renderSaved();notice(p.name+' added to comparison.')}
   async function fetchPlayer(addr){const originalScope=scope(),originalTactic=STATE.analysis?.tactic_index,query=new URLSearchParams({team:$('#mteam').value,tactic:$('#mtac').value,model:'matchlab'});const response=await fetch('/api/player/'+encodeURIComponent(addr)+'?'+query);const p=await response.json();if(originalScope!==scope())throw Error('The club or career changed. Select the player again.');if(!response.ok)throw Error(p.error||'Player unavailable');return {...p,model:query.get('model'),tactic:originalTactic,captured:STATE.status?.game_date||''}}
@@ -316,7 +316,7 @@ const Workspace = window.Workspace = (() => {
         const ratings = active(player);
         const issue = ratings?.slot_foot_issues?.[id];
         if (issue) return `<td>Ineligible<small>${esc(issue)}</small></td>`;
-        const value = analysis.tactic_document ? ratings?.slot_scores[id] : ratings?.scores[slot[3][0]];
+        const value = ratings?.slot_scores?.[id];
         return `<td>${formatMeta(value, 'Incomplete')}</td>`;
       });
       return `<tr><td>${esc(id)} · ${esc(role)} IP Meta${rule?`<small>${esc(rule)}</small>`:''}</td>${cells.join('')}</tr>`;
@@ -326,29 +326,41 @@ const Workspace = window.Workspace = (() => {
   let savedRequest = 0;
   async function renderSaved(){
     const request = ++savedRequest, d = data(), version = STATE.status?.meta_model || STATE.analysis?.research_profile?.id;
-    const tactic = STATE.analysis?.tactic_document || null;
-    const context = JSON.stringify([version, STATE.analysis?.model_version, tactic]);
-    const pending = [...new Set([...d.shortlist, ...d.compare])].filter(p=>version && snapshotScores.get(p)?.context!==context);
+    const snapshot = STATE.status?.attached ? STATE.status.loaded_at : null;
+    const analysis = STATE.analysis;
+    const tactic = analysis?.tactic_document || null;
+    const context = JSON.stringify([version, snapshot, analysis?.model_version, analysis?.minimum_familiarity,
+      analysis?.team, analysis?.tactic_index, tactic]);
+    const pending = [...new Set([...d.shortlist, ...d.compare])].filter(p=>snapshot!=null && snapshotScores.get(p)?.context!==context);
     try {
       for(let i=0;i<pending.length;i+=500){
         const batch=pending.slice(i,i+500);
-        const response=await fetch('/api/snapshot-meta',{method:'POST',body:JSON.stringify({tactic, players:batch.map(p=>({raw:p.raw||{},positions:p.positions||{},ca:p.ca,pa:p.pa}))})});
+        const response=await fetch('/api/snapshot-meta',{method:'POST',body:JSON.stringify({
+          tactic, team:analysis?.team, tactic_index:analysis?.tactic_index,
+          players:batch.map(p=>({raw:p.raw||{},positions:p.positions||{},ca:p.ca,pa:p.pa}))
+        })});
         if(!response.ok)throw Error('Could not recalculate saved Meta.');
         const result=await response.json();
         if(request!==savedRequest)return;
+        if(Number(result.snapshot)!==Number(snapshot))throw Error('The loaded save changed. Update Rosebot to refresh the benchmark for saved players.');
         batch.forEach((p,j)=>snapshotScores.set(p,{context,...result.rows[j]}));
       }
     }catch(error){if(request===savedRequest)notice(error.message);}
     if(request!==savedRequest)return;
-    const active=p=>version && snapshotScores.get(p)?.context===context?snapshotScores.get(p):null;
+    const active=p=>snapshot!=null && snapshotScores.get(p)?.context===context?snapshotScores.get(p):null;
     const visible=d.shortlist.map((p,i)=>({p,i})).filter(({p})=>!desks.shortlist||desks.shortlist.test({...p,meta:active(p)?.meta??null},STATE.analysis?.game_date));$('#shortlistContent').innerHTML=visible.length?`<div class="table-scroll"><table><thead><tr><th>Player</th><th>Club</th><th>Best Meta</th><th title="Estimated Meta at full PA in the same position">Potential Meta</th><th>CA / PA</th><th>Stored fee</th><th>Current wage</th><th>Actions</th></tr></thead><tbody>${visible.map(({p,i})=>`<tr><td>${playerLink(p,true)}<small>Saved ${esc(p.captured)} · ${esc(active(p)?.meta!=null?version:(p.model_version||(p.model==="matchlab"?"matchlab-13b-gd-v1":p.model)||"Unversioned historical snapshot"))}</small></td><td>${esc(p.club||'Unattached')}</td><td data-sort-value="${active(p)?.meta??''}">${formatMeta(active(p)?.meta, 'Incomplete')}<small>${esc(active(p)?.position||'')}</small></td><td data-sort-value="${active(p)?.potential_meta??''}">${formatMeta(active(p)?.potential_meta, 'Incomplete')}</td><td>${p.ca} / ${p.pa}</td><td>${cash(p.value)}</td><td>${cash(p.wage)}</td><td><div class="action-row"><button class="btn ghost" data-saved-open="${i}">Refresh / open</button><button class="btn ghost" data-saved-compare="${i}">Compare</button><button class="btn ghost" data-saved-remove="${i}">Remove</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p>No saved targets match. Clear filters or save players from Search.</p>';
+    const benchmarkNote = document.createElement('p');
+    benchmarkNote.className = 'muted';
+    benchmarkNote.textContent = snapshot!=null ? `Saved player attributes are rated against the world leaders in the loaded save (${STATE.status.game_date}). Each leader scores 99.`
+      : 'Load a save to rate saved players against its world leaders.';
+    if (d.shortlist.length) $('#shortlistContent').prepend(benchmarkNote);
     shortlistTools();
     $('#shortlistContent').querySelectorAll('[data-saved-open]').forEach(b=>b.onclick=()=>openSaved(d.shortlist[Number(b.dataset.savedOpen)]));$('#shortlistContent').querySelectorAll('[data-saved-compare]').forEach(b=>b.onclick=()=>comparePlayer(d.shortlist[Number(b.dataset.savedCompare)]));$('#shortlistContent').querySelectorAll('[data-saved-remove]').forEach(b=>b.onclick=()=>{d.shortlist.splice(Number(b.dataset.savedRemove),1);persist();renderSaved()});
     const fields=[['Snapshot date',p=>p.captured||'Unknown'],['Age',p=>p.age??'Unknown'],['3-year commitment (current wage)',p=>cash(ShortlistTools.commitment(p))],['Club',p=>p.club||'Unattached'],['CA',p=>p.ca],['PA',p=>p.pa],
       ['Meta position',p=>active(p)?.position||'Unknown'],['Current Meta',p=>formatMeta(active(p)?.meta,'Incomplete')],
       ['Potential Meta (at full PA)',p=>formatMeta(active(p)?.potential_meta,'Incomplete')],
       ['Stored fee',p=>cash(p.value)],['Weekly wage',p=>cash(p.wage)],['Contract',p=>p.expiry||'Unknown']],attributes=[...new Set(d.compare.flatMap(p=>Object.keys(p.attributes||{})))];
-    $('#comparisonContent').innerHTML=`<div class="action-row"><label>Add an incumbent <select id="compareIncumbent"><option value="">Choose squad player</option>${(STATE.analysis?.squad||[]).map(p=>`<option value="${esc(p.addr)}">${esc(p.name)}</option>`).join('')}</select></label><button class="btn ghost" id="addIncumbent">Compare</button></div><p class="muted">The first player is the reference. Attribute differences are highlighted; lower injury proneness, dirtiness and controversy are preferred. Other attribute preferences depend on your tactic. Up to three players. Values are snapshots from their last opened profile; refresh saved targets to update them.</p>${d.compare.length?`<div class="table-scroll"><table class="comparison-table"><thead><tr><th>Measure</th>${d.compare.map((p,i)=>`<th>${playerLink(p,true)}<button class="text-button" data-remove-compare="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>${fields.map(([name,fn])=>`<tr><td>${esc(name)}</td>${d.compare.map(p=>`<td>${esc(fn(p))}</td>`).join('')}</tr>`).join('')}${comparisonSlotRows(STATE.analysis, d.compare, active)}${attributes.map(k=>`<tr><td>${esc(k.replace(/([a-z])([A-Z])/g,'$1 $2'))}</td>${d.compare.map(p=>`<td class="${ShortlistTools.delta(p,d.compare[0],k)?.preferred?'comparison-preferred':''}">${p.attributes?.[k]??'Unknown'}${p!==d.compare[0]&&ShortlistTools.delta(p,d.compare[0],k)?.difference?`<small>${ShortlistTools.delta(p,d.compare[0],k).difference>0?'+':''}${ShortlistTools.delta(p,d.compare[0],k).difference} vs reference</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>Add an incumbent or use Compare in a player profile.</p>'}`;
+    $('#comparisonContent').innerHTML=`<div class="action-row"><label>Add an incumbent <select id="compareIncumbent"><option value="">Choose squad player</option>${(STATE.analysis?.squad||[]).map(p=>`<option value="${esc(p.addr)}">${esc(p.name)}</option>`).join('')}</select></label><button class="btn ghost" id="addIncumbent">Compare</button></div><p class="muted">The first player is the reference. Attribute differences are highlighted; lower injury proneness, dirtiness and controversy are preferred. Other attribute preferences depend on your tactic. Up to three players. Attributes come from each player's saved profile. ${esc(benchmarkNote.textContent)}</p>${d.compare.length?`<div class="table-scroll"><table class="comparison-table"><thead><tr><th>Measure</th>${d.compare.map((p,i)=>`<th>${playerLink(p,true)}<button class="text-button" data-remove-compare="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>${fields.map(([name,fn])=>`<tr><td>${esc(name)}</td>${d.compare.map(p=>`<td>${esc(fn(p))}</td>`).join('')}</tr>`).join('')}${comparisonSlotRows(STATE.analysis, d.compare, active)}${attributes.map(k=>`<tr><td>${esc(k.replace(/([a-z])([A-Z])/g,'$1 $2'))}</td>${d.compare.map(p=>`<td class="${ShortlistTools.delta(p,d.compare[0],k)?.preferred?'comparison-preferred':''}">${p.attributes?.[k]??'Unknown'}${p!==d.compare[0]&&ShortlistTools.delta(p,d.compare[0],k)?.difference?`<small>${ShortlistTools.delta(p,d.compare[0],k).difference>0?'+':''}${ShortlistTools.delta(p,d.compare[0],k).difference} vs reference</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>Add an incumbent or use Compare in a player profile.</p>'}`;
     $('#addIncumbent').onclick=async()=>{if($('#compareIncumbent').value)comparePlayer(await fetchPlayer($('#compareIncumbent').value))};$('#comparisonContent').querySelectorAll('[data-remove-compare]').forEach(b=>b.onclick=()=>{d.compare.splice(Number(b.dataset.removeCompare),1);persist();renderSaved()});
     $('#dismissedContent').innerHTML=Object.entries(d.dismissed).map(([key,item])=>`<div class="dismissed-row"><p><b>${playerLink({...item,key:item.playerKey,uid:item.uid||key.split(':')[0]},true)}</b> · ${esc(item.reason)}</p><button class="btn ghost" data-restore="${esc(key)}">Restore</button></div>`).join('')||'<p>No dismissed recommendations.</p>';$('#dismissedContent').querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{delete d.dismissed[b.dataset.restore];persist();renderRecommendations();renderSaved()});
   }

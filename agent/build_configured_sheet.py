@@ -8,6 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'RoseAI/ui'))
 import engine
+import anchors
 import manager
 import matchlab
 import selection
@@ -24,13 +25,22 @@ def build(snapshot, config):
     used, sections, tactical = set(), [], []
 
     def row(p, slot=None):
-        meta_pos, meta = (slot[3][0], manager.slot_fit(p, slot)) if slot else engine.best_position(p)
+        if slot:
+            meta_pos = slot[3][0]
+            meta = ranks.slot_score(manager.slot_fit(p, slot), slot)
+            potential = ranks.slot_score(selection.potential_fit(p, slot), slot)
+            breakdown = ranks.explanation(selection.explain(p, slot), slot)['role_breakdown']
+        else:
+            meta_pos, meta = ranks.best(p.raw, p.positions)
+            potential = ranks.position_score(matchlab.potential_score(p.raw, meta_pos, p.ca, p.pa), meta_pos) if meta_pos else None
+            breakdown = None
         return {'name': p.name or f'Unnamed player ({p.uid})',
                 'age': today.year-p.dob.year-((today.month,today.day)<(p.dob.month,p.dob.day)) if p.dob else None,
                 'ca': p.ca, 'pa': p.pa if 1 <= p.pa <= 200 else None,
                 'meta': round(meta, 2) if meta is not None else None,
+                'potential_meta': round(potential, 2) if potential is not None else None,
                 'fit': round(meta, 2) if slot and meta is not None else None,
-                'role_breakdown': selection.role_breakdown(p.raw, slot) if slot else None,
+                'role_breakdown': breakdown,
                 'world': ranks.natural(p), 'natural_world': ranks.natural_positions(p),
                 'tactical_world': ranks.summary(p,slot) if slot else None,
                 'meta_pos': meta_pos, 'natural': '/'.join(p.natural_positions),
@@ -69,7 +79,7 @@ def build(snapshot, config):
         for summary in [entry['world'], entry['tactical_world']] + entry['natural_world']:
             if summary:
                 summary.pop('top10', None)
-    return {'model_version':engine.matchlab.PROFILE['id'], 'selection_version':selection.MODEL_VERSION,
+    return {'model_version':engine.matchlab.PROFILE['id'], 'meta_scale':anchors.SCALE_ID, 'selection_version':selection.MODEL_VERSION,
             'date':str(today), 'count':len(squad), 'first_team_count':len(first_team),
             'total_players':len(ps), 'sections':sections, 'tops':tops,
             'tactical_tops':tactical, 'manager':snapshot['manager'], 'xi':xi,

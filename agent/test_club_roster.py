@@ -20,16 +20,22 @@ class ClubRosterTests(unittest.TestCase):
         p = player(1, positions={'MR': 20, 'AMC': 15})
         rose = manager.engine.Rose()
         rose.players = [p]
-        expected = server.matchlab.potential_score(p.raw, 'MR', p.ca, p.pa)
-        self.assertIsNotNone(expected)
+        expected = 99 * server.matchlab.potential_score(p.raw, 'MR', p.ca, p.pa) / server.matchlab.score(p.raw, 'MR')
+        self.assertGreater(expected, 99)
         analysis = manager.analyse(rose, p.team_addr)
         own, = analysis['club_squad']
         self.assertEqual(own['meta_position'], 'AMC')
         self.assertEqual(own['potential_meta_position'], 'MR')
-        self.assertEqual(own['potential_meta'], expected)
+        self.assertAlmostEqual(own['potential_meta'], expected)
+        self.assertEqual(own['meta'], 99)
         for slot in analysis['analysis_shape']:
             candidate, = analysis['candidates'][slot[0]]
-            self.assertEqual(candidate['pitch_potential_meta'], manager.selection.potential_fit(p, slot))
+            if candidate['eligible']:
+                self.assertEqual(candidate['meta'], 99)
+                self.assertAlmostEqual(candidate['pitch_potential_meta'], 99 * manager.selection.potential_fit(p, slot) /
+                                       manager.selection.fit(p, slot))
+            else:
+                self.assertIsNone(candidate['pitch_potential_meta'])
 
         rose.rosters = rosters.Membership({200: {p.team_addr}}, {p.team_addr: {p.address}})
         request = SimpleNamespace(path='/api/rival', _send=lambda result: result)
@@ -37,7 +43,7 @@ class ClubRosterTests(unittest.TestCase):
              patch.object(rose, 'read_at', return_value=(1569).to_bytes(4, 'little')):
             rival, = server.Handler._get(request)['rows']
         self.assertEqual(rival['meta_position'], 'MR')
-        self.assertEqual(rival['potential_meta'], expected)
+        self.assertAlmostEqual(rival['potential_meta'], expected)
 
     def test_followed_rangers_and_celtic_use_listed_membership(self):
         import server

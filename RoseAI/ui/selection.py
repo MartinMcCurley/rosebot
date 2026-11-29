@@ -153,7 +153,7 @@ def foot_rule(slot):
     if foot := required_foot(slot):
         return f'Requires a {foot}-footed player.'
     if foot := preferred_foot(slot):
-        return f'Prefers a {foot}-footed player. A weaker or unverified {foot} foot costs {FOOT_PENALTY} point of slot fit.'
+        return f'Prefers a {foot}-footed player. A weaker or unverified {foot} foot costs {FOOT_PENALTY} raw point before world benchmarking.'
     return None
 
 
@@ -272,7 +272,7 @@ def explain(p, slot, model='matchlab', threshold=None):
         foot = preferred_foot(slot)
         reason = (f'The {foot} foot is weaker' if matches_foot(p.raw, foot) is False
                   else 'Foot ratings are incomplete')
-        warnings.append(f'{reason}. Slot fit is reduced by {FOOT_PENALTY} point.')
+        warnings.append(f'{reason}. The foot adjustment deducts {FOOT_PENALTY} raw point before world benchmarking.')
     if details[1]['familiarity'] < oop_min:
         reasons.append(f'OOP familiarity at {op} is {details[1]["familiarity"]}/20. {slot[0]} requires at least {oop_min}/20.')
     elif ip != op and details[1]['familiarity'] < minimum(op, threshold):

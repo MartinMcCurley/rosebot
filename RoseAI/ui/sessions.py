@@ -41,6 +41,7 @@ def connect(path=None):
 
 
 def normalise(p):
+    """Recompute development on a fixed attribute scale across capture dates."""
     raw = p.get('attributes') or {}
     is_staff=p.get('entity')=='staff'
     pos, meta = (None,None) if is_staff else matchlab.best(raw, p.get('positions') or {})
@@ -130,7 +131,7 @@ def report(selected=None, baseline=None, path=None, club='rangers'):
                              for p in [timeline[n].get(row['key'])] if p]
     return {'career': career.NAME, 'club': club, 'sessions': items, 'selected': selected, 'baseline': baseline,
             'active': next((s['number'] for s in items if s['status'] == 'active'), None),
-            'next_number': numbers[-1]+1, 'rows': rows, 'model': matchlab.PROFILE['id'],
+            'next_number': numbers[-1]+1, 'rows': rows, 'model': matchlab.PROFILE['id'], 'meta_scale': 'raw',
             'comparison_available': bool(current and previous),
             'baseline_missing': baseline is not None and previous is None,
             'coverage_changed': bool(current and previous and current.get('coverage') != previous.get('coverage'))}

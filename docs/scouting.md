@@ -8,7 +8,7 @@ milestone improves the browser over the population it already reads.
 
 - Every retained men's player is searchable, even with an unknown date of birth,
   unranked attributes, or an age outside the recruitment model's 14–45 range.
-- Combined age, CA, PA, PA-minus-CA, current Meta, fee and weekly wage ranges;
+- Combined age, CA, PA, PA-minus-CA, current Meta, Potential Meta, fee and weekly wage ranges;
   club substring, established position (15+ familiarity), contract status and
   expiry-date filters. All active conditions must match.
 - Any visible attribute, foot ability or hidden trait can have a displayed
@@ -72,7 +72,9 @@ than a memory address, and reports a missing reference after changing saves.
 
 ## Recruitment workbench expansion
 
-Search uses community positional Meta exclusively. Legacy saved searches are migrated away
+The current leader at each position in the loaded save scores 99. Search uses that
+same full-save benchmark after filtering by club, importing an FM list or paging
+through matches. Potential Meta can exceed 99. Legacy saved searches are migrated away
 from custom/role rating settings. The historical calculation API is retained
 for reproducibility, but those models are not selectable in the app.
 
@@ -86,7 +88,7 @@ moves are assessed together against the club budget.
 
 Recruitment score is a preference model on a 0–100 scale:
 
-- 40% current quality: community positional Meta at the selected or best established position.
+- 40% current quality from the underlying attribute index at the selected position, or the best eligible position on that underlying scale.
 - 20% potential capacity: PA/2, not projected development.
 - 15% age preference: 100 at 18 or younger, decreasing by five per year.
 - 25% cost efficiency: `100 / (1 + commitment / cost_benchmark)`.
