@@ -4,6 +4,8 @@ import math
 from bisect import bisect_right
 from pathlib import Path
 
+import development
+
 DIRECTORY = Path(__file__).resolve().parents[2] / 'weights'
 PROFILE = json.loads((DIRECTORY / 'community-2026-11-23.json').read_text(encoding='utf8'))
 EVIDENCE = json.loads((DIRECTORY / 'harvestgreen-v4-home.json').read_text(encoding='utf8'))
@@ -34,6 +36,11 @@ def knots(record):
 
 
 CURVES = {a: curve for a, r in EVIDENCE['attributes'].items() if (curve := knots(r))}
+
+# Unsmoothed observations, in percentage points, for the research disclosure.
+# home_delta uses the common level-12 side as its baseline.
+HOME_12_TO_16 = {a: 100 * EVIDENCE['attributes'][a]['home_delta'][LEVELS.index(16)]
+                 for a in CURVES}
 
 
 def valid(value):
@@ -79,15 +86,18 @@ def score(raw, position, *, linear=False):
     return 5 * total / TOTALS[position]
 
 
-def projected_attributes(raw, ca, pa, attributes):
-    """Apply the full-PA growth scenario to the requested scoring inputs."""
+def projected_attributes(raw, ca, pa, age, attributes):
+    """Apply expected development to the requested scoring inputs."""
     if any(type(n) not in (int, float) or not 1 <= n <= 200 for n in (ca, pa)):
         return None
     if pa <= ca:
         return raw
-    # Ten ability points buy one displayed attribute level in this scenario.
-    # One displayed level spans five raw points. Keep fractional gains for scoring.
-    gain = (pa - ca) / 2
+    if type(age) not in (int, float) or not 0 < age <= 120:
+        return None
+    # Ten projected ability points add one displayed level (five raw points).
+    gain = (development.project_ability(ca, pa, age) - ca) / 2
+    if gain == 0:
+        return raw
     projected = raw.copy()
     for attr in attributes:
         value = raw.get(attr)
@@ -97,11 +107,11 @@ def projected_attributes(raw, ca, pa, attributes):
     return projected
 
 
-def potential_score(raw, position, ca, pa):
-    """Estimate Meta at full PA in the given position under uniform attribute growth."""
+def potential_score(raw, position, ca, pa, age):
+    """Estimate future Meta in the given position using projected ability growth."""
     if position not in WEIGHTS:
         return None
-    projected = projected_attributes(raw, ca, pa, WEIGHTS[position])
+    projected = projected_attributes(raw, ca, pa, age, WEIGHTS[position])
     return score(projected, position) if projected is not None else None
 
 

@@ -65,26 +65,39 @@ class MatchLabTests(unittest.TestCase):
         raw = player().raw
         raw.update(Pace=99, Pressure=35, ImportantMatches=50, Determination=45)
         original = raw.copy()
-        projected = {a: min(100, v + 5.5) for a, v in raw.items()}
+        gain = 5.5 * math.exp(-11 / 70)
+        projected = {a: min(100, v + gain) for a, v in raw.items()}
         for a in ('Pressure', 'ImportantMatches', 'Determination'):
             projected[a] = raw[a]
         for pos in matchlab.POSITIONS:
             with self.subTest(pos=pos):
                 expected = matchlab.score(projected, pos)
-                self.assertAlmostEqual(matchlab.potential_score(raw, pos, 110, 121), expected)
+                self.assertAlmostEqual(matchlab.potential_score(raw, pos, 110, 121, 18), expected)
                 self.assertGreaterEqual(expected, matchlab.score(raw, pos))
-                self.assertEqual(matchlab.potential_score(raw, pos, 121, 121), matchlab.score(raw, pos))
+                self.assertEqual(matchlab.potential_score(raw, pos, 121, 121, None), matchlab.score(raw, pos))
         self.assertEqual(raw, original)
+
+    def test_large_ability_gap_at_26_projects_little_growth(self):
+        raw = player().raw
+        current = matchlab.score(raw, 'DR')
+        age_26 = matchlab.potential_score(raw, 'DR', 78, 135, 26)
+        age_18 = matchlab.potential_score(raw, 'DR', 78, 135, 18)
+        self.assertGreater(age_26, current)
+        self.assertLess(age_26, current + 3)
+        self.assertGreater(age_18, age_26 + 5)
+        self.assertEqual(matchlab.potential_score(raw, 'DR', 78, 135, 27), current)
 
     def test_potential_meta_requires_valid_ability_and_position_attributes(self):
         raw = player().raw
         for invalid in (None, 0, -1, 201, math.nan, math.inf, True, '100'):
-            self.assertIsNone(matchlab.potential_score(raw, 'GK', invalid, 150))
-            self.assertIsNone(matchlab.potential_score(raw, 'GK', 100, invalid))
-        self.assertIsNone(matchlab.potential_score(raw, None, 100, 150))
+            self.assertIsNone(matchlab.potential_score(raw, 'GK', invalid, 150, 18))
+            self.assertIsNone(matchlab.potential_score(raw, 'GK', 100, invalid, 18))
+        for invalid in (None, 0, math.nan, math.inf, True, '18'):
+            self.assertIsNone(matchlab.potential_score(raw, 'GK', 100, 150, invalid))
+        self.assertIsNone(matchlab.potential_score(raw, None, 100, 150, 18))
         raw.pop('Reflexes')
-        self.assertIsNone(matchlab.potential_score(raw, 'GK', 100, 150))
-        self.assertIsNotNone(matchlab.potential_score(raw, 'ST', 100, 150))
+        self.assertIsNone(matchlab.potential_score(raw, 'GK', 100, 150, 18))
+        self.assertIsNotNone(matchlab.potential_score(raw, 'ST', 100, 150, 18))
 
     def test_missing_invalid_and_zero_weight_attributes(self):
         raw = player().raw
@@ -161,7 +174,7 @@ class RangersRoleTests(unittest.TestCase):
             with self.subTest(sid=sid):
                 slot = self.slots[sid]
                 for p in (suited, both):
-                    self.assertEqual(selection.eligible_fit(p, slot), engine.meta_score(p, slot[3][0]))
+                    self.assertEqual(selection.eligible_fit(p, slot), selection.fit(p, slot))
                     self.assertTrue(selection.explain(p, slot)['eligible'])
                 for p in (opposite, unknown):
                     self.assertIsNone(selection.eligible_fit(p, slot))
@@ -171,7 +184,7 @@ class RangersRoleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'foot'):
                     selection.assign([opposite], [slot], pins={sid: selection.player_key(opposite)})
 
-    def test_configured_foot_preference_is_one_point_across_models(self):
+    def test_preferred_foot_only_changes_scores_outside_the_explicit_role_model(self):
         p = player()
         # Exercise both optional preferences independently of the active Rangers requirements.
         for slot in self.preset['slots']:
@@ -186,12 +199,13 @@ class RangersRoleTests(unittest.TestCase):
                 slot = slots[sid]
                 for model in selection.MODELS:
                     with self.subTest(feet=feet, sid=sid, model=model):
-                        base = selection.phase_score(p, 'DC', slot[1], model)
-                        self.assertEqual(selection.eligible_fit(p, slot, model=model), base - penalty)
+                        base = selection.fit(p, slot[:14], model)
+                        adjustment = 0 if model == 'matchlab' else -penalty
+                        self.assertEqual(selection.eligible_fit(p, slot, model=model), base + adjustment)
                         report = selection.explain(p, slot, model)
                         self.assertTrue(report['eligible'])
-                        self.assertEqual(report['fit'], base - penalty)
-                        self.assertEqual(report['foot_adjustment'], -penalty)
+                        self.assertEqual(report['fit'], base + adjustment)
+                        self.assertEqual(report['foot_adjustment'], adjustment)
                         self.assertTrue(report['foot_rule'])
                         if model == 'matchlab':
                             self.assertEqual(selection.tactical_score(p.raw, slot), report['fit'])
@@ -216,37 +230,98 @@ class RangersRoleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'footed'):
                 manager.depth_chart(pool, shape=[slot], controls={'backups': {sid: selection.player_key(opposite)}})
 
-    def test_in_game_panels_and_club_share(self):
+    def test_in_game_panels_and_club_weights(self):
         panels = {
-            'ST': ('P', {'Composure', 'Acceleration', 'Concentration', 'Anticipation', 'Finishing', 'OffTheBall', 'Heading'}),
-            'STL': ('DLF', {'Strength', 'Technique', 'Composure', 'FirstTouch', 'Finishing', 'OffTheBall'}),
-            'DML': ('DM', {'Teamwork', 'Positioning', 'Concentration', 'Anticipation', 'Tackling'}),
-            'DMR': ('DLP', {'Teamwork', 'Technique', 'Composure', 'FirstTouch', 'Passing', 'Decisions', 'Vision'}),
+            'P': {'Composure', 'Acceleration', 'Concentration', 'Anticipation', 'Finishing', 'OffTheBall', 'Heading'},
+            'DLF': {'Strength', 'Technique', 'Composure', 'FirstTouch', 'Finishing', 'OffTheBall'},
+            'DM': {'Teamwork', 'Positioning', 'Concentration', 'Anticipation', 'Tackling'},
+            'DLP': {'Teamwork', 'Technique', 'Composure', 'FirstTouch', 'Passing', 'Decisions', 'Vision'},
+            'FR': {'Dribbling', 'LongShots', 'OffTheBall', 'Passing', 'Vision', 'FirstTouch', 'Technique', 'Flair'},
+            'AWB': {'Crossing', 'Dribbling', 'OffTheBall', 'Technique', 'Teamwork', 'WorkRate', 'Acceleration', 'Stamina'},
+            'BCB': {'Heading', 'Marking', 'Passing', 'Tackling', 'Anticipation', 'Positioning', 'Strength', 'JumpingReach'},
+            'BGK': {'Handling', 'AerialReach', 'CommandOfArea', 'Communication', 'Kicking', 'Positioning', 'Reflexes', 'Agility'},
         }
+        preferred = {
+            'P': {'FirstTouch', 'Technique', 'Decisions', 'Balance'},
+            'DLF': {'Dribbling', 'Passing', 'Anticipation', 'Decisions', 'Teamwork', 'Vision', 'Balance'},
+            'FR': {'Crossing', 'Finishing', 'Anticipation', 'Decisions', 'Acceleration', 'Agility'},
+            'AWB': {'FirstTouch', 'Marking', 'Passing', 'Tackling', 'Anticipation', 'Decisions', 'Flair', 'Positioning', 'Balance'},
+            'DM': {'FirstTouch', 'Marking', 'Passing', 'Aggression', 'Composure', 'Decisions', 'WorkRate', 'Stamina', 'Strength'},
+            'DLP': {'Marking', 'Tackling', 'Anticipation', 'Concentration', 'OffTheBall', 'Positioning', 'WorkRate', 'Balance', 'Stamina'},
+            'BCB': {'FirstTouch', 'Technique', 'Aggression', 'Bravery', 'Concentration', 'Decisions', 'Vision', 'Pace'},
+            'BGK': {'Eccentricity', 'OneOnOnes', 'Passing', 'Throwing', 'Anticipation', 'Composure', 'Decisions'},
+        }
+        roles = {'GK': 'BGK', 'DCL': 'BCB', 'DCR': 'BCB', 'WBL': 'AWB', 'WBR': 'AWB', 'AMC': 'FR',
+                 'DML': 'DM', 'DMR': 'DLP', 'STL': 'DLF', 'STR': 'DLF', 'ST': 'P'}
+        research = {'BCB': {'Acceleration': 1, 'Stamina': 1}, 'AWB': {'Pace': 1},
+                    'FR': {'Acceleration': 1, 'JumpingReach': 1, 'Pace': 1}, 'P': {'JumpingReach': 1},
+                    'DM': {'Acceleration': .5, 'Pace': .5}, 'DLP': {'Acceleration': .5, 'Pace': .5}}
+        self.assertEqual(roles.keys(), self.slots.keys())
         p = player()
-        p.positions = {'DM': 20, 'ST': 20}
-        p.raw.update(Technique=66, Heading=53, Teamwork=88)
-        for sid, (role, attributes) in panels.items():
+        p.positions = {slot[3][0]: 20 for slot in self.slots.values()}
+        p.raw.update(Technique=66, Heading=53, Teamwork=88, Kicking=77)
+        for sid, role in roles.items():
             with self.subTest(sid=sid):
+                attributes = panels[role]
                 slot = self.slots[sid]
                 breakdown = selection.explain(p, slot)['role_breakdown']
                 self.assertEqual(breakdown['role'], role)
                 self.assertEqual(set(breakdown['attributes']), attributes)
-                self.assertEqual(breakdown['role_share'], .2)
-                role_score = sum(p.raw[a] for a in attributes) / len(attributes)
-                positional = matchlab.score(p.raw, slot[3][0])
+                self.assertEqual(set(breakdown['preferred_attributes']), preferred[role])
+                self.assertEqual(breakdown['preferred_weight'], .5)
+                self.assertEqual(breakdown['research_weights'], research.get(role, {}))
+                weights = dict.fromkeys(attributes, 1) | dict.fromkeys(preferred[role], .5) | research.get(role, {})
+                self.assertEqual(breakdown['weights'], weights)
+                self.assertEqual(breakdown['role_share'], 1)
+                role_score = sum(p.raw[a] * w for a, w in weights.items()) / sum(weights.values())
                 self.assertAlmostEqual(breakdown['role_fit'], role_score)
-                self.assertEqual(breakdown['position_meta'], positional)
-                self.assertAlmostEqual(selection.fit(p, slot), .8 * positional + .2 * role_score)
+                self.assertAlmostEqual(selection.fit(p, slot), role_score)
                 self.assertEqual(selection.eligible_fit(p, slot), breakdown['score'])
+                # Legacy positive fractions also select the pure role formula.
+                old_slot = (*slot[:13], .2, *slot[14:])
+                self.assertEqual(selection.fit(p, old_slot), selection.fit(p, slot))
+                role_only_raw = {a: p.raw[a] for a in weights}
+                self.assertEqual(selection.tactical_score(role_only_raw, slot), selection.fit(p, slot))
+                self.assertEqual(selection.potential_fit(SimpleNamespace(raw=role_only_raw, ca=p.ca, pa=p.pa), slot, 18),
+                                 selection.potential_fit(p, slot, 18))
+        self.assertTrue(all(s[13] == 1 for s in tactic_config.validate({**self.preset, 'role_fit_share': .2})))
         self.assertEqual(selection.fit(p, self.slots['STL']), selection.fit(p, self.slots['STR']))
-        self.assertIsNone(selection.role_profile(self.slots['AMC']))
         self.assertIsNone(selection.role_profile(world.position_slot('DM')))
         positional_preset = self.preset.copy()
         del positional_preset['role_fit_share']
         for slot in tactic_config.validate(positional_preset):
             self.assertIsNone(selection.role_profile(slot))
             self.assertEqual(selection.fit(p, slot), matchlab.score(p.raw, slot[3][0]))
+
+    def test_role_only_attributes_change_tactical_rank_and_projection(self):
+        for sid, attribute in [('GK', 'Kicking'), ('DCL', 'Passing'), ('WBR', 'Crossing'), ('AMC', 'Flair')]:
+            with self.subTest(slot=sid, attribute=attribute):
+                slot = self.slots[sid]
+                position = slot[3][0]
+                baseline, specialist = player(1), player(2)
+                baseline.positions = specialist.positions = {position: 20}
+                specialist.raw[attribute] = 80
+                self.assertEqual(engine.meta_score(baseline, position), engine.meta_score(specialist, position))
+                self.assertIs(selection.assign([baseline, specialist], [slot])[sid], specialist)
+                ranks = world.Rankings([baseline, specialist], datetime.date.today())
+                self.assertEqual(ranks.summary(specialist, slot)['rank'], 1)
+                weight_sum = sum(selection.ROLE_WEIGHTS[selection.role_profile(slot)].values())
+                self.assertAlmostEqual(selection.potential_fit(specialist, slot, 18)
+                                       - selection.potential_fit(baseline, slot, 18), (80 - 60) / weight_sum)
+                del specialist.raw[attribute]
+                self.assertIsNotNone(engine.meta_score(specialist, position))
+                self.assertIsNone(selection.eligible_fit(specialist, slot))
+                self.assertIsNone(selection.potential_fit(specialist, slot, 18))
+
+    def test_deep_lying_forward_key_preferred_and_unlisted_marginal_weights(self):
+        slot = self.slots['STL']
+        raw = player().raw
+        def change(attribute):
+            return selection.tactical_score({**raw, attribute: raw[attribute] + 2.5}, slot) - selection.tactical_score(raw, slot)
+        # Six keys, seven preferred-only, with Composure counted once as a key.
+        self.assertAlmostEqual(change('Composure'), 2.5 / (6 + 7 * .5))
+        self.assertAlmostEqual(change('Vision'), change('Composure') / 2)
+        self.assertEqual(change('Pace'), 0)
 
     def test_assignment_and_tactical_boards_reward_each_roles_attributes(self):
         for sid_a, sid_b, attr_a, attr_b in (('STL', 'ST', 'FirstTouch', 'OffTheBall'),
@@ -277,12 +352,13 @@ class RangersRoleTests(unittest.TestCase):
         slot = self.slots['DMR']
         p = player()
         p.positions = {'DM': 20}
-        for attr in ('Passing', 'Acceleration'):
+        for attr in ('Passing', 'Marking'):
             for invalid in (0, 101, None, True, float('nan'), float('inf')):
                 with self.subTest(attr=attr, invalid=invalid):
                     p.raw[attr] = invalid
                     self.assertIsNone(selection.fit(p, slot))
                     self.assertFalse(selection.explain(p, slot)['eligible'])
+                    self.assertIsNone(selection.potential_fit(p, slot, 18))
             p.raw[attr] = 65
         p.raw['Passing'] = 1
         value = selection.fit(p, slot)
@@ -292,6 +368,9 @@ class RangersRoleTests(unittest.TestCase):
         self.assertEqual(selection.role_profile((slot[0], 'Deep-Lying Playmaker', *slot[2:])), 'DLP')
         # Changing the OOP role cannot affect the in-possession score.
         self.assertEqual(selection.fit(p, (*slot[:2], 'AM', *slot[3:])), value)
+        del p.raw['Acceleration']
+        self.assertIsNone(selection.fit(p, slot))
+        self.assertIsNone(selection.potential_fit(p, slot, 18))
         for invalid in (-.1, 1.1, None, True, '20%', float('nan'), float('inf')):
             with self.subTest(share=invalid), self.assertRaises(ValueError):
                 tactic_config.validate({**self.preset, 'role_fit_share': invalid})

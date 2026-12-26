@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'RoseAI/ui'))
 import engine
 import anchors
+import development
 import manager
 import matchlab
 import selection
@@ -25,17 +26,18 @@ def build(snapshot, config):
     used, sections, tactical = set(), [], []
 
     def row(p, slot=None):
+        age = development.age_on(p.dob, today)
         if slot:
             meta_pos = slot[3][0]
             meta = ranks.slot_score(manager.slot_fit(p, slot), slot)
-            potential = ranks.slot_score(selection.potential_fit(p, slot), slot)
+            potential = ranks.slot_score(selection.potential_fit(p, slot, age), slot)
             breakdown = ranks.explanation(selection.explain(p, slot), slot)['role_breakdown']
         else:
             meta_pos, meta = ranks.best(p.raw, p.positions)
-            potential = ranks.position_score(matchlab.potential_score(p.raw, meta_pos, p.ca, p.pa), meta_pos) if meta_pos else None
+            potential = ranks.position_score(matchlab.potential_score(p.raw, meta_pos, p.ca, p.pa, age), meta_pos)
             breakdown = None
         return {'name': p.name or f'Unnamed player ({p.uid})',
-                'age': today.year-p.dob.year-((today.month,today.day)<(p.dob.month,p.dob.day)) if p.dob else None,
+                'age': age,
                 'ca': p.ca, 'pa': p.pa if 1 <= p.pa <= 200 else None,
                 'meta': round(meta, 2) if meta is not None else None,
                 'potential_meta': round(potential, 2) if potential is not None else None,

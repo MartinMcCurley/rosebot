@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 import career
+import fm_role_weights
 import tactic
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "tactics"
@@ -22,6 +23,14 @@ def validate(data):
     role_share = data.get("role_fit_share", 0)
     if type(role_share) not in (int, float) or not 0 <= role_share <= 1:
         raise ValueError("role_fit_share must be a number between 0 and 1.")
+    # Positive values from older presets opt in to the current full role policy.
+    role_share = int(role_share > 0)
+    ignore_familiarity = data.get("ignore_familiarity", False)
+    source = data.get("role_weight_source")
+    if source not in (None, fm_role_weights.SOURCE):
+        raise ValueError("Unknown role weight source.")
+    if type(ignore_familiarity) is not bool:
+        raise ValueError("ignore_familiarity must be true or false.")
     slots = data.get("slots")
     if not isinstance(slots, list) or len(slots) != 11:
         raise ValueError("A tactic must have exactly eleven slots.")
@@ -71,6 +80,8 @@ def validate(data):
             restrictions = (foot, oop_min or 0, partner_min, role_share)
         if preferred:
             restrictions += (preferred,)
+        if ignore_familiarity or source:
+            restrictions = (foot, oop_min or 0, partner_min, role_share, preferred, ignore_familiarity, source)
         shape.append((sid, ip["role"], op["role"], [ip["position"]],
                       tactic.ROLE[ip["position"]], ip["x"], ip["y"],
                       op["x"], op["y"], [op["position"]]) + restrictions)

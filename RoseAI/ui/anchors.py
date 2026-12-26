@@ -38,7 +38,7 @@ class Anchors:
         role = selection.role_profile(slot) if model == 'matchlab' else None
         return (selection.MINIMUM, model, selection.phases(slot), selection.required_foot(slot),
                 selection.preferred_foot(slot), selection.minimum_oop_familiarity(slot),
-                selection.minimum_with_natural_partner(slot), role, slot[13] if role else 0,
+                selection.minimum_with_natural_partner(slot), role, selection.ignores_familiarity(slot), selection.uses_fm_weights(slot),
                 tuple(slot[1:3]) if model == 'role' else ())
 
     def slot_leader(self, slot, model='matchlab'):

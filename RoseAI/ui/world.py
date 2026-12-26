@@ -8,6 +8,7 @@ class Rankings(anchors.Anchors):
         super().__init__(players)
         self.today = today
         self.boards = {}
+        self.role_indexes = {}
 
     def board(self, slot, tactical=True, model="matchlab"):
         if not tactical:
@@ -47,11 +48,19 @@ class Rankings(anchors.Anchors):
             return None
         rank = entry['rank']
         comparison = rows[1] if rank == 1 and len(rows) > 1 else rows[0] if rank > 1 else None
+        metric = 'Position Meta'
+        if tactical:
+            if model == 'matchlab':
+                metric = 'Role Meta' if selection.role_profile(slot) else 'IP position Meta'
+            else:
+                metric = 'Role fit' if model == 'role' else 'GRF rating'
         return {'rank': rank, 'position': selection.phases(slot)[0], 'score': entry['score'], 'population': len(rows),
                 **({'slot': slot[0], 'role': slot[1]} if tactical else {}),
                 'comparison': comparison, 'top10': rows[:10],
-                'metric': ('Role fit' if model == 'role' else 'IP Meta') if tactical else 'Position Meta',
-                'scope': (f'Loaded save; IP Meta; minimum familiarity {selection.familiarity_rule(slot)}'
+                'metric': metric,
+                'scope': (f'Loaded save, {metric}, attribute fit and configured foot requirements'
+                          if tactical and selection.ignores_familiarity(slot) else
+                          f'Loaded save, {metric}, minimum familiarity {selection.familiarity_rule(slot)}'
                           if tactical else f'Loaded save; position minimum {selection.minimum(selection.phases(slot)[0], 15)}/20; attribute score only')}
 
     def anchored_phases(self, phases):
@@ -67,8 +76,7 @@ class Rankings(anchors.Anchors):
                   'foot_adjustment': anchors.scale(report['foot_adjustment'], leader),
                   'phases': self.anchored_phases(report['phases'])}
         if breakdown := report['role_breakdown']:
-            result['role_breakdown'] = {**breakdown, 'position_meta': anchors.scale(breakdown['position_meta'], leader),
-                                        'role_fit': anchors.scale(breakdown['role_fit'], leader),
+            result['role_breakdown'] = {**breakdown, 'role_fit': anchors.scale(breakdown['role_fit'], leader),
                                         'foot_adjustment': result['foot_adjustment'], 'score': result['fit']}
         return result
 
@@ -81,6 +89,27 @@ class Rankings(anchors.Anchors):
                      if player.positions.get(pos, 0) == 20]
         return [s for pos in positions
                 if (s := self.summary(player, position_slot(pos), tactical=False))]
+
+    def eligible_slot_score(self, player, slot):
+        return self.slot_score(selection.eligible_fit(player, slot), slot)
+
+    def potential_slot_score(self, player, slot, age):
+        """Project an eligible player against today's leader in the same slot."""
+        return self.slot_score(selection.potential_fit(player, slot, age), slot)
+
+    def role_index(self, slots):
+        """Highest current IP Meta per eligible player. Equal scores keep tactic order."""
+        key = tuple((s[0], s[1], self.slot_key(s, 'matchlab')) for s in slots)
+        if key not in self.role_indexes:
+            best = {}
+            for slot in slots:
+                board, _ = self.board(slot)
+                for entry in board:
+                    score, addr = entry['score'], entry['addr']
+                    if score is not None and (addr not in best or score > best[addr][1]):
+                        best[addr] = (slot, score)
+            self.role_indexes[key] = best
+        return self.role_indexes[key]
 
 
 def position_slot(position):

@@ -1,0 +1,181 @@
+{
+  "id": "fm27_billericay_2413",
+  "name": "Billericay Town · 2-4-1-3",
+  "applies_to": {
+    "game": "FM27",
+    "club_uid": 4002011
+  },
+  "source": "Billericay Town adopts the configured Rangers FM27 2-4-1-3. Rangers two-phase tactics screenshot supplied on 28 November 2026. In-possession goalkeeper role updated from the manager's FM27 role panel report on 2 December.",
+  "role_fit_share": 1,
+  "slots": [
+    {
+      "id": "GK",
+      "ip": {
+        "position": "GK",
+        "role": "BGK",
+        "x": 50,
+        "y": 6
+      },
+      "oop": {
+        "position": "GK",
+        "role": "GK",
+        "x": 50,
+        "y": 6
+      }
+    },
+    {
+      "id": "DCL",
+      "required_foot": "left",
+      "ip": {
+        "position": "DC",
+        "role": "BCB",
+        "x": 37,
+        "y": 24
+      },
+      "oop": {
+        "position": "DC",
+        "role": "CB",
+        "x": 37,
+        "y": 24
+      }
+    },
+    {
+      "id": "DCR",
+      "required_foot": "right",
+      "ip": {
+        "position": "DC",
+        "role": "BCB",
+        "x": 63,
+        "y": 24
+      },
+      "oop": {
+        "position": "DC",
+        "role": "CB",
+        "x": 63,
+        "y": 24
+      }
+    },
+    {
+      "id": "WBL",
+      "required_foot": "left",
+      "ip": {
+        "position": "WBL",
+        "role": "AWB",
+        "x": 10,
+        "y": 46
+      },
+      "oop": {
+        "position": "WBL",
+        "role": "WB",
+        "x": 10,
+        "y": 41
+      }
+    },
+    {
+      "id": "DML",
+      "ip": {
+        "position": "DM",
+        "role": "DM",
+        "x": 37,
+        "y": 41
+      },
+      "oop": {
+        "position": "DM",
+        "role": "DM",
+        "x": 37,
+        "y": 41
+      }
+    },
+    {
+      "id": "DMR",
+      "ip": {
+        "position": "DM",
+        "role": "DLP",
+        "x": 63,
+        "y": 41
+      },
+      "oop": {
+        "position": "DM",
+        "role": "DM",
+        "x": 63,
+        "y": 41
+      }
+    },
+    {
+      "id": "WBR",
+      "required_foot": "right",
+      "ip": {
+        "position": "WBR",
+        "role": "AWB",
+        "x": 90,
+        "y": 46
+      },
+      "oop": {
+        "position": "WBR",
+        "role": "WB",
+        "x": 90,
+        "y": 41
+      }
+    },
+    {
+      "id": "AMC",
+      "ip": {
+        "position": "AMC",
+        "role": "FR",
+        "x": 50,
+        "y": 74
+      },
+      "oop": {
+        "position": "AMC",
+        "role": "AM",
+        "x": 50,
+        "y": 74
+      }
+    },
+    {
+      "id": "STL",
+      "ip": {
+        "position": "ST",
+        "role": "DLF",
+        "x": 30,
+        "y": 89
+      },
+      "oop": {
+        "position": "ST",
+        "role": "CFD",
+        "x": 30,
+        "y": 91
+      }
+    },
+    {
+      "id": "ST",
+      "ip": {
+        "position": "ST",
+        "role": "P",
+        "x": 50,
+        "y": 93
+      },
+      "oop": {
+        "position": "ST",
+        "role": "CFD",
+        "x": 50,
+        "y": 91
+      }
+    },
+    {
+      "id": "STR",
+      "ip": {
+        "position": "ST",
+        "role": "DLF",
+        "x": 70,
+        "y": 89
+      },
+      "oop": {
+        "position": "ST",
+        "role": "CFD",
+        "x": 70,
+        "y": 91
+      }
+    }
+  ]
+}

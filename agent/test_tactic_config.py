@@ -44,7 +44,7 @@ class TacticConfigurationTests(unittest.TestCase):
         slots = {slot[0]: slot for slot in tactic_config.validate(document)}
         # FM position, Meta profile, in-possession role, out-of-possession role.
         expected = {
-            "GK": ("GK", "GK", "GK", "GK"),
+            "GK": ("GK", "GK", "BGK", "GK"),
             "DCL": ("DC", "CB", "BCB", "CB"), "DCR": ("DC", "CB", "BCB", "CB"),
             "WBL": ("WBL", "FB", "AWB", "WB"), "WBR": ("WBR", "FB", "AWB", "WB"),
             "DML": ("DM", "DM", "DM", "DM"), "DMR": ("DM", "DM", "DLP", "DM"),
@@ -74,6 +74,48 @@ class TacticConfigurationTests(unittest.TestCase):
         for forward in ("STL", "STR"):
             self.assertGreater(markers["ST"]["ip"]["y"], markers[forward]["ip"]["y"])
             self.assertEqual(markers["ST"]["oop"]["y"], markers[forward]["oop"]["y"])
+
+    def test_rangers_midfield_wingers_in_default_preset(self):
+        rose = SimpleNamespace(build=SimpleNamespace(name="FM27"), u64=lambda a: 123,
+                               read_at=lambda a, n: (1570).to_bytes(4, "little"))
+        with patch.object(tactic_config, "DIRECTORY", ROOT / "tactics"):
+            presets, errors = tactic_config.load_for(rose, 1)
+        self.assertFalse(errors)
+        self.assertEqual(presets[0]["index"], "config:fm27_rangers_22213")
+        slots = {slot[0]: slot for slot in presets[0]["shape"]}
+        self.assertEqual(slots["GK"][1:3], ("GK", "GK"))
+        for wide, pivot, defensive in (("ML", "DML", "WBL"), ("MR", "DMR", "WBR")):
+            slot = slots[wide]
+            self.assertEqual(manager.slot_phases(slot), (wide, defensive))
+            self.assertEqual(slot[1:3], ("W", "WB"))
+            self.assertLess(slots[pivot][6], slot[6])
+            self.assertLess(slot[6], slots["AMC"][6])
+        aznou = SimpleNamespace(positions={"ML": 12, "WBL": 18},
+                                raw=dict.fromkeys(selection.ROLE_WEIGHTS["W"], 60))
+        aznou.raw.update(LeftFoot=100, RightFoot=55)
+        winger = slots["ML"]
+        self.assertEqual(selection.role_profile(winger), "W")
+        self.assertEqual(selection.role_profile(slots["MR"]), "W")
+        score = selection.fit(aznou, winger)
+        self.assertIsNotNone(score)
+        self.assertEqual(selection.eligible_fit(aznou, winger), score)
+        aznou.positions = {}
+        self.assertEqual(selection.eligible_fit(aznou, winger), score)
+        self.assertTrue(selection.explain(aznou, winger)["eligible"])
+        self.assertFalse(selection.eligible(aznou, slots["MR"]))
+        # GK is a separate player category even when outfield familiarity is ignored.
+        raw = dict.fromkeys(manager.engine.fm26.ATTRIBUTES + manager.engine.fm26.PERSON_ATTRIBUTES, 70)
+        winger_only = SimpleNamespace(positions={"GK": 1, "AML": 20}, raw=raw)
+        self.assertFalse(selection.explain(winger_only, slots["GK"])["eligible"])
+        self.assertIsNone(selection.eligible_fit(winger_only, slots["GK"]))
+        keeper = SimpleNamespace(positions={"GK": 20}, raw=raw)
+        self.assertTrue(selection.eligible(keeper, slots["GK"]))
+        self.assertFalse(selection.eligible(keeper, slots["ML"]))
+        raw.update(Crossing=90, Dribbling=90, Technique=90, Teamwork=90,
+                   Acceleration=90, Pace=90, Agility=90)
+        self.assertAlmostEqual(selection.fit(winger_only, winger), (16*90 + 4*70)/20)
+        raw['Eccentricity'] = 80
+        self.assertAlmostEqual(selection.fit(keeper, slots["GK"]), (16*72.5 + 4*70 + 3*20)/23)
 
     def test_wingers_remain_eligible_with_defensive_phase_warning(self):
         shape = tactic_config.validate(self.doc)

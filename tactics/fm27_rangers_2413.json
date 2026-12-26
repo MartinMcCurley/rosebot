@@ -5,14 +5,14 @@
     "game": "FM27",
     "club_uid": 1570
   },
-  "source": "Rangers two-phase tactics screenshot supplied on 28 November 2026.",
-  "role_fit_share": 0.20,
+  "source": "Rangers two-phase tactics screenshot supplied on 28 November 2026. In-possession goalkeeper role updated from the manager's FM27 role panel report on 2 December.",
+  "role_fit_share": 1,
   "slots": [
     {
       "id": "GK",
       "ip": {
         "position": "GK",
-        "role": "GK",
+        "role": "BGK",
         "x": 50,
         "y": 6
       },

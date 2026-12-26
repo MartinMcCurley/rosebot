@@ -4,8 +4,9 @@ import json
 import career
 import ratings
 import matchlab
+import fm_role_weights
 
-MODEL_VERSION = 'ip-meta-2026-11-28-role-foot-v2'
+MODEL_VERSION = 'ip-meta-2026-12-11-role-source-v6'
 FOOT_PENALTY = 1
 POLICY_PATH = career.DATA / 'selection-policy.json'
 
@@ -51,19 +52,58 @@ POSITION_PROFILE = {'GK': 'Goalkeeper', 'DC': 'Centre-back', 'DL': 'Wing-back', 
                     'WBL': 'Wing-back', 'WBR': 'Wing-back', 'DM': 'Holding midfielder', 'MC': 'Central midfielder',
                     'ML': 'Winger', 'MR': 'Winger', 'AML': 'Winger', 'AMR': 'Winger', 'AMC': 'Playmaker', 'ST': 'Forward'}
 
-# Attribute membership comes from the four FM role panels supplied on 28 November.
-# The tactic's role_fit_share and equal weighting within each panel are club preferences.
+# Attribute membership comes from the FM27 in-possession panels reported by the manager.
+# These two lists preserve the club's original key and preferred FM attributes.
 ROLE_ATTRIBUTES = {
+    'W': ('Crossing', 'Dribbling', 'Technique', 'Teamwork', 'Acceleration', 'Pace', 'Agility'),
     'P': ('Composure', 'Concentration', 'Finishing', 'Heading', 'OffTheBall', 'Anticipation', 'Acceleration'),
     'DLF': ('Strength', 'Composure', 'Finishing', 'OffTheBall', 'FirstTouch', 'Technique'),
     'DM': ('Teamwork', 'Concentration', 'Tackling', 'Anticipation', 'Positioning'),
     'DLP': ('Teamwork', 'Composure', 'Passing', 'Vision', 'Decisions', 'FirstTouch', 'Technique'),
+    'FR': ('Dribbling', 'LongShots', 'OffTheBall', 'Passing', 'Vision', 'FirstTouch', 'Technique', 'Flair'),
+    'AWB': ('Crossing', 'Dribbling', 'OffTheBall', 'Technique', 'Teamwork', 'WorkRate', 'Acceleration', 'Stamina'),
+    'BCB': ('Heading', 'Marking', 'Passing', 'Tackling', 'Anticipation', 'Positioning', 'Strength', 'JumpingReach'),
+    'BGK': ('Handling', 'AerialReach', 'CommandOfArea', 'Communication', 'Kicking', 'Positioning', 'Reflexes', 'Agility'),
 }
+PREFERRED_WEIGHT = 0.5
+ROLE_PREFERRED = {
+    'W': ('OffTheBall', 'Passing', 'Anticipation', 'FirstTouch', 'Flair', 'WorkRate', 'Stamina', 'Balance'),
+    'P': ('FirstTouch', 'Technique', 'Decisions', 'Balance'),
+    # Composure was also highlighted as preferred. It already counts as a key above.
+    'DLF': ('Dribbling', 'Passing', 'Anticipation', 'Decisions', 'Teamwork', 'Vision', 'Balance'),
+    'FR': ('Crossing', 'Finishing', 'Anticipation', 'Decisions', 'Acceleration', 'Agility'),
+    'AWB': ('FirstTouch', 'Marking', 'Passing', 'Tackling', 'Anticipation', 'Decisions', 'Flair', 'Positioning', 'Balance'),
+    'DM': ('FirstTouch', 'Marking', 'Passing', 'Aggression', 'Composure', 'Decisions', 'WorkRate', 'Stamina', 'Strength'),
+    'DLP': ('Marking', 'Tackling', 'Anticipation', 'Concentration', 'OffTheBall', 'Positioning', 'WorkRate', 'Balance', 'Stamina'),
+    'BCB': ('FirstTouch', 'Technique', 'Aggression', 'Bravery', 'Concentration', 'Decisions', 'Vision', 'Pace'),
+    'BGK': ('Eccentricity', 'OneOnOnes', 'Passing', 'Throwing', 'Anticipation', 'Composure', 'Decisions'),
+}
+# Full weight for replicated role results, half for DM positional evidence.
+# These weights are club choices. See docs/matchlab_ratings.md for the trials.
+ROLE_RESEARCH = {
+    'BCB': {'Acceleration': 1, 'Stamina': 1},
+    'AWB': {'Pace': 1},
+    'FR': {'Acceleration': 1, 'JumpingReach': 1, 'Pace': 1},
+    'P': {'JumpingReach': 1},
+    'DM': {'Acceleration': .5, 'Pace': .5},
+    'DLP': {'Acceleration': .5, 'Pace': .5},
+}
+ROLE_WEIGHTS = {role: dict.fromkeys(ROLE_PREFERRED[role], PREFERRED_WEIGHT) | dict.fromkeys(keys, 1)
+                      | ROLE_RESEARCH.get(role, {})
+                for role, keys in ROLE_ATTRIBUTES.items()}
+ROLE_TOTALS = {role: sum(weights.values()) for role, weights in ROLE_WEIGHTS.items()}
 IP_ROLES = {
+    **{(position, label): 'W' for position in ('ML', 'MR', 'AML', 'AMR') for label in ('w', 'winger')},
     ('ST', 'p'): 'P', ('ST', 'poacher'): 'P',
     ('ST', 'dlf'): 'DLF', ('ST', 'deep lying forward'): 'DLF',
     ('DM', 'dm'): 'DM', ('DM', 'defensive midfielder'): 'DM',
     ('DM', 'dlp'): 'DLP', ('DM', 'deep lying playmaker'): 'DLP',
+    ('AMC', 'fr'): 'FR', ('AMC', 'free role'): 'FR',
+    ('WBL', 'awb'): 'AWB', ('WBL', 'advanced wing back'): 'AWB',
+    ('WBR', 'awb'): 'AWB', ('WBR', 'advanced wing back'): 'AWB',
+    ('DC', 'bcb'): 'BCB', ('DC', 'ball playing centre back'): 'BCB',
+    ('DC', 'bpd'): 'BCB', ('DC', 'ball playing defender'): 'BCB',
+    ('GK', 'bgk'): 'BGK', ('GK', 'ball playing goalkeeper'): 'BGK',
 }
 
 
@@ -81,38 +121,82 @@ def role_profile(slot):
     if len(slot) <= 13 or not slot[13]:
         return None
     label = slot[1].strip().lower().replace('-', ' ')
+    if uses_fm_weights(slot) and slot[3][0] == 'GK' and label in ('gk', 'goalkeeper'):
+        return 'GK'
     return IP_ROLES.get((slot[3][0], label))
+
+
+def uses_fm_weights(slot):
+    return len(slot) > 16 and slot[16] == fm_role_weights.SOURCE
+
+
+def published_role(slot, role):
+    return uses_fm_weights(slot) and role in fm_role_weights.GROUPS
+
+
+def role_weights(role, slot=()):
+    return (fm_role_weights.WEIGHTS if published_role(slot, role) else ROLE_WEIGHTS)[role]
+
+
+def role_score(raw, role, *, published=False):
+    weights = fm_role_weights.WEIGHTS[role] if published else ROLE_WEIGHTS[role]
+    unwanted = fm_role_weights.GROUPS[role][2] if published else ()
+    total = 0.
+    for attr, weight in weights.items():
+        level = raw.get(attr)
+        if not matchlab.valid(level):
+            return None
+        # The lowest displayed FM level is 1/20 (5/100). Preserve fractions above it.
+        value = level if published else max(5, level)
+        if attr in unwanted:
+            value = max(1, 100 - level)
+        total += weight * value
+    return total / (fm_role_weights.TOTALS if published else ROLE_TOTALS)[role]
 
 
 def role_breakdown(raw, slot):
     role = role_profile(slot)
     if role is None:
         return None
-    position_meta = matchlab.score(raw, slot[3][0])
-    attributes = ROLE_ATTRIBUTES[role]
-    levels = [raw.get(a) for a in attributes]
-    role_fit = None
-    if all(matchlab.valid(v) for v in levels):
-        # FM levels have a minimum of 1/20 (5/100). Keep fractional levels.
-        role_fit = sum(max(5, v) for v in levels) / len(levels)
-    share = slot[13]
-    score = None if position_meta is None or role_fit is None else (1 - share) * position_meta + share * role_fit
-    return {'role': role, 'position_meta': position_meta, 'role_fit': role_fit,
-            'role_share': share, 'attributes': attributes, 'score': score}
+    score = role_score(raw, role, published=published_role(slot, role))
+    if published_role(slot, role):
+        keys, preferred, unwanted = fm_role_weights.GROUPS[role]
+        return {'role': role, 'role_fit': score, 'role_share': 1, 'attributes': keys,
+                'preferred_attributes': preferred, 'unwanted_attributes': unwanted, 'weight_source': fm_role_weights.SOURCE,
+                'research_weights': {}, 'weights': fm_role_weights.WEIGHTS[role], 'score': score}
+    return {'role': role, 'role_fit': score, 'role_share': 1, 'attributes': ROLE_ATTRIBUTES[role],
+            'preferred_attributes': ROLE_PREFERRED[role], 'preferred_weight': PREFERRED_WEIGHT,
+            'research_weights': ROLE_RESEARCH.get(role, {}), 'weights': ROLE_WEIGHTS[role], 'score': score}
+
+
+def role_projections(player, shape, age):
+    """Expose the unrounded /20 attribute levels that feed each role's potential score."""
+    result = {}
+    for slot in shape:
+        role = role_profile(slot)
+        if role is None or role in result:
+            continue
+        required = role_weights(role, slot)
+        projected = matchlab.projected_attributes(player.raw, player.ca, player.pa, age, required)
+        if projected is not None and all(matchlab.valid(projected.get(key)) for key in required):
+            result[role] = {key: max(5, projected[key]) / 5 for key in required}
+    return result
 
 
 def tactical_score(raw, slot):
-    breakdown = role_breakdown(raw, slot)
-    score = breakdown['score'] if breakdown is not None else matchlab.score(raw, slot[3][0])
+    if role := role_profile(slot):
+        return role_score(raw, role, published=published_role(slot, role))
+    score = matchlab.score(raw, slot[3][0])
     return score + foot_adjustment(raw, slot) if score is not None else None
 
 
-def potential_fit(p, slot, model='matchlab'):
-    """Full-PA Meta for the current IP assignment, with the same role and foot rules."""
+def potential_fit(p, slot, age, model='matchlab'):
+    """Project only the inputs to the assignment's current scoring model."""
     if model != 'matchlab':
         return None
-    attributes = matchlab.WEIGHTS[phases(slot)[0]].keys() | ROLE_ATTRIBUTES.get(role_profile(slot), ())
-    projected = matchlab.projected_attributes(p.raw, p.ca, p.pa, attributes)
+    role = role_profile(slot)
+    attributes = role_weights(role, slot) if role else matchlab.WEIGHTS[phases(slot)[0]]
+    projected = matchlab.projected_attributes(p.raw, p.ca, p.pa, age, attributes)
     return tactical_score(projected, slot) if projected is not None else None
 
 
@@ -149,10 +233,12 @@ def preferred_foot(slot):
     return slot[14] if len(slot) > 14 else None
 
 
-def foot_rule(slot):
+def foot_rule(slot, model='matchlab'):
     if foot := required_foot(slot):
         return f'Requires a {foot}-footed player.'
     if foot := preferred_foot(slot):
+        if model == 'matchlab' and role_profile(slot):
+            return f'Prefers a {foot}-footed player. This preference is informational.'
         return f'Prefers a {foot}-footed player. A weaker or unverified {foot} foot costs {FOOT_PENALTY} raw point before world benchmarking.'
     return None
 
@@ -164,9 +250,11 @@ def matches_foot(raw, foot):
     return left >= right if foot == 'left' else right >= left
 
 
-def foot_adjustment(raw, slot):
+def foot_adjustment(raw, slot, model='matchlab'):
     foot = preferred_foot(slot)
-    return -FOOT_PENALTY if foot and matches_foot(raw, foot) is not True else 0
+    if foot and not (model == 'matchlab' and role_profile(slot)) and matches_foot(raw, foot) is not True:
+        return -FOOT_PENALTY
+    return 0
 
 
 def minimum_oop_familiarity(slot):
@@ -177,7 +265,18 @@ def minimum_with_natural_partner(slot):
     return slot[12] if len(slot) > 12 else None
 
 
+def ignores_familiarity(slot):
+    return len(slot) > 15 and slot[15] is True and slot[3][0] != 'GK'
+
+
+def keeper_only(p):
+    return p.positions.get('GK') == 20 and not any(
+        pos != 'GK' and p.positions.get(pos, 0) >= 15 for pos in matchlab.POSITIONS)
+
+
 def familiarity_minima(slot, ip, op, ip_fam, op_fam, threshold):
+    if ignores_familiarity(slot):
+        return 0, 0
     ip_min = minimum(ip, threshold)
     op_min = minimum_oop_familiarity(slot)
     partner_min = minimum_with_natural_partner(slot)
@@ -190,6 +289,8 @@ def familiarity_minima(slot, ip, op, ip_fam, op_fam, threshold):
 
 
 def familiarity_rule(slot, threshold=None):
+    if ignores_familiarity(slot):
+        return None
     ip, op = phases(slot)
     rule = f'{ip} {minimum(ip, threshold)}/20'
     if oop_min := minimum_oop_familiarity(slot):
@@ -216,6 +317,8 @@ def foot_issue(p, slot):
 
 
 def eligible_fit(p, slot, threshold=None, model='matchlab'):
+    if ignores_familiarity(slot):
+        return None if keeper_only(p) or foot_issue(p, slot) else fit(p, slot, model)
     ip, op = phases(slot)
     ip_fam, op_fam = p.positions.get(ip, 0), p.positions.get(op, 0)
     ip_min, op_min = familiarity_minima(slot, ip, op, ip_fam, op_fam, threshold)
@@ -233,7 +336,7 @@ def fit(p, slot, model='matchlab'):
         return tactical_score(p.raw, slot)
     ip, _ = phases(slot)
     score = phase_score(p, ip, slot[1], model)
-    return score + foot_adjustment(p.raw, slot) if score is not None else None
+    return score + foot_adjustment(p.raw, slot, model) if score is not None else None
 
 
 def shadow_striker(slot, model='matchlab'):
@@ -255,12 +358,14 @@ def explain(p, slot, model='matchlab', threshold=None):
     ip, op = phases(slot)
     breakdown = role_breakdown(p.raw, slot) if model == 'matchlab' else None
     value = breakdown['score'] if breakdown is not None else phase_score(p, ip, slot[1], model)
-    adjustment = foot_adjustment(p.raw, slot)
+    adjustment = foot_adjustment(p.raw, slot, model)
     if value is not None:
         value += adjustment
     details = assignments(p, slot, model)
     required, oop_min = familiarity_minima(slot, ip, op, details[0]['familiarity'], details[1]['familiarity'], threshold)
     reasons = []
+    if ignores_familiarity(slot) and keeper_only(p):
+        reasons.append('Registered as a goalkeeper with no established outfield position.')
     if details[0]['familiarity'] < required:
         reasons.append(f'{ip} familiarity {details[0]["familiarity"]}/20 is below the selection minimum of {required}/20.')
     if value is None:
@@ -275,12 +380,13 @@ def explain(p, slot, model='matchlab', threshold=None):
         warnings.append(f'{reason}. The foot adjustment deducts {FOOT_PENALTY} raw point before world benchmarking.')
     if details[1]['familiarity'] < oop_min:
         reasons.append(f'OOP familiarity at {op} is {details[1]["familiarity"]}/20. {slot[0]} requires at least {oop_min}/20.')
-    elif ip != op and details[1]['familiarity'] < minimum(op, threshold):
+    elif not ignores_familiarity(slot) and ip != op and details[1]['familiarity'] < minimum(op, threshold):
         warnings.append(f'Review OOP assignment at {op} ({details[1]["familiarity"]}/20).')
     if model == 'matchlab':
         warnings.extend(matchlab.warnings(p.raw, ip))
     return {'eligible': not reasons, 'reasons': reasons, 'warnings': warnings, 'phases': details,
-            'foot_rule': foot_rule(slot), 'foot_adjustment': adjustment,
+            'foot_rule': foot_rule(slot, model), 'foot_adjustment': adjustment,
+            'score_basis': ('role' if breakdown is not None else 'position') if model == 'matchlab' else model,
             'fit': value, 'model': model, 'minimum': required, 'role_breakdown': breakdown}
 
 
@@ -348,7 +454,7 @@ def assign(squad, shape, model='matchlab', pins=None, excluded=()):
     # Float denominators are powers of two. A common denominator preserves every
     # score bit, including differences smaller than the displayed tenth of a point.
     scale = max((v.as_integer_ratio()[1] for row in scores for v in row if v is not None), default=1)
-    ss_slots = {s[0] for s in remaining if shadow_striker(s, model)}
+    ss_slots = {s[0] for s in remaining if shadow_striker(s, model) and not ignores_familiarity(s)}
     preferences = [(p.positions.get('ST', 0), matchlab.score(p.raw, 'ST') or -1)
                    for p in pool] if ss_slots else []
     ranks = {key: i for i, key in enumerate(sorted(set(preferences)), start=1)}
