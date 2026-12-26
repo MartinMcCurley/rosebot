@@ -68,7 +68,7 @@ def staff_payload(snapshot, captured, tracked=None):
 def report(kind, selected=None, baseline=None, path=None, search='', staff_club='', sort='name', direction='asc', offset=0, change_kind=''):
     if kind not in ('world','staff'):
         raise ValueError('Unknown growth population.')
-    if sort not in ('name','club','job','ca','pa','headroom','meta','delta_ca','delta_pa','meta_development','attribute_gains') or direction not in ('asc','desc'):
+    if sort not in ('name','club','job','kind','ca','pa','headroom','meta','delta_ca','delta_pa','meta_development','attribute_gains') or direction not in ('asc','desc'):
         raise ValueError('Unknown growth sort.')
     offset=max(0,int(offset))
     with closing(sessions.connect(path)) as db, db:
@@ -109,6 +109,8 @@ def report(kind, selected=None, baseline=None, path=None, search='', staff_club=
     for p in rows:
         p['attribute_gains']=sum(v['before'] is not None and v['after'] is not None and v['after']>v['before'] for v in p['attribute_changes'].values()) if previous and not repeated else None
     def value(p):
+        if sort == 'kind':
+            return {'updated':'Tracked','joined squad':'Newly tracked','left squad':'No longer tracked','baseline':'Baseline'}.get(p['kind'])
         if sort.startswith('delta_'):
             return p['deltas'].get(sort[6:])
         return p.get(sort)
