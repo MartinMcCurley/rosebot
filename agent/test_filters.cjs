@@ -10,4 +10,5 @@ assert(matches(row,{contract:'expiring'},'2026-10-10'));
 assert(!matches({...row,expiry:'2026-01-01'},{contract:'expiring'},'2026-10-10'));
 assert(!matches({...row,expiry:null},{contract:'expiring'},'2026-10-10'));
 assert(matches(row,{age:{},positions:[],search:''},'2026-10-10'));
+assert(matches({...row,name:'Estêvão'},{search:'estevao'},'2026-10-10'));
 console.log('Filter matching: compound ranges, position OR, unknowns, dates and selection passed.');

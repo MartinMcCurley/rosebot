@@ -16,6 +16,47 @@ assert.equal(tools.commitment({...p,wage:null}),null);
 assert.deepEqual(tools.delta({attributes:{Pace:17}},p,'Pace'),{difference:2,preferred:true});
 assert.deepEqual(tools.delta({attributes:{InjuryProneness:3}},p,'InjuryProneness'),{difference:-2,preferred:true});
 assert.equal(tools.delta({attributes:{}},p,'Pace'),null);
+const shape = [['DMCL','DM'], ['DMCR','DLP'], ['ST','P']];
+const ratings = {slot_scores:{DMCL:80, DMCR:81, ST:null}, slot_potential_scores:{DMCL:96, DMCR:88}};
+assert.deepEqual(tools.roleRating(ratings, shape), {slot:'DMCR', role:'DLP', current:81, potential:88});
+assert.deepEqual(tools.roleRating(ratings, shape, 'DMCL'), {slot:'DMCL', role:'DM', current:80, potential:96});
+assert.equal(tools.roleRating(ratings, shape, 'ST'), null);
+assert.equal(tools.roleRating(null, shape), null);
+assert.equal(tools.roleRating({slot_scores:{DMCL:80, DMCR:80}}, shape).slot, 'DMCL');
 for(const bad of ['bad','{}',JSON.stringify({format:'rosebot-shortlist',version:1,players:[p,p]}),JSON.stringify({format:'rosebot-shortlist',version:1,players:[{...p,wage:-1}]})])assert.throws(()=>tools.decode(bad));
 assert.throws(()=>tools.encode([{...p,uid:null}],'career'));
+const second={...p,key:'b'.repeat(24),uid:2};
+const watchlists=[{name:'January',players:[p.key,second.key]},{name:'DLF cover',players:[p.key]}];
+const note='Check <crossing> & first touch.';
+const bundle=tools.decodeBundle(tools.encode([p,second],'career',watchlists,{[p.key]:note}));
+assert.deepEqual(bundle.watchlists,watchlists);
+assert.equal(bundle.notes[p.key],note);
+const older=tools.decodeBundle(JSON.stringify({format:'rosebot-shortlist',version:1,players:[p]}));
+assert.deepEqual(older.watchlists,[]);assert.deepEqual(older.notes,{});
+const local={shortlist:[{...p,name:'Existing snapshot'}],watchlists:[{name:'january',players:[]}],playerNotes:{[p.key]:'Local note'}};
+assert.deepEqual(tools.merge(local,bundle),{added:1,conflicts:1});
+assert.equal(local.shortlist[0].name,'Existing snapshot');assert.equal(local.playerNotes[p.key],'Local note');
+assert.deepEqual(local.watchlists,[{name:'january',players:[p.key,second.key]},{name:'DLF cover',players:[p.key]}]);
+assert.deepEqual(tools.merge(local,bundle),{added:0,conflicts:1});
+tools.removeTarget(local,p.key);assert.deepEqual(local.shortlist.map(x=>x.key),[second.key]);
+assert.deepEqual(local.watchlists.map(list=>list.players),[[second.key],[]]);assert.deepEqual(local.playerNotes,{});
+for(const lists of [[{name:'Test',players:[second.key]}],[{name:'',players:[]}],
+                     [{name:'One',players:[]},{name:'ONE',players:[]}],[{name:'Two',players:[p.key,p.key]}]]) {
+  assert.throws(()=>tools.encode([p],'career',lists));
+}
+assert.throws(()=>tools.encode([p],'career',[],{[second.key]:'A'}));
+assert.throws(()=>tools.encode([p],'career',[],{[p.key]:'a'.repeat(321)}));
+const full={shortlist:[p],watchlists:Array.from({length:100},(_,i)=>({name:'List '+i,players:[]}))};
+const before=JSON.stringify(full);
+assert.throws(()=>tools.merge(full,bundle));assert.equal(JSON.stringify(full),before);
+const attributes=Object.fromEntries(Array.from({length:62},(_,i)=>['Attribute'+i,12]));
+const large=Array.from({length:500},(_,i)=>({...p,key:i.toString(16).padStart(24,'0'),uid:i+1,
+  attributes,raw:attributes,slot_explanations:[{detail:'x'.repeat(9994)}]}));
+const members=large.map(p=>p.key),manyLists=Array.from({length:100},(_,i)=>({name:'List '+i,players:members}));
+const portable=tools.encode(large,'career',manyLists,{});
+assert.ok(Buffer.byteLength(portable)<2*1024*1024);assert.ok(!portable.includes('slot_explanations'));
+assert.ok(JSON.parse(portable).watchlists[0].playerIndices);
+assert.deepEqual(tools.decodeBundle(portable).watchlists,manyLists);
+for(const playerIndices of [[-1],[1],[0,0],[0.5]])assert.throws(()=>tools.decodeBundle(JSON.stringify({
+  format:'rosebot-shortlist',version:1,players:[p],watchlists:[{name:'Bad',playerIndices}]})));
 console.log('Shortlist round-trip, validation, cost and comparison checks passed.');

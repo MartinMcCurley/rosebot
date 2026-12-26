@@ -93,7 +93,7 @@ const SquadBoard = (() => {
   }
 
   function slotPlayers(analysis, slot) {
-    const rows = analysis.club_squad.filter(p => p.meta_position===slot.slot && !analysis.controls.excluded.includes(p.key));
+    const rows = analysis.club_squad.filter(p => p.loan_direction!=='out' && p.meta_position===slot.slot && !analysis.controls.excluded.includes(p.key));
     const mode = Workspace.positionSort(slot.slot);
     if (mode !== 'default') return sortPositionPlayers(rows, mode);
     const priority = new Map(slot.choices.map((p,i) => [p?.addr,i]));
@@ -101,11 +101,12 @@ const SquadBoard = (() => {
       || b.meta-a.meta || (a.name||'').localeCompare(b.name||''));
   }
 
-  function playerItems(rows, slot) {
+  function playerItems(rows, slot, movable = false) {
     return rows.map(p => {
-      const fam = slot.phase_positions.map((pos,i) => (i?'OOP ':'IP ') + pos + ' ' + (p.positions[pos]??0) + '/20');
+      const fam = slot.phase_positions.map((pos,i) => (i?'OOP ':'IP ') + pos + ' ' + ((p.positions || p.familiarity)[pos]??0) + '/20');
       const ratings = esc(pitchRatings(p));
-      return `<li title="${pitchRatingCaption()} · ${ratings} · ${esc(fam.join(' · '))}">${playerLink(p, false, {showLoanLabel:false})} <span class="marker-ratings">${ratings}</span></li>`;
+      const move = movable ? `<button type="button" class="pitch-grip" data-pick-player="${esc(p.key)}" aria-label="Move ${esc(p.name)}" title="Move ${esc(p.name)}">⠿</button>` : '';
+      return `<li ${movable ? `draggable="true" data-pitch-player="${esc(p.key)}"` : ''} title="${pitchRatingCaption()} · ${ratings} · ${esc(fam.join(' · '))}">${move}${playerLink(p, false, {showLoanLabel:false, slot:slot.slot})} <span class="marker-ratings">${ratings}</span></li>`;
     }).join('');
   }
 
@@ -115,7 +116,7 @@ const SquadBoard = (() => {
     if (!slot) return;
     const items = playerItems(slotPlayers(analysis, slot), slot);
     const mode = Workspace.positionSort(slotId);
-    for (const card of document.querySelectorAll('.available-slot')) {
+    for (const card of document.querySelectorAll('#formationMarkers .available-slot')) {
       if (card.querySelector('[data-position-slot]').dataset.positionSlot!==slotId) continue;
       for (const button of card.querySelectorAll('[data-sort-metric]')) {
         button.setAttribute('aria-pressed', String(button.dataset.sortMetric===mode));
@@ -125,17 +126,20 @@ const SquadBoard = (() => {
     }
   }
 
-  function squadCards(analysis, phase, coverageBySlot = {}) {
+  function squadCards(analysis, phase, coverageBySlot = {}, pitchMode = null) {
     return layout(analysis.shape, phase, true).map(({slot, x, width, line}) => {
-      const rows = slotPlayers(analysis, slot);
+      const assigned = pitchMode === 'assigned';
+      const rows = assigned ? slot.choices.slice(0,2) : slotPlayers(analysis, slot);
       const heading = pitchPosition(slot,phase) + ' · ' + (phase==='ip'?slot.in_poss:slot.out_poss);
       const start = Math.round(x-width/2)+1;
-      return `<section class="available-slot ${coverageBySlot[slot.slot]||''}" style="grid-row:${line};grid-column:${start} / span ${Math.round(width)}">
+      return `<section class="available-slot ${coverageBySlot[slot.slot]||''}" data-pitch-slot="${esc(slot.slot)}" style="grid-row:${line};grid-column:${start} / span ${Math.round(width)}">
         <div class="slot-heading">
-          <button type="button" data-position-slot="${esc(slot.slot)}" aria-label="${esc(heading)}, ${rows.length} players, position details">${esc(heading)} (${rows.length})</button>
-          ${rows.length>1?pitchSortButtons(slot.slot):''}
+          <button type="button" data-position-slot="${esc(slot.slot)}" aria-label="${esc(heading)}, position details">${esc(heading)}${assigned?'':' ('+rows.length+')'}</button>
+          ${!assigned && rows.length>1?pitchSortButtons(slot.slot):''}
+          ${pitchMode?'<small class="drop-score" hidden></small>':''}
         </div>
-        ${rows.length?`<ul>${playerItems(rows, slot)}</ul>`:'<p>No players assigned</p>'}</section>`;
+        ${assigned ? rows.map((p,i)=>`<div data-pitch-tier="${i?'backups':'pins'}"><small>${i?'Backup':'Starter'}</small>${p?`<ul>${playerItems([p],slot,true)}</ul>`:'<p>Vacant</p>'}</div>`).join('') :
+          rows.length?`<ul>${playerItems(rows, slot, !!pitchMode)}</ul>`:'<p>No players assigned</p>'}</section>`;
     }).join('');
   }
 
@@ -152,16 +156,16 @@ const SquadBoard = (() => {
       <div id="squadBoardLayout" hidden>
         <section class="formation-panel" aria-label="Formation">
           <div class="board-heading"><h2>Formation</h2><span id="formationName"></span></div>
-          <div class="tier-controls" role="group" aria-label="Choice shown on the pitch">
+          <div class="pitch-field"><span>Players shown</span><div class="tier-controls" role="group" aria-label="Choice shown on the pitch">
             <button type="button" data-tier="${available}" aria-pressed="true">${squadLabel}</button>
             <button type="button" data-tier="${combined}" aria-pressed="false">${combinedLabel}</button>
             ${pitchTiers.map((name,i)=>`<button type="button" data-tier="${i}" aria-pressed="${i===tier}">${name}</button>`).join('')}
-          </div>
+          </div></div>
           <div class="pitch-options">
-            <div class="tier-controls" role="group" aria-label="Phase of play">
+            <div class="pitch-field"><span>Phase of play</span><div class="tier-controls" role="group" aria-label="Phase of play">
               <button type="button" data-phase="ip" aria-pressed="true">In possession</button>
               <button type="button" data-phase="op" aria-pressed="false">Out of possession</button>
-            </div>
+            </div></div>
             ${pitchRatingControls()}
           </div>
           <div class="pitch-caption" id="pitchCaption"></div>
@@ -172,7 +176,6 @@ const SquadBoard = (() => {
         <div class="squad-information">
           <section id="positionDepth" aria-label="Selected position depth"></section>
           <section class="roster-panel"><h2>Club players</h2>
-            <p class="board-note">The best eligible player in the loaded save scores 99 for each tactical slot. Potential Meta on the pitch uses the same slot benchmark.</p>
             <div id="clubSquad"></div></section>
         </div>
       </div>`;
@@ -279,18 +282,10 @@ const SquadBoard = (() => {
     const familiarityRows = filled.map(p => {
       const positions = slot.phase_positions.map((pos,i) => `${i?'OOP':'IP'} ${esc(pos)} ${p.familiarity[pos]}/20`);
       const [ip,oop] = slot.phase_positions;
-      const review = ip!==oop && p.familiarity[oop] < (oop==='GK'?20:minimum);
+      const review = slot.familiarity_rule && ip!==oop && p.familiarity[oop] < (oop==='GK'?20:minimum);
       return `<li><b>${esc(p.name)}</b><span>${positions.join(' · ')}${review?' · Review OOP assignment':''}</span></li>`;
     }).join('');
     const role = phase==='op'?slot.out_poss:slot.shadow_striker?'Shadow Striker':slot.in_poss;
-    let scoringNote = `Meta uses the ${slot.phase_positions[0]} attribute profile in possession. Review familiarity separately for each assignment.`;
-    if (slot.meta_role) {
-      const detail = slot.choices[0] && slot.explanation?.role_breakdown;
-      scoringNote = detail ? slot.choices[0].name + ' · ' + roleBreakdownText(detail)
-        : `IP Meta includes a role-fit score for ${slot.meta_role}.`;
-    } else if (slot.shadow_striker) {
-      scoringNote = 'The SS moves from AMC to ST out of possession. AMC Meta rates the slot. When team totals tie, ST familiarity comes first, then whole-match striker Meta.';
-    }
     $('#positionDepth').innerHTML = `<div class="board-heading"><h2>${esc(pitchPosition(slot,phase))} <span>· ${esc(role)}</span></h2>
       <b class="coverage-key ${tone}">${tones[tone]}</b></div>
       <p class="board-note">In possession · ${esc(slot.slot)} (${esc(slot.in_poss)})<br>Out of possession · ${esc(pitchPosition(slot,'op'))} (${esc(slot.out_poss)})</p>
@@ -298,13 +293,13 @@ const SquadBoard = (() => {
       ${slot.familiarity_rule?`<p class="board-note">Minimum familiarity · ${esc(slot.familiarity_rule)}</p>`:''}
       <p class="depth-reason">${esc(reason)}</p>
       <table class="depth-choices" data-no-sort><caption class="sr-only">Depth at ${esc(slot.slot)}</caption><thead><tr><th>Choice</th><th>Player</th>${STATE.pitchRatingMode==='meta'?'<th>IP Meta</th><th>Potential Meta</th>':'<th>CA</th><th>PA</th>'}</tr></thead><tbody>
-      ${slot.choices.map((p,i)=>`<tr><th scope="row">${tiers[i]}${i===2?'<small>Prospect</small>':''}</th><td>${p?playerLink(p):i===2?'No qualifying prospect':'Vacant'}${p&&slot.shadow_striker?`<small>ST familiarity ${p.familiarity.ST}/20 · ST Meta ${formatMeta(p.striker_meta, 'Incomplete')}</small>`:''}</td>
+      ${slot.choices.map((p,i)=>`<tr><th scope="row">${tiers[i]}${i===2?'<small>Prospect</small>':''}</th><td>${p?playerLink(p, false, {slot:slot.slot}):i===2?'No qualifying prospect':'Vacant'}${p&&slot.shadow_striker?`<small>ST familiarity ${p.familiarity.ST}/20 · ST Meta ${formatMeta(p.striker_meta, 'Incomplete')}</small>`:''}</td>
       ${pitchRatingValues(p).map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <p class="board-note">${esc(scoringNote)}</p>
+      ${RolePerformance.panel(slot,phase,STATE.pitchAnalysis)}
       ${filled.length ? `<details class="prospect-rule"><summary>Compare positional familiarity</summary><ul class="depth-familiarity">${familiarityRows}</ul></details>` : ''}
-      <details class="prospect-rule"><summary>How third choice is picked</summary><p>A club player aged 21 or younger with at least 12 CA points to grow and higher PA than both senior choices. Projected ability ranks qualifying prospects.</p></details>
       <button type="button" class="text-button" id="compareSlotCandidates">Compare all players and eligibility</button>`;
-    $('#compareSlotCandidates').onclick = () => Workspace.showCandidates(slot.slot, STATE.pitchAnalysis);
+    $('#compareSlotCandidates').onclick = () => Workspace.showCandidates(slot.slot, STATE.pitchAnalysis, phase);
+    RolePerformance.bind($('#positionDepth'), drawDepth);
   }
   return {init, clear, render, tiers, forPitch, squadLabel, squadCards, pitchLines,
     positionSortControl, sortPositionPlayers, refreshPositionLists};

@@ -12,9 +12,20 @@
 .tier-controls button{flex:1;background:transparent;border:0;border-radius:3px;color:var(--ink-2);padding:6px 2px;font:600 12px var(--sans);cursor:pointer}
 .tier-controls button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 -2px var(--s1)}
 .pitch-caption{display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px}
-.pitch-options{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:6px 0}
-.pitch-options .tier-controls{flex:1 1 auto;margin:0}
+.pitch-options{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px;margin:8px 0}
+.pitch-field{display:grid;gap:4px;min-width:0;font:500 12px var(--sans);color:var(--ink-2)}
+.formation-panel>.pitch-field{margin-top:10px}
+.pitch-field .tier-controls{margin:0}
+.pitch-options .pitch-field{flex:1 1 auto}
+.pitch-field select{min-height:34px;width:100%}
+.pitch-field .tier-controls{min-height:34px}
 .pitch-options .tier-controls button{flex:auto;padding:5px 8px;white-space:nowrap}
+.phase-editor-scroll{margin:12px 0;max-height:56dvh;overflow:auto}
+.phase-editor-scroll table{width:100%;min-width:540px}
+.phase-editor-scroll th,.phase-editor-scroll td{text-align:left;position:static}
+.phase-editor-scroll thead th[colspan]{background:var(--surface-2);border-bottom:0}
+.phase-editor-scroll input,.phase-editor-scroll select{width:100%;min-width:0}
+#tacticName{width:min(100%,30rem)}
 .squad-pitch{position:relative;isolation:isolate;width:100%;aspect-ratio: 74 / 100;min-height:445px;overflow:hidden;border:1px solid var(--pitch-line);border-radius:3px;background:repeating-linear-gradient(0deg,var(--pitch) 0 10%,var(--pitch-band) 10% 20%)}
 .squad-pitch svg{position:absolute;inset:0;width:100%;height:100%;color:var(--pitch-line);pointer-events:none}
 #squadBoardLayout .safe{--cover-color:var(--good)}#squadBoardLayout .watch{--cover-color:var(--warn)}#squadBoardLayout .danger{--cover-color:var(--crit)}
@@ -53,6 +64,19 @@
 .available-slot li+li{border-top:1px solid var(--grid)}
 .available-slot .text-button{max-width:100%;min-width:0;color:var(--player-ink,var(--ink));text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.2}
 .available-slot button:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+.pitch-move-note{font-size:12px;color:var(--ink-2);margin:5px 0 8px}
+#pitch .available-slot li[draggable]{display:grid;grid-template-columns:auto minmax(0,1fr);cursor:grab;align-items:center;gap:1px 4px}
+#pitch .marker-ratings{grid-column:2}
+#pitch .pitch-grip{grid-row:span 2;align-self:stretch;border:0;border-radius:3px;background:var(--plane);color:var(--ink-2);padding:2px 4px;font:16px var(--sans);cursor:grab}
+#pitch .pitch-grip:active{cursor:grabbing}
+#pitch .pitch-grip[aria-pressed="true"],#pitch .drop-score{color:var(--s1)}
+#pitch [data-pitch-tier]>small,#pitch .drop-score{display:block;font-size:10px;padding:2px 4px;background:var(--plane)}
+#pitch .slot-heading{position:relative}
+#pitch .drop-score{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none;font-weight:700}
+#pitch .drop-score[hidden]{display:none}
+#pitch.moving-player .slot-heading button{cursor:pointer}
+#pitch .drop-target{outline:2px solid var(--s1);outline-offset:1px}
+#pitch .drop-blocked .drop-score{color:var(--muted)}
 .depth-reason{margin:5px 0 10px}.depth-choices{width:100%;min-width:0;border-collapse:collapse}
 .depth-choices th,.depth-choices td{padding:5px 7px;text-align:right;font-variant-numeric:tabular-nums}
 .depth-choices :is(th,td):nth-child(-n+2){text-align:left}.depth-choices tbody th{position:static;background:transparent;color:var(--ink-2);font-weight:500}
@@ -62,6 +86,19 @@
 .depth-familiarity li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px}
 .depth-familiarity span{font-variant-numeric:tabular-nums;text-align:right}
 .marker-ratings b{color:var(--ink)}
+.role-performance{margin:14px 0;padding-top:10px;border-top:1px solid var(--grid)}
+.role-performance h3{margin:0;font-size:14px}
+.role-performance p{margin:5px 0;font-size:12px}
+.role-table-scroll{overflow-x:auto}
+.role-table-scroll table{min-width:0;width:100%;font-size:12px;border-collapse:collapse}
+.role-table-scroll th,.role-table-scroll td{padding:4px 6px;white-space:normal;text-align:right;font-variant-numeric:tabular-nums}
+.role-table-scroll th:first-child{text-align:left}
+.role-table-scroll tbody th{font-weight:500;position:static}
+.role-table-scroll tbody+tbody{border-top:1px solid var(--grid)}
+.role-table-scroll th[colspan]{font-size:11px;font-weight:600;color:var(--ink-2)}
+.role-performance summary{cursor:pointer}
+.role-minimum{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px}
+.role-table-scroll small{color:var(--muted)}
 .roster-filters{margin:10px 0 0}.roster-filters summary{font-weight:600;color:var(--s1)}
 .roster-filters .table-sidebar{margin-top:6px;border:1px solid var(--grid);max-height:270px}
 #clubSquadCount{margin:8px 0;color:var(--muted);font-size:11px}
@@ -69,6 +106,11 @@
 .roster-panel .club-squad-table{width:100%;min-width:max-content}
 .roster-panel .club-squad-table :is(th,td){padding:5px 8px}
 .roster-panel .club-squad-table .text-button{min-width:0}
+@media(min-width:701px){
+  .filtered-view:has(#tacticCandidates){--candidate-height:min(62dvh,520px);margin-bottom:10px}
+  .filtered-view:has(#tacticCandidates)>.filter-desk{max-height:var(--candidate-height)}
+  #tacticCandidates .candidate-filter-scroll{max-height:calc(var(--candidate-height) - 110px)}
+}
 @media(max-width:1000px){.formation-panel,#positionDepth,.roster-panel{padding:10px}}
 @media(max-width:800px){#squadBoardLayout:not([hidden]){grid-template-columns:minmax(0,1fr)}.formation-panel{width:100%;max-width:525px;justify-self:center}.squad-title{margin-top:10px}.depth-choices td,.depth-choices th{white-space:normal}.depth-choices td .text-button{white-space:normal}.squad-information{gap:10px}}
 @media(max-width:430px){.formation-marker{padding:3px}.marker-ratings{font-size:9px;letter-spacing:-.25px}.marker-slot span{font-size:8px}.formation-marker strong{font-size:11px}.roster-panel .club-squad-table :is(th,td){padding:4px 6px}.depth-choices :is(th,td){padding:5px}.roster-panel .club-squad-table td:first-child{white-space:normal;max-width:110px}}

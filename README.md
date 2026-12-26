@@ -6,16 +6,15 @@ attaches to `fm.exe`, walks the heap, and reads every player in the save in abou
 thirty seconds — then updates in under three.
 
 FM27 support is experimental and currently targets Windows Steam builds
-**27.0.0+2486695**, **27.0.1+2494687**, **27.0.1+2503222**, **27.1.0+2505117**
-and **27.1.1+2511875**. Attach detects the supported memory layout automatically;
-unknown builds are rejected before decoding players. On the tested FM27 save,
-24,402 players loaded in 16.5 seconds and refreshed in 0.6 seconds. Player fields,
-manager detection and Rangers' budgets were checked against the running game.
-FM27 now reads the live calendar, verified as the save advanced from 1 to 3 July.
-Update performs a full population scan when the day changes; same-day updates
-remain fast. The active tactic and its roles are not automatically decoded.
-Rangers' 2-4-1-3 has an explicit two-phase configuration, editable with
-**Edit phase positions** and stored in `tactics/fm27_rangers_2413.json`. Change it when
+**27.0.0+2486695**, **27.0.1+2494687**, **27.0.1+2503222**, **27.1.0+2505117**,
+**27.1.1+2511875**, **27.2.0+2531741** and **27.2.1+2536568**. Attach checks
+the game build and its record types before decoding players. The 27.2.1
+Rangers save loaded 153,181 players and 88 club staff across all squads.
+See [staff and coaching](docs/desktop_and_staff.md) for live recruitment lists.
+Update performs a full population scan when the live calendar changes day.
+The active tactic and its roles are not automatically decoded.
+Rangers' 2-2-2-1-3 has an explicit two-phase configuration, editable with
+**Edit phase positions** and stored in `tactics/fm27_rangers_22213.json`. Change it when
 changing tactics in FM. See [FM27 evidence and research](docs/fm27_upgrade.md).
 
 ## What it can read
@@ -61,9 +60,13 @@ Search shows that position's rating. Tactical ratings use the eligible leader
 for that slot's roles, familiarity and foot rules. Session development uses the
 underlying attribute index so a change of leader cannot look like player growth.
 
-For Rangers’ 2-4-1-3, the two deep-lying forwards, poacher, defensive midfielder
-and deep-lying playmaker use 80% positional Meta and 20% fit to the attributes
-highlighted on their FM role panels. DCL and WBL require a left-footed player.
+The Rangers 2-2-2-1-3 rates all eleven slots using the published FM27 attribute groups for their in-possession roles. The outfield slots ignore positional familiarity and keep the corresponding foot requirement at DCL, DCR, ML and MR. Goalkeeper requires a natural keeper. [Weights, sources and limitations](docs/matchlab_ratings.md)
+On the Tactics pitch, choose **Best role per player** to see individual fits, or drag a player onto a slot to preview its Meta and pin the assignment.
+For the older Rangers and current Billericay 2-4-1-3, every slot rates the in-possession role’s key attributes
+at full weight and its preferred attributes at half weight. Other attributes
+contribute zero. Both clubs use these selection preferences. Search and Shortlist
+can rank players for any slot and show Position Meta alongside Role Meta.
+DCL and WBL require a left-footed player.
 DCR and WBR require a right-footed player. Equal foot ratings qualify on either
 side. RoseBot assigns the XI and then
 its backups by these scores. The minimum outfield IP familiarity is a
@@ -82,7 +85,8 @@ age, fee, wage, contract and attribute ranges, saved searches, custom attribute
 columns and paging. Open a profile and choose **Find similar** for a documented
 current-attribute comparison. Recruitment score breakdowns, multi-year cost scenarios and quick lists help narrow targets.
 Shortlists support Rosebot JSON export/import, and comparisons show attribute
-differences against a reference player. See [scouting features and remaining parity work](docs/scouting.md).
+differences against a reference player. See the [scouting guide](docs/scouting.md) and the
+[Genie Scout comparison, visual review and research](docs/scouting_product_review.md).
 
 ## Layout
 
@@ -100,26 +104,24 @@ Start Football Manager, load a save, then run `Start-Rose.bat`. The UI opens in
 its own desktop app window. Press **Read game**, then **Update** whenever the game moves on.
 
 For Martin's **Billericay Town** career, open `Start-Billericay.bat`. Its dedicated
-window uses port 8767 and the tactic in `tactics/fm27_billericay.json`. In both
+window uses port 8767 and defaults to `tactics/fm27_billericay_2413.json`.
+The previous 3-3-3-1 remains available in the tactic selector. In both
 careers the pitch can show the assigned **starter and backup** together. Choose
 **CA / PA** or **Meta / Potential Meta** on either pitch. Both Meta values use
 the player's in-possession slot and its role weights. Potential Meta estimates
-the score at full PA. Rosebot remembers the display choice across visits.
+the score after projected development based on age, CA and PA. Rosebot remembers the display choice across visits.
 Click **CA**, **PA**, **Meta** or **pMeta** beside a position to rank its players
 highest first. Click the active button again to restore the usual order. Each
 tactical slot remembers its own order across both pitches.
 Each player appears at one position across the formation. An unfilled backup
 shows “No backup”. Switch possession to follow both choices as their slot moves.
-At Billericay, AMCL moves to left midfield. WBL requires a left-footed player,
-and DCR and AMR require a right-footed player. Players with equal ratings for
-both feet qualify on either side. The starter and backup each need at least
-10/20 familiarity at their out-of-possession position for DCR (DR) and AMCR (ST).
 
 The default launcher opens Martin's **No Marty No Party** workspace at **Rangers in FM27**.
-Rangers uses two BCBs, two AWBs, a DM and a DLP, and a free role behind a DLF–P–DLF
+Rangers use two BCBs, a DM and a DLP, then left and right midfield wingers behind the free role and the DLF–P–DLF front three. The goalkeeper plays GK. The wingers drop to wing-back out of possession.
+Billericay’s 2-4-1-3 uses two BCBs, two AWBs, a DM and a DLP, and a free role behind a DLF–P–DLF
 front three. Out of possession the centre-backs play CB, the wing-backs play WB,
 both pivots play DM, the AMC plays AM and all three strikers play CFD.
-The goalkeeper plays GK in both phases. In either workspace,
+The goalkeeper plays BGK in possession and GK out of possession. In either workspace,
 Ctrl+L imports FM's filtered players in Search or its filtered staff in Staff.
 Gary's Celtic has a separate watch view. There is no career or managed-club switcher.
 Configured two-phase tactics remain editable; they are not decoded from the active FM tactic.

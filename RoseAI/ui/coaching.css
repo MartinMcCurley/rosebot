@@ -25,23 +25,30 @@
 .coach-matrix caption{text-align:left;color:var(--muted);padding:6px 0}
 .coach-scroll .coach-matrix{min-width:1200px}
 .coach-matrix th:first-child{min-width:170px}
-.coach-matrix small,#coachMembers small{display:block}
+.coach-matrix small,#coachMembers small,.coach-comparison tbody th small{display:block}
 #coachMembers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 10px}
 #coachMembers label{display:flex;align-items:center;gap:8px;padding:5px;background:var(--surface-2)}
 #coachMembers input{min-height:0}
 @media(max-width:700px){.coach-desk{padding:10px}.coach-scroll .coach-leads{min-width:565px}.coach-leads th,.coach-leads td{padding:6px}.coach-leads .coach-stars{display:none}}
+.coach-leads .numeric,.coach-leads th:is([data-column-key="recorded"],[data-column-key="projected"],[data-column-key="change"]){text-align:right;font-variant-numeric:tabular-nums}
+#coachPool{margin-bottom:12px}
+.staff-directory-shell>h2{margin:0 0 10px}
+.staff-source-tools{margin-bottom:10px}
+.staff-view-tools{padding:10px;border-bottom:1px solid var(--grid)}
+.staff-view-tools .staff-role-bar{display:contents}
+.staff-view-tools .staff-role-bar[hidden]{display:none}
+.staff-source-tools .staff-files{margin:0;padding-left:10px;border-left:1px solid var(--grid)}
+.staff-source-tools .staff-files [hidden]{display:none}
+#staffImportStatus:not(:empty){padding:4px 0 10px;color:var(--ink-2)}
+.staff-scroll table{min-width:max-content}
+.clubs-toolbar .club-budget-filter{display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px}
+.clubs-toolbar [type="checkbox"]{min-height:0}
 @media(max-width:700px){
-  .coach-scroll .coach-leads{display:block;min-width:0}
-  .coach-leads thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .coach-leads tbody{display:block}
-  .coach-leads tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px;border-bottom:1px solid var(--grid)}
-  .coach-leads tbody th,.coach-leads tbody td{padding:0;border:0}
-  .coach-leads tbody th{grid-column:1;grid-row:1}
-  .coach-leads td:nth-child(2){grid-column:1;grid-row:3;color:var(--muted)}
-  .coach-leads td:nth-child(2)::before{content:"Recorded "}
-  .coach-leads .coach-number{margin:0}
-  .coach-leads td:nth-child(3){grid-column:1 / -1;grid-row:2}
-  .coach-leads td:nth-child(4){grid-column:2;grid-row:3;text-align:right;color:var(--ink-2)}
-  .coach-leads td:nth-child(4)::before{content:"Solo "}
-  .coach-leads td:nth-child(5){grid-column:2;grid-row:1;text-align:right}
+  .staff-workspace .mobile-filter-toggle{grid-row:auto}
+  .staff-source-tools .staff-files{padding-left:0;border:0}
+  .staff-view-tools{align-items:stretch}
+  .staff-view-tools .desk-field{flex:1 1 145px}
+  .coach-scroll .coach-leads{min-width:100%;width:max-content}
+  .coach-leads th,.coach-leads td{max-width:165px}
+  [data-column-view="club-directory"] [data-club-uid]{max-width:10rem;white-space:normal;overflow-wrap:anywhere}
 }

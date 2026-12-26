@@ -17,7 +17,6 @@
 .scout-fields label,.scout-attribute label{display:grid;gap:6px;font-size:12px;min-width:0}
 .scout-fields input,.scout-fields select{width:100%;min-width:0}
 .scout-attribute{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}.scout-attribute input{width:90px}.scout-attribute select{max-width:100%}
-.scout-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0}.scout-columns label{font-size:12px}
 .scout-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 28px;font-size:12px}
 #rows small{display:block;white-space:normal;max-width:240px;font-size:10px;color:var(--muted)}
 #fage,#fca{width:145px}#scoutMessage{color:var(--warn)}
@@ -55,8 +54,8 @@
 @media(max-width:700px){.workspace-card{padding:20px 16px}.workspace-card>h2{font-size:27px}.workspace-settings{padding:20px 16px 0}.workspace-settings label{width:100%}.workspace-settings input{width:100%}.workspace-view #mout .tactical-grid,.workspace-view #mout .division-grid{padding:20px 16px}.workspace-dialog{padding:20px 16px}.workspace-metrics .tile{padding:12px}.workspace-metrics .v{font-size:21px}.workspace-nav{margin-bottom:16px}.dialog-title h2{font-size:24px}.dismissed-row{align-items:start;flex-wrap:wrap}}
 /* Table headings are controls, including on dynamically rendered panels. */
 .table-sort-button{font:inherit;color:inherit;background:transparent;border:0;padding:8px 3px;cursor:pointer;text-align:inherit;white-space:nowrap}
-.table-sort-button:hover{color:var(--accent,#77aaff);text-decoration:underline}
-.table-sort-button:focus-visible{outline:2px solid var(--accent,#77aaff);outline-offset:2px}
+.table-sort-button:hover{color:var(--s1);text-decoration:underline}
+.table-sort-button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
 .session-controls{margin:16px 0}.session-form{display:grid;gap:10px;padding-top:12px}
 .session-controls label{display:grid;gap:5px;max-width:650px}
 .session-controls textarea{min-height:70px;width:100%;box-sizing:border-box;background:var(--surface-2);color:var(--ink);border:1px solid var(--grid);border-radius:4px;padding:10px;font:inherit}
@@ -69,5 +68,15 @@
 
 .comparison-table th [data-profile]{font:inherit;margin:0;text-align:left}
 .availability-list>div{display:flex;align-items:center;gap:6px;font-size:13px}
+#planPreview .plan-change{background:var(--blue-bg);box-shadow:inset 2px 0 var(--s1)}
+#planPreview small{display:block;color:var(--muted)}
+#planPreview .plan-notes{padding-inline-start:20px}
 text[data-profile]:hover{text-decoration:underline}
 text[data-profile]:focus{outline:2px solid var(--s1)}
+.the-next small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.the-next [data-library] li,.the-next [data-timeline] p{margin:8px 0}
+.the-next [data-timeline] h3{margin:18px 0 8px}
+.the-next [data-timeline] p,.the-next [data-timeline] small{overflow-wrap:anywhere}
+.the-next-designation{margin-top:18px}.the-next-designation form[hidden]{display:none}
+.the-next .table-scroll{max-width:100%;overflow-x:auto}
+.the-next [data-results] :is(th,td):nth-child(2){text-align:left;white-space:normal;min-width:128px}

@@ -25,19 +25,16 @@ const Coaching = (() => {
       <button class="btn ghost on" data-staff-pane="plan" aria-pressed="true">Coaching assignments</button>
       <button class="btn ghost" data-staff-pane="directory" aria-pressed="false">Staff directory</button>
       </nav><section id="coachDesk" class="coach-desk">
-      <div class="coach-title"><div><h2>First-team coaching assignments</h2>
+      <div class="coach-title"><div><h2 id="coachTitle">First-team coaching assignments</h2>
       <p id="coachDates" class="muted"></p></div><button class="btn ghost" id="coachReload">Reload staff</button></div>
       <p id="coachStatus" role="status"></p><div id="coachReport" hidden>
-      <h3>Suggested leads</h3><p>Give each lead one training area. Keep supporting coaches where needed and check workload in FM.</p>
-      <div class="coach-scroll" tabindex="0" role="region" aria-label="Suggested coaching leads"><table class="coach-leads">
-      <thead><tr><th>Training area</th><th>Recorded stars</th><th>Suggested lead</th><th>Projected solo stars</th><th>Change</th></tr></thead>
+      <details id="coachPool"><summary>Coaching pool</summary><p>Choose the coaches available for first-team training. First-team coaches are included by default in the live plan.</p><div id="coachMembers"></div></details>
+      <h3>Suggested leads</h3>
+      <div class="coach-scroll" tabindex="0" role="region" aria-label="Suggested coaching leads"><table class="coach-leads" data-column-view="coaching-leads" data-column-title="Suggested lead columns">
+      <thead><tr><th data-column-key="area" data-column-required>Training area</th><th data-column-key="recorded">Historical stars</th><th data-column-key="lead">Suggested lead</th><th data-column-key="projected">Projected solo stars</th><th data-column-key="change">Vs. historical stars</th></tr></thead>
       <tbody id="coachLeads"></tbody></table></div>
       <div id="coachComparison" class="coach-comparison"></div>
-      <details id="coachMatrix"><summary>Recorded assignments and workload</summary><div class="coach-scroll" tabindex="0" role="region" aria-label="Recorded assignment matrix" id="coachRecorded"></div></details>
-      <details id="coachPool"><summary>Coaching pool</summary><p>Include coaches eligible for first-team training in FM. Eligible U21 coaches can lead the same areas as senior coaches.</p><div id="coachMembers"></div></details>
-      <details><summary>How stars are estimated</summary><p>FM Calc’s FM27 model uses the category weights shown above. Every 30 weighted points adds half a star, starting at half a star and capped at five. For example, 180 points gives 3½ stars and 270 gives five.</p>
-      <p>FM’s attribute descriptions cover ranges. Solo estimates use both ends of each range. Missing Authority or Tactical Knowledge spans 1–20. A coach already working in just one area uses the recorded solo rating when it is the most recent evidence. An earlier staff export fills missing attributes. A newer export takes precedence for the attributes it supplies.</p>
-      <p>The plan covers as many categories as possible with different leads, minimises estimated losses against the recorded stars, then maximises the lower end of estimated stars. FM calculates the final stars and workload after you assign the coaches.</p><a href="https://fmcalc.com/" target="_blank" rel="noopener noreferrer">FM27 Coach Calculator</a></details>
+      <details id="coachMatrix"><summary>Historical assignments and workload</summary><div class="coach-scroll" tabindex="0" role="region" aria-label="Recorded assignment matrix" id="coachRecorded"></div></details>
       </div></section><section id="staffDirectory" hidden></section>`;
     Staff.init($('#staffDirectory'));
     container.querySelectorAll('[data-staff-pane]').forEach(button => {
@@ -52,7 +49,24 @@ const Coaching = (() => {
         load();
       };
     });
-    $('#coachReload').onclick = load;
+    $('#coachReload').onclick = async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        if (report && !report.live) {
+          $('#coachStatus').textContent = 'Reading Football Manager…';
+          await attach('/api/refresh');
+        }
+        await load();
+      } finally { button.disabled = false; }
+    };
+    $('#coachComparison').onclick = event => {
+      if (!event.target.closest('[data-find-coach]')) return;
+      const area = report.categories.find(a=>a.key===selected);
+      if (!area?.staff_search) return;
+      Staff.prepareAssignment(area);
+      container.querySelector('[data-staff-pane="directory"]').click();
+    };
     $('#coachLeads').onclick = event => {
       const button = event.target.closest('[data-area]');
       if (button) { selected = button.dataset.area; showSelection(); }
@@ -94,21 +108,24 @@ const Coaching = (() => {
   function render() {
     const {coaches, categories} = report;
     const included = coaches.filter(c => c.included);
-    $('#coachDates').textContent = `Rangers · FM assignments recorded ${report.date}` +
-      (report.source_date ? ' · Staff export ' + report.source_date : ' · Staff export unavailable') +
-      (report.live_date ? ' · Game date ' + report.live_date : '');
-    $('#coachStatus').textContent = `${included.length} coaches in plan · ${included.filter(c => c.squad === 'U21').length} confirmed U21`;
+    $('#coachTitle').textContent = report.live ? 'First-team coaching assignments' : 'Archived coaching plan';
+    $('#coachReload').textContent = report.live ? 'Reload staff' : 'Load current staff from FM';
+    $('#coachDates').textContent = `Rangers · ${report.source} · ${report.source_date} · Historical stars recorded ${report.date}`;
+    $('#coachStatus').textContent = `${included.length} of ${coaches.length} coaches in plan` +
+      (report.live ? '' : ' · Read the game to load current Rangers staff.');
+    $('#coachMatrix summary').textContent = 'Historical assignments and workload · ' + report.date;
     $('#coachLeads').innerHTML = categories.map(area => {
       const coach = coaches.find(c => c.id === area.lead), rating = coach?.ratings[area.key];
+      const missingGrade = area.key === 'gk' && included.some(c=>c.job === 'Goalkeeping coach');
       return `<tr data-lead-row="${area.key}"><th scope="row"><button class="text-button" data-area="${area.key}">${esc(area.name)}</button></th>
-        <td>${stars(area.current)}</td><td>${coach ? esc(coach.name) : 'No dedicated lead'}${coach?.squad === 'U21' ? ' <small>U21</small>' : ''}</td>
-        <td>${rating ? range(rating) : '—'}</td><td class="${rating?.low > area.current ? 'coach-gain' : ''}">${rating ? delta(rating,area.current) : '—'}</td></tr>`;
+        <td class="numeric" data-sort-value="${area.current}">${stars(area.current)}</td><td>${coach ? esc(coach.name) : missingGrade ? 'Goalkeeping rating unavailable' : 'No dedicated lead'}${coach && coach.squad !== 'First team' ? ' <small>' + esc(coach.squad) + '</small>' : ''}</td>
+        <td class="numeric" data-sort-value="${rating?.low ?? ''}">${rating ? range(rating) : '—'}</td><td data-sort-value="${rating ? rating.low-area.current : ''}" class="numeric ${rating?.low > area.current ? 'coach-gain' : ''}">${rating ? delta(rating,area.current) : '—'}</td></tr>`;
     }).join('');
-    const recorded = coaches.filter(c => c.captured);
-    $('#coachRecorded').innerHTML = `<table class="coach-matrix"><caption>Rangers · ${esc(report.date)} · Stars shown for each assigned coach</caption>
-      <thead><tr><th>Coach</th>${categories.map(a => `<th>${esc(a.name)}</th>`).join('')}</tr></thead>
+    const recorded = report.recorded_coaches;
+    $('#coachRecorded').innerHTML = `<table class="coach-matrix" data-column-view="coaching-assignments"><caption>Rangers · ${esc(report.date)} · Recorded stars</caption>
+      <thead><tr><th data-column-key="coach" data-column-required>Coach</th>${categories.map(a => `<th data-column-key="${esc(a.key)}">${esc(a.name)}</th>`).join('')}</tr></thead>
       <tbody>${recorded.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.squad)} · ${esc(c.job)}</small></th>
-        ${categories.map(a => `<td>${c.assigned[a.key] != null ? stars(c.assigned[a.key]) : '—'}</td>`).join('')}</tr>`).join('')}</tbody>
+        ${categories.map(a => `<td data-sort-value="${c.assigned[a.key] ?? ''}">${c.assigned[a.key] != null ? stars(c.assigned[a.key]) : '—'}</td>`).join('')}</tr>`).join('')}</tbody>
       <tfoot><tr><th>Lead coach rating</th>${categories.map(a => `<td>${stars(a.current)}</td>`).join('')}</tr>
       <tr><th>Coach workload</th>${categories.map(a => `<td>${esc(a.workload)}</td>`).join('')}</tr></tfoot></table>`;
     $('#coachMembers').innerHTML = coaches.map(c => `<label><input type="checkbox" data-member="${esc(c.id)}" ${c.included ? 'checked' : ''}>
@@ -130,12 +147,15 @@ const Coaching = (() => {
     const lead = report.coaches.find(c => c.id === area.lead);
     const release = lead ? report.categories.filter(a => a.key !== selected && lead.assigned[a.key] != null) : [];
     $('#coachComparison').innerHTML = `<h3>${esc(area.name)}</h3>
-      ${lead ? `<p>Give <b>${esc(lead.name)}</b> this area alone.${release.length ? ' Remove ' + release.map(a => esc(a.name)).join(' and ') + ' from this coach’s recorded duties.' : ''}</p>` : '<p>Add an eligible coach to the pool to cover this area with a dedicated lead.</p>'}
-      <p><b>Recorded</b> · ${staff.map(c => esc(c.name) + ' (' + score(c.assigned[selected]) + ')').join(', ')} · ${esc(area.workload)} workload</p>
+      ${area.staff_search ? '<button type="button" class="btn ghost" data-find-coach>Find staff for this area</button>' :
+        '<span class="muted">The staff directory has no recorded '+esc(area.name)+' attribute.</span>'}
+      ${lead ? `<p>Give <b>${esc(lead.name)}</b> this area alone.${release.length ? ' Remove ' + release.map(a => esc(a.name)).join(' and ') + ' from this coach’s recorded duties.' : ''}</p>` : '<p>No projected lead. Check eligibility and missing coaching attributes in FM.</p>'}
+      ${staff.length ? `<p><b>Recorded ${esc(report.date)}</b> · ${staff.map(c => esc(c.name) + ' (' + score(c.assigned[selected]) + ')').join(', ')} · ${esc(area.workload)} workload</p>` : ''}
+      ${report.live && selected === 'gk' ? `<p><b>First-team goalkeeping coaches</b> · ${esc(report.coaches.filter(c=>c.job === 'Goalkeeping coach' && c.squad === 'First team').map(c=>c.name).join(', ') || 'None listed')}.</p>` : ''}
       <p><b>Attribute weights</b> · ${Object.entries(area.weights).map(([key,value]) => esc(key) + ' ×' + value).join(' · ')}</p>
       <details><summary>Compare eligible coaches (${candidates.length})</summary><div class="coach-scroll" tabindex="0" role="region" aria-label="Eligible coaches">
-      <table><thead><tr><th>Coach</th><th>Solo stars</th><th>Evidence</th>${Object.keys(area.weights).map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead>
-      <tbody>${candidates.map(c => `<tr><th>${esc(c.name)}${c.squad === 'U21' ? ' · U21' : ''}</th><td>${range(c.ratings[selected])}</td>
+      <table data-column-view="coaching-candidates-${esc(area.key)}" data-column-title="${esc(area.name)} coach columns"><thead><tr><th data-column-key="coach" data-column-required>Coach</th><th data-column-key="stars">Solo stars</th><th data-column-key="evidence">Evidence</th>${Object.keys(area.weights).map(k => `<th data-column-key="${esc(k)}">${esc(k)}</th>`).join('')}</tr></thead>
+      <tbody>${candidates.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.squad)} · ${esc(c.job)}</small></th><td data-sort-value="${c.ratings[selected].low}">${range(c.ratings[selected])}</td>
       <td>${c.ratings[selected].observed ? 'Recorded solo' : 'Attribute estimate'}</td>${Object.keys(area.weights).map(k => `<td>${esc(c.attributes[k] ?? 'Unknown')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   }
   return {init, load};
