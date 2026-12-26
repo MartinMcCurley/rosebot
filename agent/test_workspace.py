@@ -2,6 +2,7 @@
 import concurrent.futures
 import datetime
 import itertools
+import math
 from pathlib import Path
 import random
 import sys
@@ -202,7 +203,7 @@ class SelectionTests(unittest.TestCase):
         for p, row in zip(choices, slot['choices']):
             self.assertEqual((row['addr'], row['ca'], row['pa']), (hex(p.address), p.ca, p.pa))
             self.assertEqual(row['meta'], ranks.slot_score(selection.fit(p, WING), WING))
-            potential = selection.matchlab.potential_score(p.raw, 'AML', p.ca, p.pa)
+            potential = selection.matchlab.potential_score(p.raw, 'AML', p.ca, p.pa, 20)
             self.assertEqual(row['pitch_potential_meta'], ranks.slot_score(potential, WING))
             self.assertEqual(row['familiarity'], {'AML': 15, 'WBL': 0})
             self.assertEqual(row['meta'], 99)
@@ -210,22 +211,28 @@ class SelectionTests(unittest.TestCase):
         empty, = manager.shape_xi([WING], {'AML': []}, {}, lambda p: 20, ranks)
         self.assertEqual(empty['choices'], [None, None, None])
 
-    def test_pitch_potential_meta_projects_role_attributes_and_preserves_preferred_foot(self):
+    def test_pitch_potential_meta_projects_key_and_preferred_role_attributes(self):
         slot = ('ST', 'P', 'CF', ['ST'], 'Poacher', 50, 80, 50, 70, ['ST'],
                 None, 0, None, .2, 'left')
         p = player(1, {'ST': 20})
         p.raw.update(LeftFoot=90, RightFoot=99, OffTheBall=32)
-        projected_position = selection.matchlab.potential_score(p.raw, 'ST', p.ca, p.pa)
-        projected_role = sum(p.raw[a] + 25 for a in selection.ROLE_ATTRIBUTES['P']) / 7
-        expected = .8 * projected_position + .2 * projected_role - selection.FOOT_PENALTY
-        self.assertAlmostEqual(selection.potential_fit(p, slot), expected)
+        age = 20
+        gain = 25 * 7 / 9 * math.exp(-50 / 70)
+        weights = selection.ROLE_WEIGHTS['P']
+        expected = sum(w * min(100, p.raw[a] + gain) for a, w in weights.items()) / sum(weights.values())
+        self.assertAlmostEqual(selection.potential_fit(p, slot, age), expected)
+        levels = selection.role_projections(p, [slot, slot], age)['P']
+        self.assertEqual(set(levels), set(weights))
+        self.assertAlmostEqual(5 * sum(levels[k] * w for k, w in weights.items()) / sum(weights.values()), expected)
+        self.assertEqual(selection.potential_fit(p, slot, 27), selection.fit(p, slot))
         p.pa = p.ca
-        self.assertEqual(selection.potential_fit(p, slot), selection.fit(p, slot))
+        self.assertEqual(selection.potential_fit(p, slot, age), selection.fit(p, slot))
         p.pa = 0
-        self.assertIsNone(selection.potential_fit(p, slot))
+        self.assertIsNone(selection.potential_fit(p, slot, age))
         p.pa = 150
         del p.raw['OffTheBall']
-        self.assertIsNone(selection.potential_fit(p, slot))
+        self.assertIsNone(selection.potential_fit(p, slot, age))
+        self.assertEqual(selection.role_projections(p, [slot], age), {})
 
     def test_retained_third_keeper_must_qualify_as_a_prospect(self):
         keepers = [player(n, {'GK': 20}) for n in (1, 2, 3)]
@@ -266,6 +273,13 @@ class SelectionTests(unittest.TestCase):
 
 class PlanTests(unittest.TestCase):
     budget = {'transfer_budget': 100, 'wage_headroom': 10}
+    def test_departure_must_cover_existing_wage_deficit(self):
+        budget = {'transfer_budget': 0, 'wage_headroom': -8000}
+        move = {'key': 'a', 'kind': 'sell', 'fee': 10000, 'wage': 5000}
+        plan = planning.evaluate([move], budget, include_sales=True)
+        self.assertEqual(plan['remaining_wage'], -3000)
+        self.assertEqual(plan['status'], 'over budget')
+
     def test_individually_affordable_moves_exceed_shared_budget(self):
         moves = [{'key': str(i), 'kind': 'buy', 'fee': 60, 'wage': 6} for i in range(2)]
         self.assertEqual(planning.evaluate(moves, self.budget)['status'], 'over budget')

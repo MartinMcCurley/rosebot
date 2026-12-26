@@ -9,6 +9,18 @@ import coaching
 
 
 class CoachingTests(unittest.TestCase):
+    def test_directory_search_uses_recorded_specialties_and_existing_lead(self):
+        reference = {'name':'Coach A', 'attributes':{'Possession':'Good','Technical':16,
+                     'Authority':'Outstanding','Determination':'Average','Motivating':14}}
+        search = coaching.directory_search('pc', reference)
+        self.assertEqual(search['primary'], 'Technical')
+        self.assertEqual(search['minimums'], {'Possession':12, 'Technical':16,
+                                              'Determination':10, 'Motivating':14})
+        self.assertEqual(search['reference'], 'Coach A')
+        self.assertNotIn('Authority', search['fields'])
+        self.assertIsNone(coaching.directory_search('gk', reference))
+        self.assertEqual(coaching.directory_search('fit')['minimums'], {'Fitness':1})
+
     def test_fm27_thresholds_and_weights(self):
         self.assertEqual([coaching.stars(n) for n in [15, 29, 30, 179, 180, 269, 270, 300]],
                          [0.5, 0.5, 1, 3, 3.5, 4.5, 5, 5])
@@ -48,17 +60,32 @@ class CoachingTests(unittest.TestCase):
             return dict(id=uid, name=name, job=job, club=club,
                         attributes=dict(Fitness=18, Determination=18, Motivating=18))
         club = coaching.CAPTURE['club']
-        data = dict(source=dict(game='FM27', date='2026-10-09'), rows=[
+        data = dict(source=dict(game='FM27', date='2027-02-09'), rows=[
             row('2002113255', coaching.CAPTURE['manager'], 'Manager', club),
             row('new', 'Other coach', 'Fitness coach', club), row('rival', 'Rival', 'Coach', 'Celtic FC')])
         with patch.object(coaching.staff, 'snapshot', return_value=data):
             report = coaching.report({})
             self.assertFalse(next(c for c in report['coaches'] if c['id']=='new')['included'])
+            self.assertNotIn('Allan McGregor', [c['name'] for c in report['coaches']])
             report = coaching.report({'include':['new','rival']})
             self.assertTrue(next(c for c in report['coaches'] if c['id']=='new')['included'])
             self.assertFalse(any(c['id']=='rival' for c in report['coaches']))
             data['rows'].pop(0)
-            self.assertIsNone(coaching.report({})['source_date'])
+            self.assertEqual(coaching.report({})['source_date'], coaching.CAPTURE['date'])
+
+    def test_live_contracts_replace_the_recorded_pool_even_with_saved_inclusions(self):
+        departed = next(c for c in coaching.CAPTURE['coaches'] if c['name'] == 'Allan McGregor')
+        signed = dict(id='new', name='New coach', job='Fitness coach', squad='First team',
+                      attributes=dict(Fitness=16, Motivating=15, Determination=14))
+        roster = dict(rows=[signed, dict(signed, id='reserve', squad='Other squad')], date='2027-08-12')
+        with patch.object(coaching.staff, 'snapshot', side_effect=AssertionError('live report read the export')):
+            result = coaching.report({'include':[departed['id']]}, roster)
+        self.assertTrue(result['live'])
+        self.assertEqual(result['source_date'], roster['date'])
+        self.assertEqual([c['id'] for c in result['coaches'] if c['included']], ['new'])
+        self.assertEqual({c['id'] for c in result['coaches']}, {'new', 'reserve'})
+        self.assertIn(departed, result['recorded_coaches'])
+        self.assertEqual(next(a for a in result['categories'] if a['key']=='fit')['lead'], 'new')
 
     def test_new_export_missing_goalkeeping_preserves_observed_solo_evidence(self):
         coach = dict(job='Goalkeeping coach', assigned={'gk':4}, newer_attributes=True,

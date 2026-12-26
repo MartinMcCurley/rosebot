@@ -5,12 +5,15 @@ import struct
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 import zstandard
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'RoseAI/ui'))
 import fm_shortlist
+import fm_pool
+import staff
 
 
 class ShortlistTests(unittest.TestCase):
@@ -65,6 +68,44 @@ class ShortlistTests(unittest.TestCase):
         self.assertEqual((string(players), integer(players)), (name, 2))
         self.assertEqual([integer(players), integer(players)], ids[:2])
         self.assertEqual(players.read(), b'\0')
+
+    def test_import_and_snapshot_bound_pool(self):
+        name, uids = fm_shortlist.decode(fm_shortlist.encode('Candidates', [7, 7, 9, 12, 0xffffffff]))
+        self.assertEqual(name, 'Candidates')
+        rose = SimpleNamespace(loaded_at=9, players=[
+            SimpleNamespace(uid=7, address=101), SimpleNamespace(uid=9,address=201), SimpleNamespace(uid=9,address=202)])
+        pool = fm_pool.PlayerPool()
+        result = pool.import_uids(rose,name,uids)
+        self.assertEqual((result['count'],result['duplicates'],result['ambiguous'],result['missing']),(1,1,1,2))
+        self.assertEqual(pool.resolve(result['pool'],9),{101})
+        with self.assertRaises(ValueError):
+            pool.resolve(result['pool'],10)
+        example = fm_shortlist.encode('Example', [4])
+        for invalid in (b'', example[:20], b'X'+example[1:],example[:50]+example[-20:]):
+            with self.subTest(blob=len(invalid)), self.assertRaises(ValueError):
+                fm_shortlist.decode(invalid)
+
+    def test_club_staff_shortlist_follows_current_contracts_in_same_save(self):
+        files = staff.ShortlistFiles()
+        data = {'club_source_key': (1, 10, 42), 'rows': [{'id':'1'}, {'id':'2'}]}
+        token = files.load(data, [1, 2])['file']
+        refreshed = dict(data, rows=[{'id':'2', 'job':'Coach'}, {'id':'3'}])
+        self.assertEqual(files.resolve(token, refreshed)['rows'], [{'id':'2', 'job':'Coach'}])
+        with self.assertRaisesRegex(ValueError, 'source changed'):
+            files.resolve(token, dict(refreshed, club_source_key=(2, 20, 42)))
+
+    def test_staff_file_type_and_identity_coverage(self):
+        blob=fm_shortlist.encode('Backroom',[4,8,9,10],staff=True)
+        with self.assertRaisesRegex(ValueError,'player shortlist'):
+            fm_shortlist.decode(blob)
+        _,ids=fm_shortlist.decode(blob,staff=True)
+        data={'rows':[{'id':k} for k in ('4','8','8','10')],'source':{'date':'2027-01-04'}}
+        files=staff.ShortlistFiles()
+        result=files.load(data,ids)
+        self.assertEqual((result['count'],result['ambiguous'],result['missing']),(2,1,1))
+        self.assertEqual([r['id'] for r in files.resolve(result['file'],data)['rows']],['4','10'])
+        with self.assertRaisesRegex(ValueError,'source changed'):
+            files.resolve(result['file'],dict(data))
 
     def test_invalid_or_empty_selection_creates_no_file(self):
         with tempfile.TemporaryDirectory() as folder:

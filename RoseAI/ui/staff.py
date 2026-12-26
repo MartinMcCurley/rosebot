@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import threading
+import staff_roles
 
 ATTRS = {
     'Aanvallen': 'Attacking', 'Verdedigen': 'Defending', 'Fitheid': 'Fitness',
@@ -24,6 +25,7 @@ ATTRS = {
     'KV_vangen': 'GK handling', 'KV_reflexen': 'GK shot stopping',
     'Aanpassingsvermogen': 'Adaptability',
 }
+DIRECTORY_ATTRIBUTES = (*ATTRS.values(), 'Authority', 'Goalkeeping')
 JOBS = {'(Ver)huurmanager': 'Loan manager', 'Assistent-manager': 'Assistant manager',
         'Hoofd jeugdopleiding': 'Head of youth development', 'Hoofdscout': 'Chief scout',
         'Fysiotherapeut': 'Physiotherapist', 'Hoofd fysiotherapie': 'Head physiotherapist',
@@ -49,7 +51,7 @@ def filter_rows(rows, filters, today, default_club):
     if not isinstance(filters, dict):
         raise ValueError('Staff filters must be an object.')
     numeric = {'age': 100, 'ca': 200, 'pa': 200, 'wage': 100000000}
-    numeric.update({'attr:' + a: 20 for a in ATTRS.values()})
+    numeric.update({'attr:' + a: 20 for a in DIRECTORY_ATTRIBUTES})
     allowed = set(numeric) | {'search', 'club', 'job', 'nationality', 'contract'}
     if set(filters) - allowed:
         raise ValueError('Unknown staff filter.')
@@ -135,16 +137,50 @@ def snapshot():
                 raise ValueError('The FMSuperScout export contains no staff records.')
             players = {str(p['id']): p.get('club') for p in payload.get('players', []) if p.get('id') is not None}
             meta = payload.get('meta', {})
+            managers = meta.get('managers') or [{'name': meta.get('manager'), 'club': meta.get('myClub')}]
+            identities = {(m.get('name'), m.get('club')) for m in managers}
+            for row in rows:
+                if row['job'] == 'Manager' and (row['name'], row['club']) in identities:
+                    row['human'] = True
             _cache = {'rows': rows, 'players': players, 'source': {
                 'name': 'FMSuperScout local snapshot', 'date': meta.get('gameDate'),
                 'generated': meta.get('generated'), 'game': meta.get('game'),
+                'managers': managers,
                 'currency': meta.get('currency') or None,
-                'note': 'Staff are from the local FMSuperScout export, not Rosebot live memory. Refresh data in FMSuperScout, then reload this table. Attributes are exported values on a 1–20 scale; no coaching-star formula is assumed.'}}
+                'note': 'Staff attributes use the 1–20 scale from the dated FMSuperScout export.'}}
             _stamp = stamp
         return _cache
 
 
-def query(params, rose, data=None):
+class ShortlistFiles:
+    def __init__(self):
+        self.files = {}
+
+    def load(self, data, ids):
+        import uuid
+        wanted = {str(uid) for uid in ids}
+        seen = Counter(str(row['id']) for row in data['rows'] if str(row['id']) in wanted)
+        rows = [row for row in data['rows'] if seen[str(row['id'])] == 1]
+        token = uuid.uuid4().hex
+        if len(self.files) >= 8:
+            del self.files[next(iter(self.files))]
+        self.files[token] = data, {**data,'rows':rows}
+        return {'file':token,'count':len(rows),'total':len(ids),'duplicates':len(ids)-len(wanted),
+                'missing':len(wanted)-len(seen),'ambiguous':len(seen)-len(rows)}
+
+    def resolve(self, token, data):
+        saved = self.files.get(token)
+        if saved:
+            original, subset = saved
+            if original is data:
+                return subset
+            if data.get('club_source_key') and data['club_source_key'] == original.get('club_source_key'):
+                ids = {row['id'] for row in subset['rows']}
+                return {**data, 'rows': [row for row in data['rows'] if row['id'] in ids]}
+        raise ValueError('Staff source changed. Reopen the .fmf staff shortlist.')
+
+
+def query(params, rose, data=None, *, export=False):
     if data is None:
         try:
             data = snapshot()
@@ -156,7 +192,7 @@ def query(params, rose, data=None):
     page = max(0, int(get('page', '0')))
     team = int(get('team', '0') or '0', 0)
     default_club = data.get('default_club', '')
-    if 'players' in data:
+    if team and 'players' in data:
         counts = Counter(data['players'].get(str(p.uid)) for p in rose.players if p.team_addr == team)
         counts.pop(None, None)
         default_club = counts.most_common(1)[0][0] if counts else ''
@@ -164,7 +200,7 @@ def query(params, rose, data=None):
     needle, job = get('search').casefold().strip(), get('job')
     attribute = get('attribute')
     minimum = float(get('minimum', '0') or 0)
-    if attribute and attribute not in ATTRS.values():
+    if attribute and attribute not in DIRECTORY_ATTRIBUTES:
         raise ValueError('Unknown staff attribute.')
     if not 0 <= minimum <= 20:
         raise ValueError('Staff attribute minimum must be between 0 and 20.')
@@ -173,21 +209,48 @@ def query(params, rose, data=None):
             and (not needle or needle in (r['name'] + ' ' + r['club']).casefold())
             and (not attribute or (r['attributes'].get(attribute) is not None and r['attributes'][attribute] >= minimum))]
     rows = filter_rows(rows, json.loads(get('filters', '{}')), data['source']['date'], default_club)
+    role = get('role')
+    minimum_stars = float(get('min_stars', '0'))
+    if role and role not in staff_roles.CATEGORIES and role not in staff_roles.JOBS:
+        raise ValueError('Unknown staff comparison role.')
+    if minimum_stars not in [n / 2 for n in range(11)] or minimum_stars and role not in staff_roles.CATEGORIES:
+        raise ValueError('Choose a coaching assignment and a half-star minimum from 0 to 5.')
+    if role:
+        rows = [dict(row, role_rating=staff_roles.rating(row['attributes'], role, human=row.get('human', False))) for row in rows]
+        if minimum_stars:
+            rows = [r for r in rows if r['role_rating'] and r['role_rating']['low'] >= minimum_stars]
     sort = get('sort', 'name')
-    if sort not in ('name', 'club', 'job', 'age', 'wage', 'ca', 'pa') and sort not in ATTRS.values():
+    star_role = sort.removeprefix('stars:') if sort.startswith('stars:') else None
+    if star_role not in staff_roles.CATEGORIES and not (role and sort == 'role_rating') and sort not in ('name', 'club', 'job', 'age', 'wage', 'ca', 'pa', 'nationality', 'expires') and sort not in DIRECTORY_ATTRIBUTES:
         raise ValueError('Unknown staff sort column.')
     reverse = get('direction', 'desc' if sort not in ('name', 'club', 'job', 'age', 'wage') else 'asc') == 'desc'
-    key = lambda r: r['attributes'].get(sort) if sort in ATTRS.values() else r.get(sort)
+    def key(row):
+        if sort == 'role_rating' or star_role:
+            score = (row['role_rating'] if sort == 'role_rating' or star_role == role
+                     else staff_roles.rating(row['attributes'], star_role, human=row.get('human', False)))
+            return (score['low'], score['high'], score.get('points_low', 0)) if score else None
+        value = row['attributes'].get(sort) if sort in DIRECTORY_ATTRIBUTES else row.get(sort)
+        return None if value == '' and sort in ('nationality', 'expires') else value
     # Unknown values stay at the bottom in either direction.
-    known = [r for r in rows if key(r) is not None]
-    unknown = [r for r in rows if key(r) is None]
-    known.sort(key=lambda r: (str(key(r)).casefold() if isinstance(key(r), str) else key(r), r['name']), reverse=reverse)
-    rows = known + unknown
+    known, unknown = [], []
+    for row in rows:
+        value = key(row)
+        if value is None:
+            unknown.append(row)
+        else:
+            known.append(((value.casefold() if isinstance(value, str) else value, row['name']), row))
+    known.sort(key=lambda entry: entry[0], reverse=reverse)
+    rows = [row for _, row in known] + unknown
+    if export:
+        return [int(row['id']) for row in rows if str(row['id']).isdigit()]
     page = min(page, max(0, (len(rows) - 1) // 100))
     live_date = str(rose.game_date) if rose.game_date else None
-    return {'available': True, 'rows': rows[page * 100:(page + 1) * 100], 'total': len(rows),
-            'population': len(data['rows']), 'page': page, 'page_size': 100,
+    page_rows = [dict(r, stars={k: (r['role_rating'] if k == role else
+                                    staff_roles.rating(r['attributes'], k, human=r.get('human', False)))
+                               for k in staff_roles.CATEGORIES}) for r in rows[page * 100:(page + 1) * 100]]
+    return {'available': True, 'rows': page_rows, 'total': len(rows),
+            'population': len(data['rows']), 'page': page, 'page_size': 100, 'roles': staff_roles.options(),
             'clubs': sorted({r['club'] for r in data['rows'] if r['club']}),
-            'jobs': sorted({r['job'] for r in data['rows'] if r['job']}), 'attributes': list(ATTRS.values()),
+            'jobs': sorted({r['job'] for r in data['rows'] if r['job']}), 'attributes': DIRECTORY_ATTRIBUTES,
             'default_club': default_club, 'selected_club': club, 'source': data['source'],
             'live_date': live_date, 'date_mismatch': bool(live_date and live_date != data['source']['date'])}

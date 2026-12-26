@@ -15,12 +15,21 @@ def scope(q):
     return inputs.label(q.get('scope', ['Default career'])[0], 250)
 
 
+def scenario_summary(record):
+    summary = {k: v for k, v in record.items() if k not in ('scenario', 'catalog')}
+    team = record['scenario']['teams'][0]
+    summary['starters'] = [{'name': team['players'][index]['name'],
+                            'position': team['phases'][0][slot]['position']}
+                           for slot, index in enumerate(team['lineup'])]
+    return summary
+
+
 def get(path, query):
     if path == '/api/lab/status':
         return LAB.status()
     if path == '/api/lab/list':
-        return {'scenarios': [{k: v for k, v in s.items() if k not in ('scenario', 'catalog')}
-                             for s in LAB.store.list('scenario', scope(query))],
+        return {'scenarios': [scenario_summary(s) for s in LAB.store.list('scenario', scope(query))],
+                'attributes': sorted(inputs.VISIBLE),
                 'experiments': [LAB.summary(e) for e in LAB.store.list('experiment', scope(query))]}
     key = query.get('id', [''])[0]
     if path == '/api/lab/scenario':

@@ -13,14 +13,53 @@ import rosters
 
 
 class ClubRosterTests(unittest.TestCase):
+    def test_outgoing_loans_stay_in_roster_but_leave_selection_prospects_and_recruitment(self):
+        from test_scouting import player
+        ours, other = 100, 200
+        senior, borrower = 1000, 2000
+        home, incoming, away, away_backup = [player(i, positions={'AMC':20,'ST':20}) for i in range(1,5)]
+        for p, strength, club_team, playing in [(home,55,senior,senior),(incoming,80,borrower,senior),
+                                                (away,99,senior,borrower),(away_backup,98,senior,borrower)]:
+            p.team_addr, p.contract_team_addr = playing, club_team
+            p.raw = dict.fromkeys(p.raw,strength)
+            p.ca, p.pa = strength+50, 199 if playing==borrower else 155
+        rose = manager.engine.Rose()
+        rose.players, rose.game_date = [home,incoming,away,away_backup], date(2026,7,1)
+        rose.rosters = rosters.Membership({ours:{senior},other:{borrower}},
+                    {senior:{p.address for p in rose.players},borrower:{away.address,away_backup.address}})
+        key = manager.selection.player_key
+        saved = {'pins':{'AMC':key(away)},'backups':{'AMC':key(away_backup)}}
+        addresses = {away.address,away_backup.address}
+        with patch.object(rose,'u64',side_effect=lambda a:{senior+48:ours,borrower+48:other}.get(a,0)), \
+             patch.object(manager.role_live_stats,'report',return_value={}) as report:
+            analysis = manager.analyse(rose,senior,controls=saved)
+        self.assertEqual({p.address for p in report.call_args.args[1]}, {p.address for p in rose.players})
+        fields = {p['key']:p for p in analysis['club_squad']}
+        self.assertEqual(fields[key(away)]['loan_direction'],'out')
+        self.assertFalse(fields[key(away)]['selected_team'])
+        self.assertEqual(fields[key(incoming)]['loan_direction'],'in')
+        self.assertEqual({row['key'] for row in analysis['squad']},{key(home),key(incoming)})
+        self.assertEqual(saved['pins'],{'AMC':key(away)})
+        self.assertEqual(saved['backups'],{'AMC':key(away_backup)})
+        self.assertEqual(analysis['controls'],{'pins':{},'backups':{}})
+        for rows in analysis['candidates'].values():
+            self.assertFalse({r['key'] for r in rows} & {key(away),key(away_backup)})
+        picks = {row['key'] for slot in analysis['shape'] for row in slot['choices'] if row}
+        self.assertIn(key(incoming),picks)
+        self.assertFalse(picks & {key(away),key(away_backup)})
+        for rows in [analysis['cover'],analysis['sells'],analysis['loans'],analysis['bargains'],analysis['loans_in'],
+                     *(group['targets'] for group in analysis['buys'])]:
+            self.assertFalse({int(p['addr'],16) for p in rows} & addresses)
+
     def test_squad_and_rival_project_at_the_players_best_position(self):
         import server
         from test_scouting import player
 
         p = player(1, positions={'MR': 20, 'AMC': 15})
         rose = manager.engine.Rose()
-        rose.players = [p]
-        expected = 99 * server.matchlab.potential_score(p.raw, 'MR', p.ca, p.pa) / server.matchlab.score(p.raw, 'MR')
+        rose.players, rose.game_date = [p], date(2026, 7, 1)
+        age = 18
+        expected = 99 * server.matchlab.potential_score(p.raw, 'MR', p.ca, p.pa, age) / server.matchlab.score(p.raw, 'MR')
         self.assertGreater(expected, 99)
         analysis = manager.analyse(rose, p.team_addr)
         own, = analysis['club_squad']
@@ -32,7 +71,7 @@ class ClubRosterTests(unittest.TestCase):
             candidate, = analysis['candidates'][slot[0]]
             if candidate['eligible']:
                 self.assertEqual(candidate['meta'], 99)
-                self.assertAlmostEqual(candidate['pitch_potential_meta'], 99 * manager.selection.potential_fit(p, slot) /
+                self.assertAlmostEqual(candidate['pitch_potential_meta'], 99 * manager.selection.potential_fit(p, slot, age) /
                                        manager.selection.fit(p, slot))
             else:
                 self.assertIsNone(candidate['pitch_potential_meta'])

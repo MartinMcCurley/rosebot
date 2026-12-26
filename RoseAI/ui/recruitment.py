@@ -10,7 +10,7 @@ import engine
 
 PROFILES = selection.PROFILES
 ATTRIBUTES = set(engine.fm26.ATTRIBUTES + engine.fm26.PERSON_ATTRIBUTES)
-NOTE = ('Recruitment score: 40% underlying positional attribute score, '
+NOTE = ('Recruitment score: 40% selected role attribute quality, or positional quality in a general search, '
         '20% PA/2, 15% age preference (100 at 18 or younger, minus 5/year), and '
         '25% cost score (100 / (1 + estimated commitment / cost benchmark)). '
         'PA is capacity, not predicted development. Costs assume the entered wage '
@@ -72,7 +72,7 @@ def evaluate(player, row, config, explain=True):
     commitment = fee + annual * config['years'] + config['extras'] if fee is not None and annual is not None else None
     quality = row.get('raw_quality')
     components = {
-        'Underlying attribute quality': (quality, .4),
+        ('Role attribute quality' if row.get('quality_role') else 'Underlying attribute quality'): (quality, .4),
         'Potential capacity': (row['pa']/2 if row['pa'] is not None else None, .2),
         'Age preference': (max(0, 100-5*max(0,row['age']-18)) if row['age'] is not None else None, .15),
         'Cost efficiency': (100/(1+commitment/config['benchmark']) if commitment is not None else None, .25),

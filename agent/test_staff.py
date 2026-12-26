@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'RoseAI/ui'))
 import staff
+import staff_roles
 
 
 class StaffTests(unittest.TestCase):
@@ -44,6 +45,44 @@ class StaffTests(unittest.TestCase):
         for direction in ['asc', 'desc']:
             result = staff.query({'team': ['7'], 'sort': ['Attacking'], 'direction': [direction]}, self.rose)
             self.assertIsNone(result['rows'][-1]['attributes']['Attacking'])
+
+    def test_directory_scores_before_paging_and_exports_conservative_matches(self):
+        for r in self.data['rows']:
+            r['attributes'].update(Fitness=10, Motivating=10, Determination=10)
+        self.data['rows'][150]['attributes'].update(Fitness=19, Authority=15)
+        self.data['rows'][6]['attributes']['Fitness'] = None
+        params = {'role':['fit'], 'sort':['role_rating'], 'direction':['desc']}
+        top = staff.query(params, self.rose)['rows'][0]
+        self.assertEqual((top['id'], top['role_rating']['low']), ('150', 4.5))
+        self.assertEqual(staff.query(params | {'min_stars':['4']}, self.rose, export=True), [150])
+        self.assertEqual(staff.query(params | {'page':['2']}, self.rose)['rows'][-1]['id'], '6')
+        by_fitness = params | {'role':['scout'], 'sort':['stars:fit']}
+        top = staff.query(by_fitness, self.rose)['rows'][0]
+        self.assertEqual((top['id'], top['stars']['fit']['low']), ('150', 4.5))
+        self.assertEqual(set(top['stars']), set(staff_roles.CATEGORIES))
+        self.assertIsNone(top['stars']['gk'])
+        self.assertIsNone(top['role_rating'])
+        self.assertEqual(staff.query(by_fitness | {'direction':['asc']}, self.rose, export=True)[-1], 6)
+        self.assertNotIn('stars', self.data['rows'][0])
+        self.assertNotIn('role_rating', self.data['rows'][0])
+        with self.assertRaises(ValueError):
+            staff.query({'role':['scout'], 'min_stars':['4']}, self.rose)
+
+    def test_role_formula_matches_fm27_database_arteta(self):
+        attributes = {'Attacking':14, 'Defending':11, 'Tactical':16, 'Technical':15,
+                      'Possession':18, 'Set pieces':16, 'Tactical knowledge':17, 'Fitness':7,
+                      'Goalkeeping':1, 'Motivating':19, 'Authority':16, 'Determination':18}
+        expected = {'at':79, 'ac':78, 'dt':73, 'dc':72, 'pt':85, 'pc':83, 'sp':84, 'fit':56, 'gk':38}
+        for key, points in expected.items():
+            r = staff_roles.rating(attributes, key)
+            self.assertEqual((r['points_low'], r['points_high']), (points, points))
+            self.assertEqual(r['low'], min(5, (points // 10 + 1) / 2))
+        self.assertEqual(staff_roles.rating(attributes, 'sp', human=True)['points_low'], 83)
+        del attributes['Authority']
+        self.assertEqual(staff_roles.rating(attributes, 'at'), dict(low=3.5, high=4.5, points_low=69, points_high=82))
+        self.assertIsNone(staff_roles.rating({'GK handling':20}, 'gk'))
+        self.assertIsNone(staff_roles.rating({'Judging ability':19}, 'scout'))
+        self.assertEqual(staff_roles.rating({'Physiotherapy':17}, 'physio')['low'], 17)
 
     def test_missing_snapshot_does_not_return_stale_rows(self):
         with patch.object(staff, 'snapshot', side_effect=FileNotFoundError()):

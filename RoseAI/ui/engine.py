@@ -21,10 +21,12 @@ from ctypes import POINTER, Structure, byref, sizeof
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "rose_scanner"))
 import fm26  # noqa: E402
 import builds  # noqa: E402
+import club_finances  # noqa: E402
 import rosters  # noqa: E402
 import weights  # noqa: E402
 import ratings  # noqa: E402
 import matchlab  # noqa: E402
+import development
 
 VTABLE_RVA = 0x4509828          # game_plugin.dll + this = db::ACTUAL_PLAYER vtable
 FM_NAMES = builds.FM_NAMES
@@ -265,6 +267,7 @@ class Rose:
                     return False
                 self.phase, self.phase_pct = "Reading player records", 0
                 players = self._parse_players(h, found["players"])
+                actual_addrs = [p.address for p in players]
                 self._player_staff_addrs = found.get('player_staff', [])
                 player_staff = self._read_player_staff(h)
                 self._read_names(h, player_staff)
@@ -277,7 +280,7 @@ class Rose:
                     return False
                 self.pid, self.exe, self.module_base = pid, exe, base
                 self.players = self._snapshot_players(h, players)
-                self._addrs = sorted(found["players"])
+                self._addrs = actual_addrs
                 self._vtable = base + self.build.player_vtable
                 self.loaded_at = time.time()
                 self.attached_at = self.loaded_at
@@ -354,6 +357,7 @@ class Rose:
                         }
                     return ok
                 keep = self._vtable.to_bytes(8, "little")
+                person_signature = self.build.player_person_signature(base)
                 fresh, alive = [], []
                 self._date_stamps = []
                 addrs = self._addrs
@@ -373,7 +377,7 @@ class Rose:
                             try:
                                 pl = fm26.parse_record(
                                     blob[o:o + fm26.RECORD_SIZE], addrs[i + k],
-                                    self.build.player_gender_offset)
+                                    self.build.player_gender_offset, person_signature=person_signature)
                             except ValueError:
                                 continue
                             fresh.append(pl)
@@ -640,28 +644,8 @@ class Rose:
             club = int.from_bytes(rd(team_addr + fm26.OFF_T_CLUB, 8) or b"\0" * 8, "little")
             if not (0x10000000000 < club < 0x7FF000000000):
                 return None
-            fin = int.from_bytes(rd(club + fm26.OFF_CL_FINANCE, 8) or b"\0" * 8, "little")
-            if not (0x10000000000 < fin < 0x7FF000000000):
-                return None
-            blob = rd(fin, fm26.FINANCE_SPAN)
-            if len(blob) < fm26.FINANCE_SPAN:
-                return None
-
-            def u32(o):
-                return int.from_bytes(blob[o:o + 4], "little")
-
-            if not self.build:
-                return None
-            transfer, original, wage_ceiling, wage_committed = self.build.finance_offsets
-            ceiling = u32(wage_ceiling)
-            committed = u32(wage_committed)
-            return {
-                "transfer_budget": u32(transfer),
-                "transfer_budget_original": u32(original),
-                "wage_ceiling": ceiling,
-                "wage_committed": committed,
-                "wage_headroom": max(0, ceiling - committed),
-            }
+            funds = club_finances.read_finances(rd, club, self.build, self.module_base, managed=True)
+            return funds if funds and funds['wage_headroom'] is not None else None
         finally:
             k32.CloseHandle(h)
 
@@ -767,6 +751,7 @@ class Rose:
         apart are read as a single block rather than one call each.
         """
         addrs = sorted(addrs)
+        person_signature = self.build.player_person_signature(self.module_base)
         out = []
         self._date_stamps = []
         i = 0
@@ -781,7 +766,7 @@ class Rose:
                     o = k * fm26.RECORD_SIZE
                     try:
                         out.append(fm26.parse_record(blob[o:o + fm26.RECORD_SIZE], addrs[i + k],
-                                                     self.build.player_gender_offset))
+                                                     self.build.player_gender_offset, person_signature=person_signature))
                     except ValueError:
                         continue
                     st = o + fm26.OFF_DATE_STAMP
@@ -843,7 +828,16 @@ class Rose:
         Only ~12k distinct teams across 124k players, so resolve each team once.
         """
         cache = {}
+        nations = {}
+        def read(address, size):
+            return self._read(h, address, size)
         for pl in players:
+            nation = pl.nation_addr
+            if 0x10000000000 < nation < 0x7FF000000000:
+                if nation not in nations:
+                    code = fm26.read_text(read, nation + fm26.OFF_N_CODE) or ''
+                    nations[nation] = code if len(code) == 3 and code.isascii() and code.isalpha() and code.isupper() else None
+                pl.nationality_code = nations[nation]
             t = pl.team_addr
             if not (0x10000000000 < t < 0x7FF000000000):
                 continue
@@ -851,14 +845,17 @@ class Rose:
                 club = int.from_bytes(self._read(h, t + fm26.OFF_T_CLUB, 8) or b"\0" * 8, "little")
                 comp = int.from_bytes(self._read(h, t + fm26.OFF_T_COMP, 8) or b"\0" * 8, "little")
                 nm = None
+                full_name = None
                 gender = None
                 if 0x10000000000 < club < 0x7FF000000000:
                     nm = fm26.read_name(lambda a, n: self._read(h, a, n),
                                         club + fm26.OFF_CL_NAME)
+                    if self.build.roster_offsets:
+                        full_name = fm26.read_club_display_name(read, club)
                     flag = self._read(h, club + self.build.club_gender_offset, 1)
                     gender = {b"\x00": "men", b"\x01": "women"}.get(flag)
-                cache[t] = (nm, comp, gender)
-            pl.club, pl.comp_addr, club_gender = cache[t]
+                cache[t] = (nm, full_name, comp, gender)
+            pl.club, pl.playing_club_name, pl.comp_addr, club_gender = cache[t]
             if pl.gender is not None and club_gender is not None and pl.gender != club_gender:
                 raise builds.UnsupportedBuild("Player and club gender flags disagree; refusing unreliable rankings.")
             if pl.gender is None:
@@ -977,7 +974,7 @@ class Rose:
         return c0 + t * (c1 - c0)
 
     # ------------------------------------------------------------ scoring
-    PEAK_AGE = 27
+    PEAK_AGE = development.PEAK_AGE
 
     def project(self, ca, pa, age):
         """How good he is likely to actually become.
@@ -988,10 +985,7 @@ class Rose:
         so a large gap is discounted hard. Without this, every 16-year-old with
         a big PA outranks every real footballer, which is not useful advice.
         """
-        headroom = max(0, pa - ca)
-        realise = max(0.0, min(1.0, (self.PEAK_AGE - age) / 9.0))
-        credibility = 2.718281828 ** (-headroom / 70.0)
-        return ca + headroom * realise * credibility
+        return development.project_ability(ca, pa, age, peak_age=self.PEAK_AGE)
 
     def today(self, fallback_year=2032):
         return self.game_date or dt.date(fallback_year, 6, 30)
@@ -1002,7 +996,7 @@ class Rose:
             if p.ca <= 0 or p.pa <= 0 or not p.dob:
                 continue
             td = self.today(game_year)
-            age = td.year - p.dob.year - ((td.month, td.day) < (p.dob.month, p.dob.day))
+            age = development.age_on(p.dob, td)
             if not (14 <= age <= 45):
                 continue
             headroom = max(0, p.pa - p.ca)

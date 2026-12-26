@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'RoseAI/ui'))
 import scouting
 import selection
+import tactic_config
 
 TODAY = dt.date(2026, 7, 1)
 
@@ -29,6 +30,11 @@ def player(uid, **changes):
     for key, value in changes.items():
         setattr(p, key, value)
     return p
+
+
+def rangers_shape():
+    preset = tactic_config.DIRECTORY / 'fm27_rangers_2413.json'
+    return tactic_config.validate(json.loads(preset.read_text(encoding='utf8')))
 
 
 class SearchTests(unittest.TestCase):
@@ -50,7 +56,7 @@ class SearchTests(unittest.TestCase):
                 expected = model.score(p.raw, position)
                 row, = self.search([p], pos=position)['rows']
                 self.assertEqual(row['meta'], 99)
-                self.assertAlmostEqual(row['potential_meta'], 99 * model.potential_score(p.raw, position, p.ca, p.pa) / expected)
+                self.assertAlmostEqual(row['potential_meta'], 99 * model.potential_score(p.raw, position, p.ca, p.pa, row['age']) / expected)
                 self.assertEqual(selection.fit(p, slot), expected)
                 self.assertEqual(ranks.summary(p, slot)['score'], 99)
                 self.assertEqual(natural[position], 99)
@@ -60,6 +66,146 @@ class SearchTests(unittest.TestCase):
 
     def search(self, players, **query):
         return scouting.search(players, TODAY, query)
+
+    def test_role_meta_uses_the_tactical_board_across_pools_pages_and_shortlist(self):
+        shape = rangers_shape()
+        left_dm, right_dm = (next(s for s in shape if s[0] == sid) for sid in ('DML', 'DMR'))
+        anchor, defender, creator, unknown = [player(i, positions={'DM': 20}) for i in range(1, 5)]
+        anchor.raw = dict.fromkeys(scouting.ATTRIBUTES, 98)
+        defender.raw.update(Tackling=95, Concentration=95, Passing=40, Vision=40)
+        creator.raw.update(Tackling=40, Concentration=40, Passing=95, Vision=95)
+        unknown.pa = 0
+        outsider = player(5, positions={'DM': 10})
+        players = [anchor, defender, creator, unknown, outsider]
+        ranks = scouting.world.Rankings(players, TODAY)
+        pool = {p.address for p in players[1:]}
+        def run(**q):
+            return scouting.search(players, TODAY, q, ranks=ranks, shape=shape, pool=pool)
+        for slot in (left_dm, right_dm):
+            query = dict(slot=slot[0], sort='role_meta')
+            rows = run(**query)['rows']
+            self.assertEqual(len(rows), 3)
+            self.assertLess(rows[0]['role_meta'], 99)
+            for row in rows:
+                p = next(p for p in players if p.uid == row['uid'])
+                self.assertEqual((row['role_slot'], row['role_name']), (slot[0], slot[1]))
+                self.assertEqual(row['role_score_basis'], 'role')
+                self.assertEqual(row['role_meta'], ranks.summary(p, slot)['score'])
+                self.assertEqual(row['potential_role_meta'], ranks.potential_slot_score(p, slot, row['age']))
+            self.assertEqual(run(limit='1', offset='1', **query)['rows'][0]['uid'], rows[1]['uid'])
+            self.assertEqual(run(minrolemeta=str(rows[1]['role_meta']), **query)['total'], 2)
+            self.assertEqual(run(maxrolemeta=str(rows[1]['role_meta']), **query)['total'], 2)
+            for direction in ('asc', 'desc'):
+                potential = dict(slot=slot[0], sort='potential_role_meta', direction=direction)
+                all_rows = run(**potential)['rows']
+                self.assertIsNone(all_rows[-1]['potential_role_meta'])
+                self.assertEqual(run(minpotentialrolemeta='0', **potential)['total'], 2)
+                self.assertEqual(run(maxpotentialrolemeta='200', **potential)['total'], 2)
+                self.assertEqual(scouting.search(players, TODAY, dict(potential, limit='1'), ranks=ranks,
+                                                 shape=shape, pool=pool, shortlist=True), [r['uid'] for r in all_rows])
+        for p in players[1:]:
+            row, = run(slot='best', uid=str(p.uid))['rows']
+            if p == outsider:
+                self.assertEqual((row['role_slot'], row['role_meta'], row['potential_role_meta']), (None, None, None))
+                self.assertEqual(run(slot='best', uid=str(p.uid), minrolemeta='0')['total'], 0)
+                continue
+            best = max((left_dm, right_dm), key=lambda s: ranks.eligible_slot_score(p, s))
+            self.assertEqual(row['role_slot'], best[0])
+            self.assertEqual(row['potential_role_meta'], ranks.potential_slot_score(p, best, row['age']))
+        self.assertNotEqual(run(slot='DML', uid='2')['rows'][0]['role_meta'],
+                            run(slot='DMR', uid='2')['rows'][0]['role_meta'])
+
+    def test_slot_search_screens_the_slots_position_then_its_role(self):
+        players = [player(i, positions={'DM': 15, 'ST': 20}) for i in range(1, 4)]
+        players[1].raw['Passing'] = 95
+        players[2].raw.update(Acceleration=95, Passing=5)
+        shape = rangers_shape()
+        def search(**extra):
+            return scouting.search(players, TODAY, {'slot':'DMR', **extra}, shape=shape)['rows']
+        self.assertEqual([row['uid'] for row in search()], [3, 2, 1])
+        self.assertTrue(all(row['meta_pos'] == 'DM' for row in search()))
+        self.assertEqual(search(sort='role_meta')[0]['uid'], 2)
+
+    def test_role_replacements_rank_against_reference_across_pools(self):
+        reference, creator, twin, weaker, incomplete = [player(i, positions={'DM':20}) for i in range(1, 6)]
+        creator.ca = 95
+        creator.raw.update(Passing=90, Vision=90)
+        twin.raw.update(Crossing=5, LeftFoot=15, RightFoot=30)
+        weaker.raw['FirstTouch'] = 65
+        incomplete.raw['Teamwork'] = 0
+        outsider = player(6, positions={'DM':10})
+        players = [reference, creator, twin, weaker, incomplete, outsider]
+        # The incumbent can be outside the subset being searched.
+        pool = {p.address for p in players if p != reference}
+        q = {'slot':'DMR', 'replace':selection.player_key(reference), 'sort':'role_gain'}
+        def search(**extra):
+            return scouting.search(players, TODAY, {**q, **extra}, shape=rangers_shape(), pool=pool)
+        data = search()
+        self.assertEqual([r['uid'] for r in data['rows']], [2, 3, 4])
+        self.assertEqual(data['reference']['role'], 'DLP')
+        for row in data['rows']:
+            self.assertAlmostEqual(row['role_gain'], row['role_meta'] - data['reference']['role_meta'])
+        self.assertEqual(data['rows'][1]['role_gain'], 0)
+        self.assertEqual(data['rows'][1]['similarity'], 100)
+        self.assertGreater(data['rows'][0]['recruitment_score'], data['rows'][1]['recruitment_score'])
+        self.assertIn('Role attribute quality', data['rows'][0]['score_breakdown'])
+        self.assertEqual(data['rows'][2]['shortfalls'], [{'attribute':'FirstTouch','difference':-2.0}])
+        self.assertEqual(search(sort='similarity', limit='1')['rows'][0]['uid'], 3)
+        self.assertEqual(search(direction='asc', limit='1')['rows'][0]['uid'], 4)
+        for extra in ({'replace':''}, {'slot':'best'}, {'replace':selection.player_key(outsider)},
+                      {'similar':selection.player_key(twin)}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                search(**extra)
+
+    def test_accents_in_player_or_club_name(self):
+        row = player(11, first_name='José', last_name='Núñez', club='São Paulo')
+        self.assertEqual(self.search([row], uid='jose nunez', club='SAO')['total'], 1)
+        self.assertEqual(self.search([row], uid='NÚÑEZ', club='SÃO')['total'], 1)
+        self.assertEqual(self.search([row], uid='11')['total'], 1)
+
+    def test_club_search_accepts_full_name_and_archived_abbreviation(self):
+        row = player(11, club='Man Ci', playing_club_name='Manchester City')
+        for query in ('manchester city','Man Ci'):
+            self.assertEqual(self.search([row],club=query)['rows'][0]['club'],'Manchester City')
+        row.playing_club_name = None
+        self.assertEqual(self.search([row],club='Man Ci')['rows'][0]['club'],'Man Ci')
+
+    def test_role_search_reuses_indexes_and_applies_foot_and_familiarity_rules(self):
+        shape = rangers_shape()
+        left = player(1, positions={'DC': 15})
+        left.raw.update(LeftFoot=100, RightFoot=35)
+        right = player(2, positions={'DC': 20})
+        right.raw.update(LeftFoot=35, RightFoot=100)
+        striker = player(3)
+        missing = player(4, raw={})
+        players = [left, right, striker, missing]
+        ranks = scouting.world.Rankings(players, TODAY)
+        def run(slot):
+            return scouting.search(players, TODAY, {'slot': slot}, ranks=ranks, shape=shape)['rows']
+        self.assertEqual([r['uid'] for r in run('DCL')], [1])
+        self.assertEqual([r['uid'] for r in run('DCR')], [2])
+        self.assertEqual([r['uid'] for r in run('STL')], [3])
+        self.assertEqual([r['uid'] for r in run('STR')], [3])
+        # All three striker scores tie at 99; tactic order selects STL.
+        self.assertEqual(next(r['role_slot'] for r in run('best') if r['uid'] == 3), 'STL')
+        with patch.object(ranks, 'board', side_effect=AssertionError('cached index expected')):
+            self.assertEqual(len(run('best')), 4)
+        with patch.object(selection, 'MINIMUM', 16):
+            self.assertEqual(run('DCL'), [])
+
+    def test_role_search_without_positional_attributes_and_unconfigured_fallback(self):
+        p = player(1)
+        striker = next(slot for slot in rangers_shape() if slot[0] == 'ST')
+        del p.raw['Pace']
+        row, = scouting.search([p], TODAY, {'slot':'ST'}, shape=[striker])['rows']
+        self.assertIsNone(row['meta'])
+        self.assertEqual((row['role_score_basis'], row['role_meta']), ('role', 99))
+        self.assertGreater(row['potential_role_meta'], 99)
+        p.raw['Pace'] = 75
+        fallback = (striker[0], 'Unconfigured role', *striker[2:])
+        row, = scouting.search([p], TODAY, {'slot':'ST'}, shape=[fallback])['rows']
+        self.assertEqual((row['role_score_basis'], row['role_meta']), ('position', 99))
+        self.assertEqual(row['potential_role_meta'], row['potential_meta'])
 
     def test_anchor_uses_whole_loaded_position_even_when_the_search_is_filtered(self):
         target = player(1, club='Rangers', positions={'DL': 20, 'DR': 20})
@@ -205,6 +351,8 @@ class SearchTests(unittest.TestCase):
                       {'attributes':'{"NoSuchAttribute":{"min":15}}'},
                       {'attributes':'{"Pace":{"min":21}}'}, {'sort':'nope'},
                       {'minpotentialmeta':'inf'}, {'minpotentialmeta':'80','maxpotentialmeta':'70'},
+                      {'slot':'unknown'}, {'sort':'role_meta'}, {'minrolemeta':'60'},
+                      {'minpotentialrolemeta':'90','maxpotentialrolemeta':'85'},
                       {'direction':'nope'}, {'expiry_before':'bad'}, {'similar':'missing'}):
             with self.subTest(query=query), self.assertRaises(ValueError): self.search([player(1)],**query)
 
@@ -248,11 +396,41 @@ class SearchTests(unittest.TestCase):
 
 
 class SearchApiTests(unittest.TestCase):
-    def test_snapshot_potential_meta_uses_saved_ability_when_available(self):
+    def test_saved_role_ratings_follow_slot_eligibility_and_project_the_same_role(self):
+        import server
+        preset = json.loads((server.tactic_config.DIRECTORY / 'fm27_rangers_2413.json').read_text())
+        shape = server.tactic_config.validate(preset)
+        striker = player(1)
+        striker.raw.update(LeftFoot=100, RightFoot=55)
+        rose = scouting.engine.Rose()
+        rose.players, rose.loaded_at = [striker], 1
+        saved = {'raw': striker.raw, 'ca': striker.ca, 'pa': striker.pa, 'age': 19}
+        with patch.object(server, 'ROSE', rose):
+            current, unfamiliar, legacy = server.snapshot_scores({'tactic': preset, 'players': [
+                {**saved, 'positions': striker.positions}, {**saved, 'positions': {'ST': None}},
+                {'raw':striker.raw, 'positions':striker.positions},
+            ]})['rows']
+        for slot in shape:
+            sid = slot[0]
+            fit = selection.eligible_fit(striker, slot)
+            if fit is not None:
+                self.assertEqual(current['slot_scores'][sid], 99)
+                self.assertAlmostEqual(current['slot_potential_scores'][sid],
+                                       99 * selection.potential_fit(striker, slot, 19) / fit)
+                self.assertEqual(legacy['slot_scores'][sid], 99)
+            else:
+                self.assertIn(sid, current['slot_issues'])
+                self.assertIsNone(current['slot_scores'][sid])
+                self.assertIsNone(current['slot_potential_scores'][sid])
+            self.assertIsNone(unfamiliar['slot_scores'][sid])
+            self.assertIsNone(legacy['slot_potential_scores'][sid])
+
+    def test_snapshot_potential_meta_uses_saved_ability_and_age(self):
         import server
         p = player(1)
         legacy = {'raw': p.raw, 'positions': p.positions}
-        snapshots = [legacy, {**legacy, 'ca': 100, 'pa': 160}, {**legacy, 'positions': {}}]
+        snapshots = [legacy, {**legacy, 'ca': 100, 'pa': 160, 'age': 18},
+                     {**legacy, 'ca': 100, 'pa': 160, 'age': 26}, {**legacy, 'positions': {}}]
         rose = scouting.engine.Rose()
         rose.players, rose.loaded_at = [p], 1
         with patch.object(server, 'ROSE', rose), server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http:
@@ -262,16 +440,17 @@ class SearchApiTests(unittest.TestCase):
                 request = Request(f'http://127.0.0.1:{http.server_port}/api/snapshot-meta',
                                   data=json.dumps({'players': snapshots}).encode())
                 with urlopen(request) as response:
-                    old, projected, ineligible = json.load(response)['rows']
+                    old, projected, veteran, ineligible = json.load(response)['rows']
             finally:
                 http.shutdown()
                 thread.join(timeout=5)
         self.assertIsNone(old['potential_meta'])
         self.assertEqual(old['meta'], projected['meta'])
-        self.assertGreater(projected['potential_meta'], projected['meta'])
+        self.assertGreater(projected['potential_meta'], veteran['potential_meta'])
+        self.assertGreater(veteran['potential_meta'], projected['meta'])
         self.assertEqual(projected['meta'], 99)
         self.assertAlmostEqual(projected['potential_meta'], 99 * server.matchlab.potential_score(
-            p.raw, projected['position'], 100, 160) / server.matchlab.score(p.raw, projected['position']))
+            p.raw, projected['position'], 100, 160, 18) / server.matchlab.score(p.raw, projected['position']))
         self.assertIsNone(ineligible['potential_meta'])
 
     def test_offline_snapshot_has_no_invented_world_benchmark(self):
@@ -284,6 +463,40 @@ class SearchApiTests(unittest.TestCase):
         self.assertIsNone(row['meta'])
         self.assertIsNone(row['potential_meta'])
         self.assertTrue(all(s is None for s in row['scores'].values()))
+
+    def test_tactic_search_and_shortlist_use_the_same_slot_and_selection_policy(self):
+        import server
+        rose = scouting.engine.Rose()
+        rose.players, rose.loaded_at, rose.game_date = [player(1), player(2), player(3, positions={'GK':20})], 1, TODAY
+        rose.build = SimpleNamespace(name='FM27')
+        query = '?team=0x123&tactic=config:fm27_rangers_2413&slot=STL&sort=role_meta&limit=1'
+        with (patch.object(server, 'ROSE', rose), patch.object(server, 'SCOUTING', scouting.SearchIndex()),
+              patch.object(server, 'own_team', return_value=0x123) as team,
+              patch.object(server, 'detail_shape', return_value=rangers_shape()) as shape,
+              server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http):
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            base = f'http://127.0.0.1:{http.server_port}/api/players'
+            try:
+                with urlopen(base + query) as response:
+                    result = json.load(response)
+                team.assert_called_once_with(0x123)
+                shape.assert_called_once_with(0x123, 'config:fm27_rangers_2413')
+                self.assertEqual(result['total'], 2)
+                row, = result['rows']
+                self.assertEqual((row['role_slot'], row['role_name'], row['role_meta']), ('STL', 'DLF', 99))
+                export = Request(base + '/shortlist' + query + '&snapshot=' + result['snapshot'], method='POST')
+                with patch.object(server.fm_shortlist, 'save', return_value={'count':2}) as save:
+                    with urlopen(export) as response:
+                        self.assertEqual(json.load(response)['count'], 2)
+                    save.assert_called_once_with([1, 2], TODAY)
+                    with patch.object(selection, 'MINIMUM', 16), self.assertRaises(HTTPError) as changed:
+                        urlopen(export)
+                    self.assertEqual(changed.exception.code, 409)
+                    self.assertEqual(save.call_count, 1)
+            finally:
+                http.shutdown()
+                thread.join(timeout=5)
 
     def test_population_paging_validation_and_existing_chart_metadata(self):
         import server

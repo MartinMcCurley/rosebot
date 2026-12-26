@@ -1,5 +1,7 @@
 """Cost scenarios, role eligibility, custom models and score transparency."""
-from test_scouting import player, TODAY
+from test_scouting import player, rangers_shape, TODAY
+import manager
+import selection
 import scouting
 import recruitment
 import json
@@ -8,6 +10,36 @@ import unittest
 
 class RecruitmentTests(unittest.TestCase):
     def search(self, players, **q): return scouting.search(players,TODAY,q)
+
+    def test_transfer_and_loan_order_uses_position_then_role_then_identity(self):
+        slot = next(s for s in rangers_shape() if s[0] == 'DCR')
+        rows = [{'position_meta': position, 'meta': fit, 'address': addr} for position, fit, addr in
+                [(None, 95, 1), (50, 90, 2), (60, 70, 3), (60, 80, 5), (60, 80, 4)]]
+        ordered = sorted(rows, key=lambda target: manager.recruitment_order(target, slot, 'matchlab'))
+        self.assertEqual([target['address'] for target in ordered], [4, 5, 3, 2, 1])
+        legacy = sorted(rows, key=lambda target: manager.recruitment_order(target, slot, 'grf'))
+        self.assertEqual(legacy[0]['address'], 1)
+
+    def test_role_need_and_upgrades_ignore_ca_and_respect_eligibility(self):
+        slot = next(s for s in rangers_shape() if s[0]=='DMR')
+        starter, backup, signing = [player(i, positions={'DM':20}) for i in range(1, 4)]
+        starter.ca, signing.ca = 150, 95
+        signing.raw.update(Passing=90, Vision=95)
+        opening = manager.role_opening([(starter,75),(backup,70)], [[(signing,80),(backup,70)]])
+        self.assertEqual((opening['need'], opening['reference_fit']), ('upgrade', 75))
+        self.assertEqual(manager.clears_role_opening(signing, slot, 28, opening['reference_fit']), (True, False))
+        self.assertEqual(manager.clears_role_opening(starter, slot, 28, 75), (False, False))
+        self.assertEqual(manager.role_opening([(starter,75)], [])['reference_fit'], None)
+        self.assertEqual(manager.role_opening([(starter,75),(backup,40)], [])['need'], 'thin')
+        signing.positions = {'DM':5}
+        self.assertEqual(manager.clears_role_opening(signing, slot, 18, None), (False, False))
+
+    def test_unknown_wages_do_not_pass_transfer_budget(self):
+        p = player(9, wage=None)
+        budget = {'wage_headroom':1000,'transfer_budget':100}
+        self.assertFalse(manager.signable(p, 0, 0, budget, None, None, None)[0])
+        p.wage = 0
+        self.assertTrue(manager.signable(p, 0, 0, budget, None, None, None)[0])
 
     def test_costs_and_score_breakdown(self):
         r=self.search([player(1)],cost_years='2',wage_multiplier='1.5',extra_fees='500000')['rows'][0]

@@ -30,14 +30,43 @@ class PlayerPoolTests(unittest.TestCase):
         self.memory[self.session + 16] = struct.pack('<3Q', self.start, end, end)
         self.memory[self.start] = struct.pack(f'<{len(rows)}Q', *rows)
 
-    def load(self):
+    def load(self, *, uid_offset=None):
         return fm_pool.read_results(lambda a, n: self.memory.get(a, b'')[:n], self.session,
-                                    self.vtable, self.team, self.players)
+                                    self.vtable, self.team, self.players, uid_offset=uid_offset)
 
     def test_equal_uids_resolve_by_person_including_player_coach(self):
         self.assertEqual(self.load(), ({p.address for p in self.players}, 3))
         self.set_rows([])
         self.assertEqual(self.load(), (set(), 0))
+
+    def test_2720_rows_resolve_by_uid_without_using_the_first_pointer(self):
+        third = SimpleNamespace(address=0x72000, uid=43, person_shift=248)
+        self.players.append(third)
+        self.memory[third.address + 660 + third.person_shift] = struct.pack('<I', third.uid)
+        for row, uid in zip(self.rows, (third.uid, 42, 999)):
+            self.memory[row + 0x24] = struct.pack('<I', uid)
+
+        # The row for UID 42 is ambiguous, and UID 999 is outside the scan.
+        self.assertEqual(self.load(uid_offset=0x24), ({third.address}, 3))
+        self.memory[third.address + 660 + third.person_shift] = struct.pack('<I', 99)
+        with self.assertRaisesRegex(ValueError, 'save has changed'):
+            self.load(uid_offset=0x24)
+
+    def test_2720_reused_row_uid_during_import_is_rejected(self):
+        row = self.rows[0]
+        self.set_rows([row])
+        identity = row + 0x24
+        self.memory[identity] = struct.pack('<I', 42)
+
+        def read(address, size):
+            data = self.memory.get(address, b'')[:size]
+            if address == identity:
+                self.memory[identity] = struct.pack('<I', 43)
+            return data
+
+        with self.assertRaisesRegex(ValueError, 'changed the results'):
+            fm_pool.read_results(read, self.session, self.vtable, self.team, self.players,
+                                 uid_offset=0x24)
 
     def test_wrong_team_or_reused_person_cannot_publish_a_list(self):
         self.memory[self.players[0].address + 648 + 12] = struct.pack('<I', 99)
@@ -99,6 +128,28 @@ class PlayerPoolTests(unittest.TestCase):
         header[0x5c], header[0x5e] = 1, 1
         self.assertEqual(fm_pool.select_session(lambda a,n: header[:n], [self.session],
                          self.vtable, self.team, screen='Player Database'), self.session)
+
+    def test_staff_session_with_buffers_alongside_counter_only_session(self):
+        def header(counter, start=0):
+            h = bytearray(96)
+            h[:8] = self.vtable
+            struct.pack_into('<3Q', h, 16, start, start, start)
+            struct.pack_into('<Q3I', h, 72, self.team, counter, 0xffffffff, counter)
+            h[92], h[94] = 2, 1
+            return h
+
+        headers = {1: header(69538), 2: header(69500, self.start)}
+        def select():
+            return fm_pool.select_session(lambda a, n: headers[a][:n], headers, self.vtable,
+                                          self.team, screen='Staff Recruitment')
+
+        self.assertEqual(select(), 2)
+        headers[1] = header(69538, self.start + 1024)
+        with self.assertRaisesRegex(ValueError, 'multiple recruitment searches'):
+            select()
+        del headers[2]
+        headers[1] = header(69538)
+        self.assertEqual(select(), 1)
 
     def test_reused_result_row_during_import_is_rejected(self):
         expected = self.memory[self.rows[0]]

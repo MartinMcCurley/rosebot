@@ -9,7 +9,7 @@ BILLERICAY = PROFILE == 'billericay'
 NAME = 'No Marty No Party'
 CLUB = 'Billericay Town' if BILLERICAY else 'Rangers'
 CLUB_UID = 4002011 if BILLERICAY else 1570
-DEFAULT_TACTIC = 'config:fm27_billericay' if BILLERICAY else 'config:fm27_rangers_2413'
+DEFAULT_TACTIC = 'config:fm27_billericay_2413' if BILLERICAY else 'config:fm27_rangers_22213'
 SCOPE = f'FM27:{CLUB_UID}:{NAME}'
 DATA = Path(__file__).resolve().parents[2] / '.rosebot'
 if BILLERICAY:

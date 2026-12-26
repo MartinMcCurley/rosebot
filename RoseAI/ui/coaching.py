@@ -3,30 +3,30 @@ import json
 from pathlib import Path
 
 import staff
+from staff_roles import BANDS, CATEGORIES, MENTAL, coach_points, stars
 
 CAPTURE = json.loads(Path(__file__).with_name('rangers_coaching.json').read_text(encoding='utf-8'))
-# FM Calc's FM27 profile, https://fmcalc.com/ . Specialist weights differ for possession.
-CATEGORIES = {
-    'at': ('Attacking Tactical', {'Attacking': 6, 'Tactical': 3}),
-    'ac': ('Attacking Technical', {'Attacking': 6, 'Technical': 3}),
-    'dt': ('Defending Tactical', {'Defending': 6, 'Tactical': 3}),
-    'dc': ('Defending Technical', {'Defending': 6, 'Technical': 3}),
-    'pt': ('Possession Tactical', {'Possession': 3, 'Tactical': 6}),
-    'pc': ('Possession Technical', {'Possession': 3, 'Technical': 6}),
-    'gk': ('Goalkeeping', {'Goalkeeping': 9}),
-    'fit': ('Fitness', {'Fitness': 9}),
-    'sp': ('Set Pieces', {'Set pieces': 6, 'Tactical knowledge': 3}),
-}
-MENTAL = {'Authority': 2, 'Determination': 2, 'Motivating': 2}
-BANDS = {'Unsuited': (1, 3), 'Reasonable': (4, 6), 'Competent': (7, 9),
-         'Average': (10, 11), 'Good': (12, 14), 'Very Good': (15, 17),
-         'Outstanding': (18, 19), 'Elite': (20, 20)}
 SPECIALISTS = {'Goalkeeping coach': 'gk', 'Fitness coach': 'fit', 'Set piece coach': 'sp'}
 GENERAL = {'Manager', 'Assistant manager', 'Coach', 'First-team coach', 'Head of youth development'}
 
 
-def stars(points):
-    return min(5, (points // 30 + 1) / 2)
+def directory_search(key, lead=None):
+    """Use the strongest specialty and comparable attributes from this plan."""
+    specialty = CATEGORIES[key][1]
+    primary = max(specialty, key=specialty.get)
+    supported = set(staff.ATTRS.values())
+    if primary not in supported:
+        return None
+    fields = [name for name in specialty | MENTAL if name in supported]
+    minimums = {primary: 1}  # Require a recorded specialty even when the position is vacant.
+    for name in fields:
+        value = (lead or {}).get('attributes', {}).get(name)
+        if type(value) is int and 1 <= value <= 20:
+            minimums[name] = value
+        elif isinstance(value, str) and value in BANDS:
+            minimums[name] = BANDS[value][0]
+    return {'primary': primary, 'fields': fields, 'minimums': minimums,
+            'reference': lead['name'] if lead else None}
 
 
 def estimate(coach, key):
@@ -40,20 +40,10 @@ def estimate(coach, key):
                  not all(coach['attributes'].get(name) is not None for name in required)):
         rating = assigned[key]
         return {'low': rating, 'high': rating, 'observed': True}
-    low = high = 0
-    for name, weight in required.items():
-        value = coach['attributes'].get(name)
-        if isinstance(value, (int, float)):
-            bounds = (value, value)
-        elif value in BANDS:
-            bounds = BANDS[value]
-        elif name not in ('Authority', 'Tactical knowledge') or not coach['attributes']:
-            return None
-        else:
-            bounds = (1, 20)
-        low += bounds[0] * weight
-        high += bounds[1] * weight
-    return {'low': stars(low), 'high': stars(high), 'observed': False}
+    points = coach_points(coach['attributes'], key, human=coach.get('human', False))
+    if points is None:
+        return None
+    return {'low': stars(points[0]), 'high': stars(points[1]), 'observed': False}
 
 
 def choose_leads(coaches, baseline):
@@ -84,41 +74,48 @@ def choose_leads(coaches, baseline):
     return plans[best][1]
 
 
-def report(params, live_date=None):
-    captured = {c['id']: c for c in CAPTURE['coaches']}
+def archived_roster():
+    """Use the most recent complete dated source for offline planning."""
     try:
         data = staff.snapshot()
-        club_rows = {r['id']: r for r in data['rows'] if r['club'] == CAPTURE['club']}
-        # Other saves may share the same club and real-world staff IDs.
-        if data['source'].get('game') != 'FM27' or not any(
-                r['name'] == CAPTURE['manager'] and r['job'] == 'Manager' for r in club_rows.values()):
-            raise ValueError('Snapshot belongs to another career.')
-        source_date = data['source']['date']
+        date = data['source']['date']
+        rows = [r for r in data['rows'] if r['club'] == CAPTURE['club']]
+        if (data['source'].get('game') == 'FM27' and date and date > CAPTURE['date']
+                and any(r['name'] == CAPTURE['manager'] and r['job'] == 'Manager' for r in rows)):
+            return {'date': date, 'rows': rows}, 'Staff export'
     except (OSError, ValueError, TypeError, KeyError):
-        club_rows, source_date = {}, None
-    extra = [r for uid, r in club_rows.items() if uid not in captured and
-             r['job'] in GENERAL | SPECIALISTS.keys()]
-    newer = bool(source_date and source_date > CAPTURE['date'])
+        pass
+    return CAPTURE, 'Recorded assignments'
+
+
+def report(params, roster=None):
+    if roster is None:
+        roster, source = archived_roster()
+    else:
+        source = 'Live FM contracts'
+    historical = roster is CAPTURE
+    rows = roster['coaches'] if historical else roster['rows']
     pool = []
-    for person in [*captured.values(), *sorted(extra, key=lambda r: r['name'])]:
-        uid = person['id']
-        known = uid in captured
-        row = club_rows.get(uid)
-        attrs = {k: v for k, v in (row or {}).get('attributes', {}).items() if v is not None}
-        profile = person['attributes'] if known else {}
-        values = (profile | attrs) if newer else (attrs | profile)
-        default_in = known and (not newer or row is not None)
-        coach = {'id': uid, 'name': person['name'], 'job': person['job'],
-                 'squad': person.get('squad', 'Confirm eligibility'), 'captured': known,
-                 'assigned': person.get('assigned', {}), 'attributes': values,
-                 'newer_attributes': newer and row is not None,
+    for row in sorted(rows, key=lambda r: (r.get('squad') != 'First team', r['name'].casefold())):
+        if row['job'] not in GENERAL and row['job'] not in SPECIALISTS:
+            continue
+        uid = row['id']
+        squad = row.get('squad', 'Confirm eligibility')
+        default_in = historical or squad == 'First team'
+        coach = {'id': uid, 'name': row['name'], 'job': row['job'], 'squad': squad,
+                 'assigned': row.get('assigned', {}) if historical else {},
+                 'attributes': row['attributes'], 'human': row.get('human') or row['name'] == CAPTURE['manager'],
+                 'newer_attributes': not historical,
                  'included': (default_in or uid in params.get('include', [])) and uid not in params.get('exclude', [])}
         coach['ratings'] = {k: estimate(coach, k) for k in CATEGORIES}
         pool.append(coach)
-    baseline = {k: max((c['assigned'].get(k, 0) for c in captured.values()), default=0) for k in CATEGORIES}
-    leads = choose_leads([c for c in pool if c['included']], baseline)
-    return {'date': CAPTURE['date'], 'live_date': str(live_date) if live_date else None,
-            'source_date': source_date, 'coaches': pool,
+    recorded = CAPTURE['coaches']
+    baseline = {k: max((c['assigned'].get(k, 0) for c in recorded), default=0) for k in CATEGORIES}
+    leads = choose_leads([c for c in pool if c['included']], baseline if historical else dict.fromkeys(CATEGORIES, 0))
+    by_id = {c['id']: c for c in pool}
+    return {'date': CAPTURE['date'], 'source': source, 'source_date': roster['date'],
+            'live': source == 'Live FM contracts', 'recorded_coaches': recorded, 'coaches': pool,
             'categories': [{'key': k, 'name': name, 'weights': weights | MENTAL, 'current': baseline[k],
-                            'workload': CAPTURE['workload'][k], 'lead': leads.get(k)}
+                            'workload': CAPTURE['workload'][k], 'lead': leads.get(k),
+                            'staff_search': directory_search(k, by_id.get(leads.get(k)))}
                            for k, (name, weights) in CATEGORIES.items()]}
