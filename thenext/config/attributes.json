@@ -1,0 +1,22 @@
+{
+  "_comment": "Canonical FM26 attribute namespace (ROADMAP 3.1), 1-20 scale. Single source of truth. Outfield set = technical + mental + physical. Goalkeeper set = goalkeeping + mental + physical (Technical swapped for Goalkeeping).",
+  "technical": [
+    "Corners", "Crossing", "Dribbling", "Finishing", "First Touch",
+    "Free Kick Taking", "Heading", "Long Shots", "Long Throws", "Marking",
+    "Passing", "Penalty Taking", "Tackling", "Technique"
+  ],
+  "mental": [
+    "Aggression", "Anticipation", "Bravery", "Composure", "Concentration",
+    "Decisions", "Determination", "Flair", "Leadership", "Off the Ball",
+    "Positioning", "Teamwork", "Vision", "Work Rate"
+  ],
+  "physical": [
+    "Acceleration", "Agility", "Balance", "Jumping Reach", "Natural Fitness",
+    "Pace", "Stamina", "Strength"
+  ],
+  "goalkeeping": [
+    "Aerial Reach", "Command of Area", "Communication", "Eccentricity",
+    "Handling", "Kicking", "One on Ones", "Punching", "Reflexes",
+    "Rushing Out", "Throwing"
+  ]
+}

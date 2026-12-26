@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated reports (kept out of VCS; samples live under data/)
+out/
+*.report.html
+*.report.csv
+
+# C# engine port (engine-csharp/) build output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user

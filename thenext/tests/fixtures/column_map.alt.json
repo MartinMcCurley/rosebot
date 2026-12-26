@@ -1,0 +1,12 @@
+{
+  "_comment": "fixture: deliberately renamed headers; only maps a couple columns",
+  "meta": {
+    "Player Name": "Name",
+    "Years": "Age",
+    "Pos": "Position"
+  },
+  "attributes": {
+    "Tackling": "Tackling",
+    "Marking": "Marking"
+  }
+}

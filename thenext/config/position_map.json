@@ -1,0 +1,29 @@
+{
+  "_comment": "FM raw position strings -> canonical groups (ROADMAP 3.4). Explicit keys win; otherwise attributes.parse_position() falls back to per-role side parsing: D -> C=DC, R/L=DLR (union); M -> any C = MC, pure R/L = AMLR; AM -> C=AMC, R/L=AMLR (union); WB=DLR; DM=DM; ST/F=ST; GK=GK. Unmatched -> 'position unmapped' (reported, not crashed).",
+  "groups": ["GK", "DC", "DLR", "DM", "MC", "AMC", "AMLR", "ST"],
+  "map": {
+    "GK": ["GK"],
+
+    "D (C)": ["DC"],
+    "D (R)": ["DLR"], "D (L)": ["DLR"], "D (RL)": ["DLR"], "D (LR)": ["DLR"],
+    "D (RC)": ["DC", "DLR"], "D (LC)": ["DC", "DLR"],
+    "D (RLC)": ["DC", "DLR"], "D (LRC)": ["DC", "DLR"],
+    "WB (R)": ["DLR"], "WB (L)": ["DLR"], "WB (RL)": ["DLR"], "WB (LR)": ["DLR"],
+
+    "DM": ["DM"],
+
+    "M (C)": ["MC"],
+    "M (R)": ["AMLR"], "M (L)": ["AMLR"], "M (RL)": ["AMLR"], "M (LR)": ["AMLR"],
+    "M (RC)": ["MC"], "M (LC)": ["MC"], "M (RLC)": ["MC", "AMLR"],
+
+    "AM (C)": ["AMC"],
+    "AM (R)": ["AMLR"], "AM (L)": ["AMLR"], "AM (RL)": ["AMLR"], "AM (LR)": ["AMLR"],
+    "AM (RC)": ["AMC", "AMLR"], "AM (LC)": ["AMC", "AMLR"],
+
+    "M/AM (C)": ["MC", "AMC"],
+    "M/AM (R)": ["AMLR"], "M/AM (L)": ["AMLR"], "M/AM (RL)": ["AMLR"],
+
+    "ST (C)": ["ST"], "F (C)": ["ST"], "ST": ["ST"]
+  },
+  "fallback": "unmatched"
+}

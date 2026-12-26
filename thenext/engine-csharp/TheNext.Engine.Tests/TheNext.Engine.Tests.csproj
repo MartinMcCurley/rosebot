@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Regression harness (net8 / CoreCLR). This project owns ALL serialization: it
+    deserializes the Python golden fixtures with System.Text.Json and feeds the pure
+    TheNext.Engine plain objects. The engine assembly stays dependency-free.
+
+    NOTE: a green run here proves the algorithm transfers under CoreCLR. It does NOT
+    guarantee bit-identical results under Unity's IL2CPP/Mono runtime (Math.Round and
+    float determinism can differ); that is re-validated at M7/M10. In practice this is
+    a non-issue: exact equality only matters at tie boundaries, and the user-facing
+    labels (the min_similarity gate, percentile buckets) are robust to sub-1e-9 drift.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheNext.Engine\TheNext.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

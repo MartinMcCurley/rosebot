@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNext.Engine", "TheNext.Engine\TheNext.Engine.csproj", "{2CCF2D62-4553-4611-BA7E-3CB4F607B4D7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNext.Engine.Tests", "TheNext.Engine.Tests\TheNext.Engine.Tests.csproj", "{7682CB65-3EA9-4839-A3C8-130CDD992B88}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNext.Plugin", "TheNext.Plugin\TheNext.Plugin.csproj", "{EB9F4DC3-6A7D-427D-8474-367D08EAD4D5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2CCF2D62-4553-4611-BA7E-3CB4F607B4D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CCF2D62-4553-4611-BA7E-3CB4F607B4D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CCF2D62-4553-4611-BA7E-3CB4F607B4D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CCF2D62-4553-4611-BA7E-3CB4F607B4D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7682CB65-3EA9-4839-A3C8-130CDD992B88}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7682CB65-3EA9-4839-A3C8-130CDD992B88}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7682CB65-3EA9-4839-A3C8-130CDD992B88}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7682CB65-3EA9-4839-A3C8-130CDD992B88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB9F4DC3-6A7D-427D-8474-367D08EAD4D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB9F4DC3-6A7D-427D-8474-367D08EAD4D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB9F4DC3-6A7D-427D-8474-367D08EAD4D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB9F4DC3-6A7D-427D-8474-367D08EAD4D5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure similarity-engine port (ROADMAP M9). netstandard2.0 so the future BepInEx/IL2CPP
+    plugin can reference it verbatim. Intentionally has NO package references and NO
+    serialization: reflection-based JSON is exactly what IL2CPP AOT struggles with.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>annotations</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>TheNext.Engine</AssemblyName>
+    <RootNamespace>TheNext.Engine</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

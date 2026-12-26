@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "the-next-mod"
+version = "0.1.0"
+description = "Compare high-potential FM27 players from Rosebot shortlists with young legend profiles"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.0",
+    "jinja2>=3.1",
+    "beautifulsoup4>=4.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+]
+
+[project.scripts]
+next-mod = "next_mod.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["next_mod"]

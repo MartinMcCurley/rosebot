@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ROADMAP M7: BepInEx 6 (IL2CPP) "hello world" plugin for Football Manager 2026.
+    net6.0 because BepInEx 6 hosts plugins on a CoreCLR (net6) runtime. References the
+    pure netstandard2.0 engine by ProjectReference so engine + plugin stay in lockstep.
+
+    Version pinning (deliberate, see ROADMAP risk R2): BepInEx.Unity.IL2CPP is pinned to
+    EXACTLY the version the installed BepInExPack_FootballManager26 ships at runtime
+    (6.0.0-be.738), NOT the newest on the feed. Compiling against a newer API than the
+    runtime is the classic MissingMethod/TypeLoad failure path. If .738 ever stops being
+    restorable, drop to the nearest version <= the pack's runtime, never above it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>annotations</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>TheNext.Plugin</AssemblyName>
+    <RootNamespace>TheNext.Plugin</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Consumed by BepInEx.PluginInfoProps to generate the MyPluginInfo constants. -->
+    <BepInExPluginGuid>com.martinmccurley.thenext</BepInExPluginGuid>
+    <BepInExPluginName>The Next</BepInExPluginName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- PrivateAssets=all: these are supplied by the BepInExPack at runtime, so neither
+         package's assemblies should be copied to the plugins folder on deploy. -->
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.738" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheNext.Engine\TheNext.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

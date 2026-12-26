@@ -1,0 +1,31 @@
+{
+  "_comment": "Analyst settings for resemblance and headline eligibility. full_range keeps the scale fixed across dated cohorts. A margin of 0.02 means two percentage points.",
+  "metric": "weighted_euclidean",
+  "calibration": "full_range",
+  "effective_range": {
+    "source": "observed",
+    "per_attribute": true,
+    "fallback_min": 1,
+    "fallback_max": 20,
+    "min_span": 2
+  },
+  "min_age": 15,
+  "max_age": 20,
+  "min_pa": 145,
+  "tier_floors": {
+    "club_favourite": 145,
+    "club_great": 160,
+    "world_class": 170,
+    "all_time": 180
+  },
+  "min_winner_margin": 0.02,
+  "max_labels_per_legend": 3,
+  "min_similarity": 0.80,
+  "min_known_weight_pct": 0.70,
+  "min_pool_for_confident": 2,
+  "top_n": 3,
+  "cross_position": {
+    "enabled": false,
+    "penalty": 0.7
+  }
+}
