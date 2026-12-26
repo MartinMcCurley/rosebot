@@ -13,6 +13,24 @@ import server
 
 
 class AttachTests(unittest.TestCase):
+    def test_primary_pointer_outside_a_player_is_rejected_before_team_lookup(self):
+        rose = engine.Rose()
+        rose.build, rose.module_base = engine.builds.FM27_2711, 0x180000000
+        first = 0x10000
+        size = engine.fm26.RECORD_SIZE
+        genuine = bytearray(size)
+        genuine[:8] = (rose.module_base + rose.build.player_vtable).to_bytes(8, 'little')
+        genuine[648:656] = rose.build.player_person_signature(rose.module_base)
+        stray = bytearray(genuine)
+        stray[648:656] = bytes(8)
+        stray[304:312] = bytes([255]) * 8
+        with patch.object(rose, '_read', return_value=stray + genuine), \
+             patch.object(rose, '_read_contracts'), patch.object(rose, '_read_names'), \
+             patch.object(rose, '_read_clubs') as clubs:
+            players = rose._parse_players(None, [first, first + size])
+        self.assertEqual([p.address for p in players], [first + size])
+        clubs.assert_called_once_with(None, players)
+
     def test_uninitialised_reputation_cannot_poison_market_curve(self):
         rose = engine.Rose()
         rose.players = ([SimpleNamespace(ca=1, reputation_current=65535)] * 30 +

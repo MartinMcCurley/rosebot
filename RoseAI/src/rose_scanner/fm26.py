@@ -329,6 +329,11 @@ def read_text(read, address):
         return None
 
 
+def read_club_display_name(read, club):
+    """FM27 full and short display names, stored separately from the abbreviation."""
+    return read_text(read, club + 0xc0) or read_text(read, club + 0xc8)
+
+
 def read_name(read, address):
     """Follow a name pointer to its text. `read(addr, n) -> bytes`.
 
@@ -400,6 +405,8 @@ class Player:
     contract_team_addr: int = 0
     person_shift: int = 0  # additional staff subobject before the shared person fields
     asking_price: "int | None" = None  # populated only from a verified club-set amount
+    nationality_code: "str | None" = None  # primary db::NATION three-letter FM code
+    playing_club_name: "str | None" = None
 
     @property
     def unattached(self):
@@ -407,7 +414,7 @@ class Player:
 
     @property
     def club_label(self):
-        return self.club or ('Unattached' if self.unattached else None)
+        return self.playing_club_name or self.club or ('Unattached' if self.unattached else None)
 
     def age(self, as_of: "dt.date | None" = None):
         """FM does not store age; it derives it from the DOB, so we do too.
@@ -445,10 +452,14 @@ class Player:
             "/".join(self.natural_positions) or "-")
 
 
-def parse_record(data: bytes, address: int = 0, gender_offset: int | None = None) -> Player:
+def parse_record(data: bytes, address: int = 0, gender_offset: int | None = None,
+                 *, person_signature: bytes | None = None) -> Player:
     """Turn a 968-byte db::ACTUAL_PLAYER record into a Player."""
     if len(data) < RECORD_SIZE:
         raise ValueError("need %d bytes, got %d" % (RECORD_SIZE, len(data)))
+    # A copy of the primary vtable pointer can also appear outside a player.
+    if person_signature is not None and not data.startswith(person_signature, 648):
+        raise ValueError("Missing ACTUAL_PLAYER person subobject.")
 
     def u16(o):
         return int.from_bytes(data[o:o + 2], "little")

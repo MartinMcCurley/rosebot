@@ -31,6 +31,36 @@ class Build:
     search_session_vtable: int | None = None
     player_staff_vtable: int | None = None
     staff_person_vtables: tuple[int, ...] = ()
+    full_finance_vtable: int | None = None
+    corporate_facilities_offset: int | None = None
+    player_person_vtable: int | None = None
+    player_search_uid_offset: int | None = None
+    staff_search_key_offset: int | None = None  # database index followed by UID
+    club_coaching_offset: int | None = None
+    club_directory_offsets: tuple[int, int, int, int] | None = None  # medical, recruitment, board, director
+    season_stats_offset: int | None = None  # shared by players and player/coaches
+
+    def player_person_signature(self, base):
+        if self.player_person_vtable is not None:
+            return (base + self.player_person_vtable).to_bytes(8, "little")
+
+    def rtti_checks(self):
+        """Expected class and subobject displacement for each registered table."""
+        yield self.player_vtable, b".?AVACTUAL_PLAYER@db@@", 0
+        yield self.manager_vtable, b".?AVHUMAN_NON_PLAYER@db@@", 1088
+        yield self.tactics_vtable, b".?AVTACTICS_CREATOR_ARRAY@simatch@@", 0
+        if self.player_person_vtable is not None:
+            yield self.player_person_vtable, b".?AVACTUAL_PLAYER@db@@", 648
+        if self.player_staff_vtable is not None:
+            yield self.player_staff_vtable, b".?AVACTUAL_PLAYER_AND_NON_PLAYER@db@@", 0
+        if self.staff_person_vtables:
+            staff, player_staff = self.staff_person_vtables
+            yield staff, b".?AVACTUAL_NON_PLAYER@db@@", 256
+            yield player_staff, b".?AVACTUAL_PLAYER_AND_NON_PLAYER@db@@", 896
+        if self.search_session_vtable is not None:
+            yield self.search_session_vtable, b".?AVPERSON_SEARCH_EDIT_SESSION@@", 0
+        if self.full_finance_vtable is not None:
+            yield self.full_finance_vtable, b".?AVCLUB_FINANCE@db@@", 0
 
 
 FM26 = Build("FM26 legacy layout", 0x4509828, 0x44a5238, 0x4590e48,
@@ -59,14 +89,38 @@ FM27_2710 = replace(FM27_2503222, name="FM27 27.1.0+2505117",
                     tactics_vtable=0x4f199c8, clock_rva=0x58268e0)
 FM27_2710_FINGERPRINT = (0x6af5c68f, 0x18878000)
 FM27_2711 = replace(FM27_2710, name="FM27 27.1.1+2511875", roster_offsets=(24, 56),
+                    player_person_vtable=0x4e89908, season_stats_offset=264,
                     search_session_vtable=0x5037708, player_staff_vtable=0x50eaaf8,
-                    staff_person_vtables=(0x4eecf78, 0x50eb028))
+                    staff_person_vtables=(0x4eecf78, 0x50eb028),
+                    full_finance_vtable=0x4e52c38, corporate_facilities_offset=0x8ad)
 FM27_2711_FINGERPRINT = (0x6aff57a2, 0x1849a000)
+# Steam, 9 December 2026. See fm27_upgrade.md for the live layout checks.
+FM27_2720 = replace(FM27_2711, name="FM27 27.2.0+2531741",
+                    player_vtable=0x4ee5638, manager_vtable=0x4e7bfe8,
+                    tactics_vtable=0x4f744e8, clock_rva=0x5883560,
+                    player_person_vtable=0x4ee5b68,
+                    search_session_vtable=0x5092f78, player_staff_vtable=0x5141848,
+                    staff_person_vtables=(0x4f48ea8, 0x5141d78),
+                    full_finance_vtable=0x4eaeaf8,
+                    player_search_uid_offset=0x24, staff_search_key_offset=0x20,
+                    club_coaching_offset=120, club_directory_offsets=(96, 144, 272, 328))
+FM27_2720_FINGERPRINT = (0x6b132166, 0x17fcc000)
+# Steam, 15 December 2026. The object layouts are shared with 27.2.0.
+FM27_2721 = replace(FM27_2720, name="FM27 27.2.1+2536568",
+                    player_vtable=0x4ee6638, manager_vtable=0x4e7cfe8,
+                    tactics_vtable=0x4f754e8, clock_rva=0x5884560,
+                    player_person_vtable=0x4ee6b68,
+                    search_session_vtable=0x5093f78, player_staff_vtable=0x5142848,
+                    staff_person_vtables=(0x4f49ea8, 0x5142d78),
+                    full_finance_vtable=0x4eafaf8)
+FM27_2721_FINGERPRINT = (0x6b1bd38e, 0x188ff000)
 FINGERPRINT_PROFILES = {FM27_FINGERPRINT: FM27,
                         FM27_2701_FINGERPRINT: FM27_2701,
                         FM27_2503222_FINGERPRINT: FM27_2503222,
                         FM27_2710_FINGERPRINT: FM27_2710,
-                        FM27_2711_FINGERPRINT: FM27_2711}
+                        FM27_2711_FINGERPRINT: FM27_2711,
+                        FM27_2720_FINGERPRINT: FM27_2720,
+                        FM27_2721_FINGERPRINT: FM27_2721}
 
 
 def read_game_date(read, base, build):
@@ -125,12 +179,7 @@ def rtti_matches(read, base, image_size, rva, name, offset):
 def detect_build(read, base):
     stamp, size = fingerprint(read, base)
     build = FINGERPRINT_PROFILES.get((stamp, size), FM26)
-    checks = (
-        (build.player_vtable, b".?AVACTUAL_PLAYER@db@@", 0),
-        (build.manager_vtable, b".?AVHUMAN_NON_PLAYER@db@@", 1088),
-        (build.tactics_vtable, b".?AVTACTICS_CREATOR_ARRAY@simatch@@", 0),
-    )
-    if not all(rtti_matches(read, base, size, *check) for check in checks):
+    if not all(rtti_matches(read, base, size, *check) for check in build.rtti_checks()):
         raise UnsupportedBuild(
             "Unsupported Football Manager build (PE %08x, image %08x). "
             "No player data was decoded. Run python agent/probe_build.py "

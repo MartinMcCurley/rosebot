@@ -60,8 +60,11 @@ def main():
                     index = data.find(needle, index + 1)
 
         classes = {}
-        for name in (b".?AVACTUAL_PLAYER@db@@", b".?AVHUMAN_NON_PLAYER@db@@",
-                     b".?AVTACTICS_CREATOR_ARRAY@simatch@@"):
+        # Include staff, player/coaches, search sessions and finance when
+        # rediscovering addresses, even on an as-yet unknown patch.
+        names = {name for profile in builds.FINGERPRINT_PROFILES.values()
+                 for _, name, _ in profile.rtti_checks()}
+        for name in sorted(names):
             tables = []
             for address in find(name + b"\0"):
                 descriptor = address - 16 - base

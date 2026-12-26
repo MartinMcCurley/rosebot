@@ -1,5 +1,76 @@
 # FM27 compatibility and research
 
+## FM27 27.2.1+2536568 · 15 December 2026
+
+The running Windows Steam game reported PE timestamp `0x6b1bd38e` and image
+size `0x188ff000`. The read-only probe now checks all the record types used
+by the profiles. These were the observed tables in `game_plugin.dll`.
+
+| Record | Vtable RVA | Subobject offset in bytes |
+|---|---|---|
+| Player | `0x4ee6638` | 0 |
+| Player person | `0x4ee6b68` | 648 |
+| Human manager | `0x4e7cfe8` | 1088 |
+| Tactics array | `0x4f754e8` | 0 |
+| Player/coach | `0x5142848` | 0 |
+| Staff person | `0x4f49ea8` | 256 |
+| Player/coach person | `0x5142d78` | 896 |
+| Recruitment search | `0x5093f78` | 0 |
+| Full club finances | `0x4eafaf8` | 0 |
+
+The Rangers save displayed 12 August 2027. The unique calendar match was
+`0x07eb14e0` at RVA `0x5884560` in writable, non-executable `.srdata`.
+The profile remains experimental. Only one live date was observed and the
+next-day check uses synthetic data. The save was left on the same day.
+The local probe report is in `.rosebot/build-probe-2721-2027-08-12.json`.
+
+All 153,181 named players, including 12,684 player/coaches, matched the
+27.2.0 archive for the same date by UID and birth date. Names, CA, PA, raw
+attributes, positions, height, wages, expiry and player/coach status agreed
+across the two reads. This checks continuity with the earlier reader. Hidden
+values were not independently verified in an editor. Refresh lost zero records.
+The senior list held 53 players and the union of Rangers lists held 105.
+Saved tactic arrays were readable and competitive totals passed the existing
+checks for five players in that union. The Player Database import matched
+all 2,867 filtered results. Abdelhalim Abbas and Azeem Abdulai matched FM
+on age, club and weekly wage.
+
+The club directory verified 88 staff contracts across all squads, including
+the human manager. The 55 senior records comprised the 20 coaching, 21
+recruitment and 11 medical staff on FM's overview plus three board members.
+Eric Abidal and Kevin Bain matched FM on age, role, displayed wage and contract
+expiry. The coaching roster returned 41 people across all squads, of whom 29
+qualified for the coaching plan. The world read found 109,406 staff records.
+Rosebot imported all 21,078 results from the Staff Database search, matching
+FM's total despite its 10,000-row display limit. Simen Aasmundstad appeared
+as a coach at KFUM Oslo in FM and at the abbreviated KFUM O in Rosebot.
+
+Rangers' bank balance (GBP 2,399,365), transfer budget (GBP 1,842,582),
+weekly wage ceiling (GBP 1,179,214) and committed wages (GBP 1,076,558)
+matched the same-date archive. Both exact wage figures also matched the
+Wages tile in FM's Wage Budget screen. Rosebot subtracts them to get GBP
+102,656 per week in headroom. FM's abbreviated Available Budget reads GBP 105K.
+
+## FM27 27.2.0+2531741 · 9 December 2026
+
+The running Steam build reports PE timestamp `0x6b132166` and image size
+`0x17fcc000`. Read-only RTTI discovery returned player RVA `0x4ee5638`,
+manager RVA `0x4e7bfe8`, and tactics RVA `0x4f744e8`, with their expected
+subobject offsets. The player/person table is `0x4ee5b68`. Rosebot attached
+to the loaded Rangers save at 10 August 2027 and retained 153,187 named player
+records. Tom Rothe's displayed date of birth, contract wage and expiry, position
+ratings, and technical, mental and physical attributes matched the live player
+screen. Rangers' senior list contained 52 players and its combined club lists
+contained 105. The finance reader returned GBP 1,842,582 transfer budget,
+GBP 1,179,214 weekly wage ceiling, GBP 1,076,558 committed wages and
+GBP 2,611,447 bank balance. The live calendar read matched the displayed date.
+Refresh completed with no lost records, and the staff reader returned 109,434
+records. Competitive season totals returned records for five players on this
+save. The clock was checked at one live date only, so day rollover on 27.2.0
+remains unverified. The new profile is experimental pending that check.
+After restarting the Rangers Rosebot server on port 8766, the normal attach
+loaded all 153,187 players and refresh completed with zero lost records.
+
 ## FM27 27.1.1+2511875 · 24 November 2026
 
 The installed and running Steam game reported PE timestamp `0x6aff57a2` and
